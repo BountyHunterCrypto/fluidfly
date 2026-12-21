@@ -240,6 +240,64 @@ def compile_shard(
     }
 
 
+def load_existing_shard(out_dir: Path, shard_index: int, start: int, count: int,
+                        manifest_sha: str, target_fan_in_sum: float, input_format: str,
+                        input_bytes: int) -> dict[str, Any] | None:
+    """S6: return an existing valid shard's manifest, or None if it must be rebuilt."""
+    shard_dir = out_dir / f"shard_{shard_index:05d}"
+    meta_path = shard_dir / "meta.json"
+    if not meta_path.exists():
+        return None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    cc = meta.get("compile_config", {})
+    if meta.get("source_manifest_sha256") != manifest_sha:
+        return None
+    if cc.get("shard_index") != shard_index or cc.get("global_start") != start:
+        return None
+    if cc.get("n_neurons") != count or cc.get("input_format") != input_format:
+        return None
+    if cc.get("target_fan_in_sum") != target_fan_in_sum:
+        return None
+    if meta.get("input_bytes") != input_bytes:
+        return None
+    files = meta.get("files")
+    if not isinstance(files, dict):
+        return None
+    for name, info in files.items():
+        path = shard_dir / name
+        try:
+            if not path.exists() or path.stat().st_size != info.get("size_bytes"):
+                return None
+            if sha256_file(path) != info.get("sha256"):
+                return None
+        except OSError:
+            return None
+    meta_size = meta_path.stat().st_size
+    meta_sha = sha256_file(meta_path)
+    all_files = dict(files)
+    all_files["meta.json"] = {"size_bytes": meta_size, "sha256": meta_sha}
+    digest_lines = "".join(f"{name}:{all_files[name]['sha256']}\n" for name in sorted(all_files))
+    artifact_sha = hashlib.sha256(digest_lines.encode("utf-8")).hexdigest()
+    payload_bytes = int(meta.get("output_bytes", 0))
+    return {
+        "shard_index": shard_index,
+        "global_start": start,
+        "n_neurons": count,
+        "nnz": int(meta.get("nnz", 0)),
+        "artifact_sha256": artifact_sha,
+        "input_bytes": input_bytes,
+        "output_bytes": payload_bytes,
+        "total_output_bytes": payload_bytes + meta_size,
+        "ratio": float(meta.get("ratio", 0.0)),
+        "fan_in": meta.get("fan_in", {}),
+        "files": all_files,
+        "raw_edges_seen": int(meta.get("raw_edges_seen", 0)),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile FlyWire v783 connectivity into deterministic CSR shards.")
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
@@ -252,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target-fan-in-sum", type=float, default=1.0)
     parser.add_argument("--allow-low-ratio", action="store_true", help="permit output/input ratio under 20x")
     parser.add_argument("--commercial", action="store_true", help="refuse any CC BY-NC / non-commercial manifest entry")
+    parser.add_argument("--resume", action="store_true", help="reuse valid existing shards without re-streaming their input")
     args = parser.parse_args(argv)
 
     try:
@@ -287,18 +346,27 @@ def main(argv: list[str] | None = None) -> int:
         total_output = 0
         for shard_index, start in enumerate(range(0, target, args.shard_size)):
             count = min(args.shard_size, target - start)
-            shard = compile_shard(
-                input_path=input_path,
-                neuron_ids=neuron_ids,
-                shard_index=shard_index,
-                start=start,
-                count=count,
-                target_fan_in_sum=args.target_fan_in_sum,
-                out_dir=out_dir,
-                input_bytes=input_bytes,
-                manifest_sha=manifest_sha,
-                input_format=args.input_format,
-            )
+            reused = None
+            if args.resume:
+                reused = load_existing_shard(
+                    out_dir, shard_index, start, count, manifest_sha,
+                    args.target_fan_in_sum, args.input_format, input_bytes,
+                )
+            if reused is not None:
+                shard = reused
+            else:
+                shard = compile_shard(
+                    input_path=input_path,
+                    neuron_ids=neuron_ids,
+                    shard_index=shard_index,
+                    start=start,
+                    count=count,
+                    target_fan_in_sum=args.target_fan_in_sum,
+                    out_dir=out_dir,
+                    input_bytes=input_bytes,
+                    manifest_sha=manifest_sha,
+                    input_format=args.input_format,
+                )
             ratio = shard["ratio"]
             if ratio < 20.0 and not args.allow_low_ratio:
                 raise CompileError(
@@ -307,8 +375,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
             shards.append(shard)
             total_output += shard["total_output_bytes"]
+            label = "reused" if reused is not None else "compiled"
             print(
-                f"shard {shard_index:05d}: neurons={shard['n_neurons']} nnz={shard['nnz']} "
+                f"shard {shard_index:05d} ({label}): neurons={shard['n_neurons']} nnz={shard['nnz']} "
                 f"output={shard['total_output_bytes']:,} bytes ratio={ratio:.2f}x "
                 f"sha256={shard['artifact_sha256']}"
             )
