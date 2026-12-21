@@ -105,7 +105,7 @@ python scripts/smoke_native.py -> native executable runs version 0.6.0 and demo 
 
 ## Resolved in follow-up (native workarounds)
 
-- **Native standalone executable:** `scripts/build_native.py` (PyInstaller 6.22.3, supports Python 3.15) built and smoke-tested `dist/native/fluidfly.exe` (159 MB onefile) locally on Windows; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS. `make native` / `scripts/ff.py native`.
+- **Native standalone executable:** `scripts/build_native.py` (PyInstaller 6.22.3, supports Python 3.15) built and smoke-tested `dist/native/fluidfly.exe` (~161 MB onefile latest build, 161,355,548 bytes; earlier 159,203,072 bytes) locally on Windows; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS. `make native` / `scripts/ff.py native`.
 - **Q4 throughput floor:** optional native kernel `native/fast_tracers.c` built with ziglang/gcc/clang (`scripts/build_fast_tracers.py`), loaded via `plugins/native_tracers.py` ctypes. Bit-identical positions and RNG state vs pure Python; **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial 5.77M/s under load) vs 1e6 floor. CI `native-kernel` job builds, tests, and runs the floor; `tools/bench_tracers.py` exits 0.
 
 ## Explicitly not done / blocked

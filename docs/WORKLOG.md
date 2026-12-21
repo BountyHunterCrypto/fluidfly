@@ -124,6 +124,9 @@ Chronological record of work performed in this session. Times are local (America
 - Sorted build outputs: `.gitignore` now ignores `/build/` and native `.dll/.so/.dylib/.lib/.pdb/.o/.obj/.exe/.exp` outputs so `scripts/size.py` stays green after native/PyInstaller builds; `native/fast_tracers.c` remains the tracked source.
 - Audited docs/links/commands: no broken local Markdown links; every `Makefile`/`scripts/ff.py` target and workflow script reference exists; synced stale counts/numbers (187 tests, coverage 4238/4796 = 88.37%, native throughput 16.3-17.5M/s, Q4 PASS) across README, GATE_STATUS, BENCH, GATE_REPORT_GATE6, GATE6_SCHEME, AI_HANDOFF, CHANGELOG, ARCHITECTURE, tools/README; renumbered GATE_STATUS open items 1-6; fixed zipapp version mismatch by rebuilding.
 
+- Final audit verification: `python scripts/ff.py native` rebuilt `dist/native/fluidfly.exe` (161,355,548 bytes, sha256 `f2c4e1d0...44f83ff`) and `scripts/smoke_native.py` printed `fluidfly 0.6.0` and the deterministic demo line; CI on commit `f9276cb`: `pr` run 50757917325 **success** (1m53s, all jobs incl. native-binary Ubuntu/Windows/macOS and native-kernel), `ci` matrix run 50757917377 **success** (7m2s).
+- Commit `f9276cb` "Flow audit: sync docs to 187 tests, native Q4 numbers, and sorted open items" pushed to `origin/main`.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
