@@ -76,24 +76,51 @@ def _log(logger: logging.Logger, level: int, message: str, *args: Any) -> None:
     logger.log(level, message, *args)
 
 
-def _stream_url(url: str, logger: logging.Logger, chunk_size: int = 1 << 20) -> tuple[str, int]:
-    h = hashlib.sha256()
-    total = 0
-    last_log = 0
-    req = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        while True:
-            chunk = resp.read(chunk_size)
-            if not chunk:
-                break
-            h.update(chunk)
-            total += len(chunk)
-            if total - last_log >= 256 * (1 << 20):
-                logger.info("  streamed %.1f MiB", total / (1 << 20))
-                last_log = total
-    return h.hexdigest(), total
+def _stream_url(url: str, logger: logging.Logger, chunk_size: int = 1 << 20,
+                retries: int = 3, timeout: int = 120) -> tuple[str, int]:
+    """Stream a URL and return (sha256, byte_count), retrying transport failures.
+
+    Integrity mismatches are raised by the caller; this function raises
+    ``DownloadError`` after transport retries are exhausted so callers can
+    distinguish network failures (exit 3) from hash drift (exit 2).
+    """
+    last_error: Exception | None = None
+    for attempt in range(1, max(1, retries) + 1):
+        h = hashlib.sha256()
+        total = 0
+        last_log = 0
+        req = urllib.request.Request(
+            url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                while True:
+                    chunk = resp.read(chunk_size)
+                    if not chunk:
+                        break
+                    h.update(chunk)
+                    total += len(chunk)
+                    if total - last_log >= 256 * (1 << 20):
+                        logger.info("  streamed %.1f MiB", total / (1 << 20))
+                        last_log = total
+            return h.hexdigest(), total
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code in RETRYABLE_HTTP and attempt < retries:
+                delay = min(60, 2 ** (attempt - 1))
+                logger.warning("  HTTP %s streaming attempt %d/%d; retrying in %ss", exc.code, attempt, retries, delay)
+                time.sleep(delay)
+                continue
+            raise DownloadError(f"HTTP {exc.code} for {url}") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+            if attempt < retries:
+                delay = min(60, 2 ** (attempt - 1))
+                logger.warning("  network error %s streaming attempt %d/%d; retrying in %ss", exc, attempt, retries, delay)
+                time.sleep(delay)
+                continue
+            raise DownloadError(f"network failure for {url}: {exc}") from exc
+    raise DownloadError(f"stream failed for {url}: {last_error}")
 
 
 def verify_remote(entry: dict[str, Any], logger: logging.Logger) -> FetchResult:

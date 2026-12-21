@@ -19,6 +19,7 @@ from data.fetch import (  # noqa: E402
     sha256_file,
     verify_remote,
 )
+from data.fetch import main as fetch_main  # noqa: E402
 
 LOGGER = logging.getLogger("fluidfly.tests.fetch")
 LOGGER.addHandler(logging.NullHandler())
@@ -97,6 +98,44 @@ class FetchTests(unittest.TestCase):
             self.assertEqual(result.status, "verified")
             self.assertEqual(result.size_bytes, len(data))
             self.assertIsNone(result.path)
+
+    def _write_manifest(self, path: Path, url: str, sha256: str, size: int) -> None:
+        path.write_text(
+            "version: 1\n"
+            'generated: "2026-12-21"\n'
+            "files:\n"
+            "  - id: t\n"
+            f'    url: "{url}"\n'
+            '    license: "CC0-1.0"\n'
+            '    retrieved: "2026-12-21"\n'
+            f'    sha256: "{sha256}"\n'
+            f"    size_bytes: {size}\n"
+            "    minconf: 0.0\n"
+            "    consumers: [test]\n"
+            "    tier: stream\n"
+            "    profiles: [test]\n"
+            "    subdir: test\n"
+            "    filename: file.bin\n"
+            "repos: []\n",
+            encoding="utf-8",
+        )
+
+    def test_cli_exit_codes_distinguish_drift_from_transport(self) -> None:
+        # verify.yml opens a drift issue only for exit 2 (integrity), never exit 3 (transport).
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            data = b"actual bytes"
+            source = tmp_path / "source.bin"
+            source.write_bytes(data)
+            drift = tmp_path / "drift.yaml"
+            self._write_manifest(drift, source.resolve().as_uri(), "0" * 64, len(data))
+            rc = fetch_main(["--manifest", str(drift), "--id", "t", "--hash-only", "--quiet"])
+            self.assertEqual(rc, 2)
+            transport = tmp_path / "transport.yaml"
+            missing = (tmp_path / "missing.bin").resolve().as_uri()
+            self._write_manifest(transport, missing, "0" * 64, len(data))
+            rc = fetch_main(["--manifest", str(transport), "--id", "t", "--hash-only", "--quiet"])
+            self.assertEqual(rc, 3)
 
     def test_hash_only_detects_wrong_manifest_hash(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

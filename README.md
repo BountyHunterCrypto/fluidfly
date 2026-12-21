@@ -92,11 +92,11 @@ Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canon
 | Ports | `ports/` | Renderer, input, clock, content-pack, storage, and metric-sink protocols; two or more in-repo implementations each; conformance kit. |
 | Adapters | `adapters/` | Headless, TUI, web dashboard, creature sim, and notebook adapters; launched from config with no rebuild. |
 | Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1/3/4/5 demos, four-controller baselines, eon-bridge server. |
-| Tests | `tests/` | Standard-library `unittest` suite (195 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
+| Tests | `tests/` | Standard-library `unittest` suite (196 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
 | Data plane | `data/` | `manifest.yaml` single source of truth; `fetch.py` verified resume; `compile.py` deterministic CSR. |
 | Bundle puller | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform, stdlib-only, verified, resumable. |
 | Notebooks | `notebooks/` | `00_compile.ipynb` streams/compiles/prunes in Colab; `10_baseline.ipynb` runs the gate. |
-| CI | `.github/workflows/` | `ci.yml` matrix; `pr.yml` gate; `nightly.yml` real-data job; `verify.yml` weekly hash drift check. |
+| CI | `.github/workflows/` | `ci.yml` matrix; `pr.yml` gate; `nightly.yml` real-data job; `verify.yml` weekly hash drift check; `docs.yml` docs/docstring/size checks; `release.yml` tagged zipapp + native executable builds. |
 | Plugins | `plugins/` | Optional economy/genetics/evolution/worldgen live outside core; the creature-sim adapter implements them without core imports; core boots with the directory absent. |
 
 The one rule, enforced by `tools/check_core_purity.py` (AST scan + `core/manifest.json`) and CI:
@@ -170,7 +170,7 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 
 ```text
 python tools/check_core_purity.py   -> core purity: OK (32 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 195 tests ... OK
+python -m unittest discover -s tests -> Ran 196 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
@@ -238,7 +238,7 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 
 - **Windows / Linux / macOS source:** pure Python 3.11+; CI matrix runs Ubuntu, Windows, and macOS on Python 3.11-3.13.
 - **Offline zipapp:** `python scripts/ff.py binary` (or `make binary`) builds `dist/fluidfly.pyz` with stdlib only; requires a Python interpreter.
-- **Native standalone executable:** `python scripts/ff.py native` (or `make native`) uses optional PyInstaller (`pip install pyinstaller`) to build `dist/native/fluidfly(.exe)`; verified locally on Windows (~161 MB onefile latest build, 161,357,983 bytes; earlier builds 161,356,244, 161,355,548, and 159,203,072 bytes; runs `version` 0.6.2 and `demo`) and built/smoke-tested on Ubuntu/Windows/macOS in CI. PyInstaller does not cross-compile; build on the target OS.
+- **Native standalone executable:** `python scripts/ff.py native` (or `make native`) uses optional PyInstaller (`pip install pyinstaller`) to build `dist/native/fluidfly(.exe)`; verified locally on Windows (~161 MB onefile latest build, 161,538,029 bytes, sha256 `4c4f83c6...ab92c3405`; earlier builds 161,357,983, 161,356,244, 161,355,548, and 159,203,072 bytes; runs `version` 0.6.3 and `demo`) and built/smoke-tested on Ubuntu/Windows/macOS in CI. PyInstaller does not cross-compile; build on the target OS.
 - **Native tracer kernel (Q4):** `python scripts/ff.py native-kernel` compiles `native/fast_tracers.c` with optional ziglang/gcc/clang into `native/fast_tracers.{dll,so,dylib}`; `plugins/native_tracers.py` loads it via ctypes. It is bit-identical to the pure-Python reference and measured **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; pure Python fallback ~122,000/s). `python scripts/ff.py bench` exits 0 on the floor. Build outputs are gitignored; the source is tracked.
 - **Packaged installers:** no native MSI/PKG/DEB installers are shipped yet; macOS/Linux packaged installers are **experimental** and must be built by downstream packagers. Use `git clone` + `python -m adapters ...`, the zipapp, or the PyInstaller executable.
 

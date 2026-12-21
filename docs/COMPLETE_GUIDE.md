@@ -98,7 +98,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `GATE_STATUS.md` | Honest per-gate PASS/PARTIAL/blocked status with evidence |
 | `DETERMINISM.md` | Every nondeterminism source and its pin (RNG streams, float rules, ordering, clock) |
 | `BENCH.md` | Measured benchmarks (Gate 1/3/4/5/6, Q4 native/Python rates) |
-| `CHANGELOG.md` | Version history 0.1.0 -> 0.6.2 |
+| `CHANGELOG.md` | Version history 0.1.0 -> 0.6.3 |
 | `LICENSE` | Apache-2.0 full text |
 | `NOTICE` | Third-party attribution (FlyWire, Shiu, Eon, FlyGym, etc.) |
 | `PROVENANCE.md` | Per-file source URLs, licenses, SHA-256, retrieval dates, handling |
@@ -118,7 +118,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/` | Manifest, verified fetch, deterministic CSR compiler |
 | `scripts/` | Task runner, bundle puller, size/clean/docs tools, binary/kernel/native builders |
 | `tools/` | Purity gate, CI, demos, baselines, coverage, benchmark, parameter reference |
-| `tests/` | Standard-library `unittest` suite (195 tests) |
+| `tests/` | Standard-library `unittest` suite (196 tests) |
 | `docs/` | Detailed scheme/report/guide documents (see below) |
 | `notebooks/` | Colab/Jupyter notebooks for compile and baseline |
 | `native/` | `fast_tracers.c` optional native tracer kernel source |
@@ -224,7 +224,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `tools/gate4_demo.py` | Tape record/replay + snapshot write/reload/continuation |
 | `tools/gate5_demo.py` | Port conformance + all five adapters smoke launch |
 | `tools/gate6_plugins_demo.py` | E1-E11 plugin/economy/evolution demonstration |
-| `tests/test_*.py` | 195 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
+| `tests/test_*.py` | 196 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
 
 ### `docs/`
 
@@ -470,7 +470,7 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 
 ## 7. Testing, CI, and gates
 
-- Local: `python scripts/ff.py test` (195 tests + demos + params + size), or
+- Local: `python scripts/ff.py test` (196 tests + demos + params + size), or
   `python -m unittest discover -s tests -v`.
 - CI workflows in `.github/workflows/`:
   - `ci.yml` — 3 OS x 3 Python matrix (purity, tests, gate1 demo)
@@ -479,7 +479,12 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
     `native-binary` matrix (PyInstaller build + smoke), `native-kernel` (ziglang
     build + bit-identical tests + Q4 floor), `shuffled-wiring A/B` baselines
   - `nightly.yml` — real-data bundle pull, demo, prune, upload report asset
-  - `verify.yml` — weekly manifest hash drift check
+  - `verify.yml` — weekly manifest hash drift check (opens an issue only on
+    integrity mismatch, exit 2; network failures annotate a warning)
+  - `docs.yml` — parameter docs check, public docstring/README audit, storage ceilings
+  - `release.yml` — on `v*` tags (or manual dispatch): builds the offline zipapp
+    and native executables on Ubuntu/Windows/macOS, smoke-tests them, and
+    publishes them as GitHub release assets
 - Branch protection on `main` requires all seven PR jobs, strict checks, linear
   history, no force pushes/deletions (admins can bypass).
 - Gate definitions: `GATES.md`; live status: `GATE_STATUS.md`.

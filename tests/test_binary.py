@@ -26,7 +26,7 @@ class BinaryTests(unittest.TestCase):
             version = subprocess.run([sys.executable, str(built), "version"],
                                      capture_output=True, text=True, timeout=30)
             self.assertEqual(version.returncode, 0, version.stderr)
-            self.assertIn("fluidfly 0.6.2", version.stdout)
+            self.assertIn("fluidfly 0.6.3", version.stdout)
             demo = subprocess.run([sys.executable, str(built), "demo", "--ticks", "5"],
                                   capture_output=True, text=True, timeout=60)
             self.assertEqual(demo.returncode, 0, demo.stderr)

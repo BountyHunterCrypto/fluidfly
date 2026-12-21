@@ -1,0 +1,72 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: fluidfly-linux-x86_64
+          - os: windows-latest
+            asset: fluidfly-windows-x86_64.exe
+          - os: macos-latest
+            asset: fluidfly-macos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build offline zipapp
+        run: python scripts/build_binary.py
+      - name: Install PyInstaller (optional build tool)
+        run: python -m pip install pyinstaller
+      - name: Build native executable
+        run: python scripts/build_native.py
+      - name: Smoke-test native executable
+        run: python scripts/smoke_native.py
+      - name: Collect release assets
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          cp dist/fluidfly.pyz "release-assets/fluidfly-${{ github.ref_name }}.pyz"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp dist/native/fluidfly.exe "release-assets/${{ matrix.asset }}"
+          else
+            cp dist/native/fluidfly "release-assets/${{ matrix.asset }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: release-assets/*
+
+  publish:
+    name: publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" \
+              --title "FLUIDFLY ${{ github.ref_name }}" \
+              --notes "Release assets: offline zipapp and native executables (Linux/Windows/macOS). Raw data is never attached; the full source is the repository archive."
+          gh release upload "${{ github.ref_name }}" assets/* --repo "${{ github.repository }}" --clobber

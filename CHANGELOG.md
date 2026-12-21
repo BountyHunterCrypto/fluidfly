@@ -2,16 +2,20 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
-## [Unreleased]
+## [0.6.3] - 2026-12-21 - MaleCNS/BANC compile adapters, Q2 audit, release workflow
 
 ### Added
 
+- **Workflows:** `docs.yml` (parameter docs, public docstring/README audit, storage ceilings) and `release.yml` (on `v*` tags or manual dispatch: builds offline zipapp + native executables on Ubuntu/Windows/macOS, smoke-tests them, and publishes them as GitHub release assets).
+- **`tools/check_docstrings.py`** and 56+ missing public docstrings across `core/ports/plugins/adapters`.
 - **MaleCNS v1.0 and BANC v888 compile adapters:** `data/compile.py --input-format arrow-malecns` streams MaleCNS `body_pre/body_post/weight` Arrow IPC weights with `bodyId` annotations; `--input-format arrow-banc` streams BANC `pre/post/norm` (fallback `count`) edgelist with `banc_888_id` meta. Digit-string BANC ids become int64 `neuron_ids.bin`; per-format CC BY attribution in artifact/shard metadata; `--resume` supported. Tested with synthetic Arrow IPC fixtures (`tests/test_compile.py::test_arrow_malecns_and_banc_adapters`).
 - **Q2 docstring audit:** `tools/check_docstrings.py` checks module docstrings, public top-level symbols across `core/ports/plugins/adapters`, public methods of public core classes, and README contracts for every package directory. All gaps closed (56 core methods + protocol/plugin/adapter docstrings). Wired into `scripts/ff.py test`, PR gate, and `tests/test_tools.py`.
-- **Verify workflow drift-only issues:** `verify.yml` opens a drift issue only when `data/fetch.py` exits 2 (integrity mismatch); network/transport failures (exit 3) are annotated without opening a false drift issue.
+- **Verify workflow drift-only issues:** `verify.yml` opens a drift issue only when `data/fetch.py` exits 2 (integrity mismatch); network/transport failures (exit 3) are annotated without opening a false drift issue. `_stream_url` now retries transport failures and raises typed `DownloadError`; `tests/test_fetch.py` asserts exit codes 2 vs 3.
+- **P9 cross-platform fix:** probe starts off the stagnation point and targets 0.2 m (7/8/9/16 ticks for tau 0.51/0.55/0.62/0.80), removing a Linux-only libm 1-ulp flake.
 
 ### Changed
 
+- Version 0.6.3 across `fluidfly_cli.py`, tests, zipapp, native executable, and current-state docs.
 - `docs/COMPLETE_GUIDE.md` and `docs/RESEARCH_NOTES.md` added (complete file/module/architecture/install/usage manual and comparable-project research notes).
 - `DATA.md` documents all four compile input formats and commands.
 

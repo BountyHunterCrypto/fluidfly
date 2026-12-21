@@ -1,0 +1,27 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: docs, docstrings, and storage ceilings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parameter reference is current
+        run: python scripts/gen_params_doc.py --check
+      - name: Public docstring and module README audit
+        run: python tools/check_docstrings.py
+      - name: Storage ceilings
+        run: python scripts/size.py
