@@ -159,7 +159,8 @@ Chronological record of work performed in this session. Times are local (America
 
 ## 2026-12-21 - P9 degradation latency probe integrated
 
-- Added `tools/bench_degradation.py` + `tests/test_degradation.py`: tracer latency in a decaying Taylor-Green vortex rises with tau (8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving; `P9 OK`. Wired into `scripts/ff.py test` and PR gate; GATE_STATUS P9 PASS.
+- Added `tools/bench_degradation.py` + `tests/test_degradation.py`: tracer latency in a decaying Taylor-Green vortex rises with tau (7/8/9/16 ticks to 0.2 m for tau 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving; `P9 OK`. Wired into `scripts/ff.py test` and PR gate; GATE_STATUS P9 PASS.
+- Fixed P9 cross-platform flake (Linux CI failed because the tracer started at the (2,2) stagnation point where 1-ulp libm differences changed whether it was nudged off). Start at (3,3,4) with target 0.2 m (well above one tick, 18% below tau=0.8 max displacement).
 
 ## 2026-12-21 - MaleCNS/BANC compile adapters, Q2 docstring audit, verify drift filter
 

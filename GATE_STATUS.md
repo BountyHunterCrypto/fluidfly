@@ -29,7 +29,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | P6 Q cores on bus; threshold configurable | PASS | `test_pressure_residual_and_q_cores_published`, `test_no_cores_above_high_threshold`; threshold from config. |
 | P7 f=0 coasts to dispersal, alive 10k ticks | PASS | `test_ten_thousand_tick_coast_conserves_mass_and_disperses`. |
 | P8 viscosity ramp traverses min to max without divergence | PASS | `test_viscosity_ramp_traverses_full_range_without_divergence`. |
-| P9 degradation graceful: latency rises, function persists | PASS | `tools/bench_degradation.py`: tracer latency in decaying vortex 8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80 (non-decreasing); tau 2.0 run alive and mass-conserving; `tests/test_degradation.py`. |
+| P9 degradation graceful: latency rises, function persists | PASS | `tools/bench_degradation.py`: tracer latency to 0.2 m in a decaying vortex 7/8/9/16 ticks for tau 0.51/0.55/0.62/0.80 (non-decreasing; start cell off the stagnation point for cross-platform stability); tau 2.0 run alive and mass-conserving; `tests/test_degradation.py`. |
 | B1 NeuralSubstrate trait, four backends | PASS | `tests/test_brain.py::test_four_backends_conform_to_neural_substrate`; surrogate, shiu, full-cns, eon-bridge. |
 | B2 per-neuron fan-in normalization at load, parameterized | PASS | `CSRGraph.normalize_fan_in`, `brain.fan_in_normalization`; `test_surrogate_normalization_and_fan_in`. |
 | B3 fan-in A/B normalized beats raw; raw saturates | PASS | `test_fan_in_normalization_beats_raw_and_raw_saturates`. |

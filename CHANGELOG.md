@@ -30,7 +30,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - `tools/coverage_check.py --show-files` no longer divides by zero on empty/statement-free modules.
 - L3 boundary assertion: `tests/test_binary.py` verifies the zipapp contains only original FLUIDFLY packages and never `bundle`, `repos`, or `native` scratch (no GPL source packaged).
 - S6 compile resume: `data/compile.py --resume` reuses verified valid shards without re-streaming them; test proves only missing shards are compiled and output is byte-identical.
-- P9 degradation latency probe: `tools/bench_degradation.py` + `tests/test_degradation.py`; tracer latency in a decaying vortex rises with tau (8/10/17/21 ticks for 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving. Wired into `scripts/ff.py test` and PR gate.
+- P9 degradation latency probe: `tools/bench_degradation.py` + `tests/test_degradation.py`; tracer latency in a decaying vortex rises with tau (7/8/9/16 ticks to 0.2 m for 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving. Wired into `scripts/ff.py test` and PR gate.
 
 ## [0.6.1] - 2026-12-21 - Native executable + native tracer kernel
 

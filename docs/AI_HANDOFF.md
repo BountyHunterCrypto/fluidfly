@@ -221,7 +221,7 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   L3 zipapp package-boundary assertion (`tests/test_binary.py`); S6 compile
   resume (`data/compile.py --resume`, `tests/test_compile.py`); P9 degradation
   latency probe (`tools/bench_degradation.py`, `tests/test_degradation.py`;
-  8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80); tracer benchmark
+  7/8/9/16 ticks to 0.2 m for tau 0.51/0.55/0.62/0.80); tracer benchmark
   (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
 - **Remaining:** FlyWire synapse/skeleton verified manifest entries,
   MSI/PKG/DEB installers/tags, five-consecutive-run CI evidence, independent A7

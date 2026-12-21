@@ -75,11 +75,11 @@ sh scripts/pull_core_bundle.sh --profile core
 ```
 
 ```bash
-# Directly, everywhere Python 3.9+ exists
+# Directly, everywhere Python 3.11+ exists
 python scripts/pull_core_bundle.py --profile core
 ```
 
-Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canonical FlyWire connections, root IDs, annotations, Eon + Shiu repos), `full` (core + body/vision/control repos), `repos` (repos only). Every file is SHA-256 verified against `data/manifest.yaml`; partial downloads resume; logs go to `logs/bundle-pull-*.log`.
+Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canonical FlyWire connections, root IDs, annotations, Eon + Shiu repos), `full` (adds verified MaleCNS v1.0 weights/annotations/neurotransmitters and BANC v888 meta/edgelist), `repos` (repos only). Every file is SHA-256 verified against `data/manifest.yaml`; partial downloads resume; logs go to `logs/bundle-pull-*.log`.
 
 ---
 

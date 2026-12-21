@@ -21,8 +21,12 @@ from core.agents import TracerSystem  # noqa: E402
 from core.field import LBMField  # noqa: E402
 from core.math import derive_stream  # noqa: E402
 
-TARGET_M = 0.005
+# Tracer starts on a non-stagnation lattice cell (3, 3, 4) so tiny libm
+# differences across platforms cannot trap it at zero velocity. The target
+# displacement is well above one tick and well below the tau=0.8 maximum.
+TARGET_M = 0.2
 MAX_TICKS = 200
+START_M = (3.0, 3.0, 4.0)
 
 
 def vortex_field(n: int, tau: float) -> LBMField:
@@ -41,9 +45,7 @@ def vortex_field(n: int, tau: float) -> LBMField:
 def latency_ticks(tau: float, n: int = 8) -> int | None:
     field = vortex_field(n, tau)
     tracers = TracerSystem(1, (n, n, n), derive_stream(42, "agents"))
-    tracers.tracers[0].x_m = 2.0
-    tracers.tracers[0].y_m = 2.0
-    tracers.tracers[0].z_m = 4.0
+    tracers.tracers[0].x_m, tracers.tracers[0].y_m, tracers.tracers[0].z_m = START_M
     rng = derive_stream(42, "bench")
     x0, y0 = tracers.tracers[0].x_m, tracers.tracers[0].y_m
     for tick in range(1, MAX_TICKS + 1):
