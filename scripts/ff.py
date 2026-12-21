@@ -54,6 +54,15 @@ def cmd_binary(_args: argparse.Namespace) -> int:
     return run([PY, "scripts/build_binary.py"]).returncode
 
 
+def cmd_native(_args: argparse.Namespace) -> int:
+    run([PY, "scripts/build_native.py"])
+    return run([PY, "scripts/smoke_native.py"]).returncode
+
+
+def cmd_native_kernel(_args: argparse.Namespace) -> int:
+    return run([PY, "scripts/build_fast_tracers.py"]).returncode
+
+
 def cmd_coverage(_args: argparse.Namespace) -> int:
     return run([PY, "tools/coverage_check.py"]).returncode
 
@@ -171,6 +180,8 @@ def build_parser() -> argparse.ArgumentParser:
     for name, func, needs_rest in [
         ("test", cmd_test, False),
         ("binary", cmd_binary, False),
+        ("native", cmd_native, False),
+        ("native-kernel", cmd_native_kernel, False),
         ("coverage", cmd_coverage, False),
         ("bench", cmd_bench, False),
         ("demo", cmd_demo, False),

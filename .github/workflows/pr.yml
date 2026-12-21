@@ -52,6 +52,44 @@ jobs:
       - name: Coverage floors (core >= 80%, overall >= 60%)
         run: python tools/coverage_check.py
 
+  native-binary:
+    name: native binary (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller (optional build tool)
+        run: python -m pip install pyinstaller
+      - name: Build and smoke-test native executable
+        run: |
+          python scripts/build_native.py
+          python scripts/smoke_native.py
+
+  native-kernel:
+    name: native tracer kernel (Q4 floor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ziglang compiler (optional build tool)
+        run: python -m pip install ziglang
+      - name: Build bit-identical native tracer kernel
+        run: python scripts/build_fast_tracers.py
+      - name: Native tracer bit-identical tests
+        run: python -m unittest tests.test_native_tracers -v
+      - name: Tracer throughput floor (1e6/s)
+        run: python tools/bench_tracers.py
+
   baselines:
     name: shuffled-wiring A/B (surrogate-only)
     runs-on: ubuntu-latest

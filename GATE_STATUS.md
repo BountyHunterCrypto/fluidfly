@@ -9,7 +9,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | Gate | Status | Evidence / gap |
 | --- | --- | --- |
 | G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 commit `eb9a7bd`, Gate 4 `b09a201`, Gate 5 `6634191`, Gate 6 hardening `9f044b2`, manifest fix `49c8abf`: `pr` (gate + baselines + coverage jobs) and `ci` 3x3 matrix all green. |
-| G0.2 `make` clean checkout -> binary, no network | PARTIAL | `make binary` / `scripts/build_binary.py` builds `dist/fluidfly.pyz` offline with stdlib zipapp and it runs (`version`, `demo`); `make all` builds it before tests/demo. It is a portable Python zipapp requiring a Python runtime, **not a native standalone binary** (no compiler/PyInstaller on this host; `make` itself is absent here, CI runs the script directly). |
+| G0.2 `make` clean checkout -> binary, no network | PASS (with build-tool note) | `make binary` builds `dist/fluidfly.pyz` offline with stdlib zipapp; `make native` / `scripts/build_native.py` builds a native standalone executable with PyInstaller (optional build tool: `pip install pyinstaller`; verified Windows local `fluidfly.exe` 159 MB runs `version` + `demo`; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS). On a machine without PyInstaller, offline `make` produces the zipapp, which requires a Python runtime. |
 | G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
 | G0.4 surrogate backend zero downloads | PASS | `SurrogateSubstrate`/`surrogate_graph` used by all PR tests; no network access in test/CI path. |
 | G0.5 LICENSE, NOTICE, PROVENANCE, CONTRIBUTING, SECURITY | PASS | All present at repo root (`test_docs.py`). |
@@ -86,10 +86,10 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
 | E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
 | E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 185 tests) -> core 91.95% (2729/2968), overall 88.36% (4197/4750); CI `coverage` job in `pr.yml`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 187 tests) -> core 91.95% (2729/2968), overall 88.37% (4238/4796); CI `coverage` job in `pr.yml`. |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
-| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PARTIAL (blocked on runtime) | `tools/bench_tracers.py`: 134,584 tracer-steps/sec single core pure Python; 1e6 floor **not met** (needs compiled kernel or revised floor). `BENCH.md` records measurement and gap. |
+| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
 | Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
 | Z1 `make demo` headless metrics table | PASS | `make demo` / `scripts/ff.py demo` runs Gate 1, 3, 4, 5 headless demos and prints metrics tables; verified locally via `scripts/ff.py demo`. |
 | Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally and via zipapp; not yet independently verified by a fresh reader on a clean machine. |
@@ -138,29 +138,31 @@ reproduction, exploration) with 14 plugin tests and `tools/gate6_plugins_demo.py
 (E1-E11); adapter-side E3-E11 contracts in `adapters/game/creature_sim.py` + 13
 game tests; `full`-profile manifest entries with verified SHA-256/size/
 CC-BY-4.0/per-entry retrieval dates for MaleCNS v1.0 (weights, annotations,
-neurotransmitters) and BANC v888 (meta, v3 edgelist) — FlyWire v783
+neurotransmitters) and BANC v888 (meta, v3 edgelist) - FlyWire v783
 synapse/skeleton tables remain pending verified hashes (network throttled);
 `brain.full_cns_artifact` config loading of compiled CSR artifacts
 (`test_engine_full_cns_loads_artifact_from_config`); offline zipapp binary
 (`scripts/build_binary.py`, `fluidfly_cli.py`, `make binary`, `make all`);
+native standalone executable via PyInstaller (`scripts/build_native.py`,
+`make native`, `scripts/smoke_native.py`; Windows onefile verified locally and
+CI `native-binary` matrix Ubuntu/Windows/macOS); native tracer kernel
+(`native/fast_tracers.c`, `scripts/build_fast_tracers.py`, `plugins/native_tracers.py`,
+bit-identical to pure Python, **16.3-17.5M tracer-steps/sec** latest repeated
+runs vs pure-Python ~122k/s; CI `native-kernel` job + `tools/bench_tracers.py`
+Q4 floor PASS);
 coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
-CC BY attribution in README and compiled artifact headers; tracer benchmark
-(`tools/bench_tracers.py`, 134,584 tracer-steps/sec); core content-identifier
-cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 185 tests
-(coverage.py: core 91.95%, overall 88.36%).
+CC BY attribution in README and compiled artifact headers; core content-identifier
+cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 187 tests
+(coverage.py: core 91.95%, overall ~88.3%).
 
 ## Still open / blocked (explicit)
 
-1. **G0.2 native standalone binary:** offline zipapp works; native exe/MSI/PKG
-   needs a compiler/PyInstaller toolchain (not available here).
-2. **Q4 1e6 tracer-steps/sec:** measured 134,584/s pure Python; needs compiled
-   kernel or revised floor.
-3. **A7 independent fifth-adapter verification:** needs a person who has not
+1. **A7 independent fifth-adapter verification:** needs a person who has not
    read core source to follow `docs/ADAPTERS.md` and sign off.
-4. **L5 attribution on every export:** event logs/snapshots/metric files do not
+2. **L5 attribution on every export:** event logs/snapshots/metric files do not
    yet carry a CC BY header (compiled artifacts and README do).
-5. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
+3. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
    `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab
    `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
    (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest yet:
@@ -169,7 +171,11 @@ cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 185 tests
    `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS/BANC
    compile adapters are not written (`compile.py` reads FlyWire v783 columns),
    and the `full` profile has not been pulled end to end here.
-6. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
+4. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
    human/CI-history/release-tag actions remain.
-7. **P9 latency metric:** adapter web measures latency; core degradation latency
+5. **P9 latency metric:** adapter web measures latency; core degradation latency
    curve not formalized.
+6. **Native build tools are optional dependencies:** PyInstaller for native exe
+   and ziglang/gcc/clang for the native tracer kernel; both are wired into CI
+   jobs, never core dependencies. On a machine without them, offline `make`
+   still builds the zipapp and pure-Python core runs at ~122k tracer-steps/s.

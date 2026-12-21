@@ -48,11 +48,13 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 
 | Measurement | Result | Notes |
 |---|---|---|
-| Unit suite | 183 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
-| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95%, overall 88.34% | Floors 80% / 60% PASS; CI `coverage` job added. |
+| Unit suite | 187 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95%, overall 88.37% | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
-| Tracer throughput (`tools/bench_tracers.py`) | **134,584 tracer-steps/sec** single core (1000 tracers x 50 ticks, 0.372 s, Windows 11, Python 3.15.2) | Q4 floor 1,000,000 is **NOT met** (7.4x short). Pure Python limit; needs compiled kernel or revised floor. |
+| Tracer throughput, pure Python (`tools/bench_tracers.py`) | ~121,841–134,584 tracer-steps/sec single core (1000 tracers x 50 ticks, Windows 11, Python 3.15.2) | Reference fallback; below 1e6 floor. |
+| Tracer throughput, native kernel (`native/fast_tracers.c` via ctypes) | **5,770,835 tracer-steps/sec** single core (10,000 tracers x 200 ticks in 0.347 s) | Bit-identical to pure Python reference; Q4 floor 1,000,000 **PASS**. Built with zig cc (`pip install ziglang`) or gcc/clang. |
+| Native executable (PyInstaller 6.22.3) | `dist/native/fluidfly.exe` 159,203,072 bytes; runs `version` and `demo --ticks 5` | Verified locally on Windows; CI `native-binary` builds on Ubuntu/Windows/macOS. |
 | Commercial filter | `--commercial` refuses CC-BY-NC manifest; passes current CC-BY/MIT manifest | `test_commercial_filter...`, `test_commercial_flag...`. |
 | Creature sim E-track | faucets/sinks, anti-idle, item wire format/overlap, 5 power tracks + counters, soft capacity, novelty exploration, genome edits, refugia/extinction | `tests/test_game.py` 13 tests. |
 

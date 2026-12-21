@@ -2,12 +2,19 @@
 # FLUIDFLY Makefile. On Windows without make, use: python scripts/ff.py <target>
 PY ?= python
 
-.PHONY: all binary test demo gate3 gate4 gate5 gate6 purity coverage bench size clean-local docs bundle compile verify nightly
+.PHONY: all binary native native-kernel test demo gate3 gate4 gate5 gate6 purity coverage bench size clean-local docs bundle compile verify nightly
 
 all: binary test demo
 
 binary:
 	$(PY) scripts/build_binary.py
+
+native:
+	$(PY) scripts/build_native.py
+	$(PY) scripts/smoke_native.py
+
+native-kernel:
+	$(PY) scripts/build_fast_tracers.py
 
 test:
 	$(PY) scripts/ff.py test

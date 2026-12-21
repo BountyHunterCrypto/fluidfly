@@ -30,3 +30,19 @@ service-account*.json
 
 .coverage
 dist/
+
+# Native build outputs (sources stay tracked)
+/build/
+/native/*.dll
+/native/*.so
+/native/*.dylib
+/native/*.lib
+/native/*.pdb
+/native/*.o
+/native/*.obj
+/native/*.exe
+/native/*.exp
+build/
+native/*.dll
+native/*.so
+native/*.dylib
