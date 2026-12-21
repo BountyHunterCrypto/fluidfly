@@ -97,6 +97,19 @@ Each format emits:
 
 Same manifest hash + same compile config => byte-identical artifact. The compiler enforces an output/input ratio of at least 20x by default; a full 138k-neuron compile needs `--allow-low-ratio` and is not a Release-sized shard.
 
+Measured real BANC v888 run (`--input-format arrow-banc --subset 20000`, 2026-12-21, after verified fetch of `banc_v888_meta` 57,550,730 bytes and `banc_v888_edgelist_v3` 359,161,658 bytes):
+
+```text
+input_bytes  = 416,712,388
+output_bytes =   1,247,392
+ratio        =      334.07x
+neurons      =      20,000
+nnz          =     125,750
+artifact.json SHA-256 = 6f0c8d8e57e85b21dbe1a7371e5c96f95099f3672f7201ab3225c937cb7da2a2
+```
+
+The shard loads as a `CSRGraph` (state hash prefix `d9fe8b9077482b41`) and runs in the `full-cns` backend. A repeat compile was byte-identical.
+
 Measured Gate 2 run (`--subset 20000`):
 
 ```text

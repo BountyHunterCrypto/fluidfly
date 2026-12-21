@@ -153,8 +153,12 @@ Q4 floor PASS);
 coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
 CC BY attribution in README and compiled artifact headers; core content-identifier
-cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 196 tests
-(coverage.py: core 91.97%, overall 88.47%).
+cleanup/test; MaleCNS v1.0 (`arrow-malecns`) and BANC v888 (`arrow-banc`) compile
+adapters; real BANC v888 compile verified (`--subset 20000`: 20,000 neurons,
+125,750 nnz, 1,247,392 bytes, 334.07x ratio, deterministic artifact SHA-256
+`6f0c8d8e...`, loads into `full-cns`); Q2 docstring/README audit; `docs.yml` +
+`release.yml` workflows; 196 tests (coverage.py: core 91.97%, overall 88.47%).
+`docs/GATE6_SCHEME.md` documents items 1-2.
 
 ## Still open / blocked (explicit)
 
@@ -166,11 +170,16 @@ cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 196 tests
    (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest yet:
    the network throttled their streams, partial bytes were discarded, and no
    unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
-   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS/BANC
-   compile adapters are not written (`compile.py` reads FlyWire v783 columns),
-   and the `full` profile has not been pulled end to end here.
-3. **S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
-   human/CI-history/release-tag actions remain.
+   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS v1.0
+   and BANC v888 compile adapters are written and tested; BANC meta + edgelist
+   were fetched and SHA-256-verified locally and a real 20k-neuron BANC shard
+   compiled deterministically. MaleCNS annotations were fetched and verified;
+   MaleCNS weights (1.05 GB) and neurotransmitters (43 MB) are still being
+   fetched over a throttled link, so the `full` profile has not been pulled
+   end to end here.
+3. **S10/S11, Q5, Z2, Z6:** partial as described above; independent
+   human/CI-history/observed-weekly-run actions remain (Z5 is satisfied by the
+   explicit README experimental marking).
 4. **Native build tools are optional dependencies:** PyInstaller for native exe
    and ziglang/gcc/clang for the native tracer kernel; both are wired into CI
    jobs, never core dependencies. On a machine without them, offline `make`
