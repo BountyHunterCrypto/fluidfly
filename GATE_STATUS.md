@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, binary, commercial filter).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 187 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).

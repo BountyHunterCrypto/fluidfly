@@ -17,7 +17,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 ### Added
 
 - `scripts/build_native.py` (PyInstaller 6.22.3, Python 3.8-3.15): builds standalone native `dist/native/fluidfly(.exe)`; `scripts/smoke_native.py`; `make native` / `scripts/ff.py native`; CI `native-binary` matrix Ubuntu/Windows/macOS.
-- `native/fast_tracers.c` + `scripts/build_fast_tracers.py` (ziglang/gcc/clang) + `plugins/native_tracers.py` (ctypes): bit-identical PCG64/Acklam tracer kernel; measured **5,770,835 tracer-steps/sec** single core (Q4 1e6 floor PASS; pure-Python fallback ~122k/s). CI `native-kernel` job builds, runs `tests/test_native_tracers.py`, and runs `tools/bench_tracers.py`.
+- `native/fast_tracers.c` + `scripts/build_fast_tracers.py` (ziglang/gcc/clang) + `plugins/native_tracers.py` (ctypes): bit-identical PCG64/Acklam tracer kernel; measured **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial 5,770,835/s under load; Q4 1e6 floor PASS; pure-Python fallback ~122k/s). CI `native-kernel` job builds, runs `tests/test_native_tracers.py`, and runs `tools/bench_tracers.py`.
 - `tools/bench_tracers.py` reports both pure-Python and native rates and exits 0 when the floor is met.
 
 ## [0.6.0] - 2026-12-21 - Gate 6 hardening
