@@ -1,4 +1,4 @@
-# FLUIDFLY — copy-paste handoff for another AI (updated through Gate 5)
+# FLUIDFLY — copy-paste handoff for another AI (updated through Gate 6 items 1-2)
 
 > Paste the block below into another AI that needs to continue or integrate
 > FLUIDFLY. It is self-contained and contains no secrets.
