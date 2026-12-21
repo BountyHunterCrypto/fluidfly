@@ -9,7 +9,10 @@ __all__ = ["Clock", "FixedClock", "SteppingClock"]
 
 @runtime_checkable
 class Clock(Protocol):
+    """Injected time source; adapters read it, simulation logic never does."""
+
     def now_s(self) -> float:
+        """Return the current time in seconds."""
         ...
 
 

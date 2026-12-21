@@ -50,6 +50,7 @@ class Bridge(ABC):
         raise NotImplementedError
 
     def state_dict(self) -> dict:
+        """Return JSON-serializable bridge parameters."""
         return {"name": self.name, "sensory_gain": self.sensory_gain,
                 "readout_gain": self.readout_gain, "bias": self.bias}
 
@@ -60,6 +61,7 @@ class LinearBridge(Bridge):
     name = "linear"
 
     def sensors_to_features(self, sensors: Sequence[float]) -> List[float]:
+        """Map sensors to features with ``sensory_gain * s + bias``."""
         out = []
         for s in sensors:
             if not math.isfinite(float(s)):
@@ -68,6 +70,7 @@ class LinearBridge(Bridge):
         return out
 
     def readout_to_force(self, readout: Sequence[float]) -> Tuple[float, float, float]:
+        """Scale the 3-vector readout by ``readout_gain``."""
         if len(readout) != 3:
             raise ValueError("readout must have three components")
         vals = []
@@ -84,6 +87,7 @@ class SaturatingBridge(Bridge):
     name = "saturating"
 
     def sensors_to_features(self, sensors: Sequence[float]) -> List[float]:
+        """Map sensors through the rational saturation ``x / (1 + |x|)``."""
         out = []
         for s in sensors:
             if not math.isfinite(float(s)):
@@ -93,6 +97,7 @@ class SaturatingBridge(Bridge):
         return out
 
     def readout_to_force(self, readout: Sequence[float]) -> Tuple[float, float, float]:
+        """Map the readout through the rational saturation and readout gain."""
         if len(readout) != 3:
             raise ValueError("readout must have three components")
         vals = []

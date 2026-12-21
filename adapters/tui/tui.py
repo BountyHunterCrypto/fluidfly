@@ -32,6 +32,7 @@ def render_screen(engine: Engine, *, width: int = 48, height: int = 12,
 def run_tui(config_path: str | Path = DEFAULT_CONFIG, *, ticks: int = 200,
             every: int = 10, animate: bool = False, closed_loop: bool = False,
             stream: Optional[TextIO] = None, delay_s: float = 0.0) -> int:
+    """Run the terminal UI; returns 0 on success or 2/3/5 on setup/sim/usage error."""
     stream = stream if stream is not None else sys.stdout
     try:
         cfg = load_adapter_config(config_path, ticks=ticks, closed_loop=closed_loop)
@@ -62,6 +63,7 @@ def run_tui(config_path: str | Path = DEFAULT_CONFIG, *, ticks: int = 200,
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the TUI adapter CLI parser."""
     p = argparse.ArgumentParser(prog="fluidfly-tui", description="FLUIDFLY terminal UI")
     p.add_argument("--config", default=str(DEFAULT_CONFIG))
     p.add_argument("--ticks", type=int, default=200)
@@ -73,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Parse CLI arguments and run the TUI adapter."""
     args = build_parser().parse_args(argv)
     return run_tui(args.config, ticks=args.ticks, every=args.every, animate=args.animate,
                    closed_loop=args.closed_loop, delay_s=args.delay)

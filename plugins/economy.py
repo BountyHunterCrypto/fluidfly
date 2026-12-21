@@ -23,6 +23,8 @@ SINKS = ("metabolism", "market_purchase", "plasticity", "upkeep")
 
 @dataclass
 class MarketTrade:
+    """Record of one market purchase that edited a genome."""
+
     tick: int
     item_id: str
     cost: float

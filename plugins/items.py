@@ -26,6 +26,8 @@ _OVERLAP = ("additive", "max", "replace")
 
 @dataclass(frozen=True)
 class ItemSpec:
+    """One market item: a force term, overlap rule, and genome edit."""
+
     item_id: str
     name: str
     cost: float
@@ -70,10 +72,12 @@ ITEM_CATALOG: Tuple[ItemSpec, ...] = _build_catalog()
 
 
 def catalog() -> Tuple[ItemSpec, ...]:
+    """Return the 40-item force-term catalog."""
     return ITEM_CATALOG
 
 
 def by_id(item_id: str) -> ItemSpec:
+    """Look up a catalog item by id; raises ``KeyError`` when unknown."""
     for item in ITEM_CATALOG:
         if item.item_id == item_id:
             return item

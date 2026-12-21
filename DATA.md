@@ -70,7 +70,23 @@ Each `repos` entry: `id`, `url`, `ref`, `license`, `retrieved`, `profiles`, `des
 
 ## Compile behavior
 
-`data/compile.py` reads the FlyWire v783 connectivity Parquet in batches, selects an induced shard of `--subset` neurons, aggregates duplicate edges, normalizes each postsynaptic neuron's incoming weights so the sum of absolute weights equals `--target-fan-in-sum` (default 1.0), and emits:
+`data/compile.py` reads a connectivity table in batches, selects an induced shard of `--subset` neurons, aggregates duplicate edges, normalizes each postsynaptic neuron's incoming weights so the sum of absolute weights equals `--target-fan-in-sum` (default 1.0), and emits the CSR shard below. Four input formats are supported (`--input-format`):
+
+| Format | Edge table columns | Neuron id source | Notes |
+|---|---|---|---|
+| `parquet` | `Presynaptic_Index`, `Postsynaptic_Index`, `Excitatory x Connectivity` | FlyWire completeness CSV (first column) | FlyWire v783; requires `pyarrow` |
+| `arrow-malecns` | `body_pre`, `body_post`, `weight` | MaleCNS annotations Arrow IPC `bodyId` | MaleCNS v1.0; requires `pyarrow` |
+| `arrow-banc` | `pre`, `post`, `norm` (falls back to `count`) | BANC meta Arrow IPC `banc_888_id` | BANC v888; requires `pyarrow`; digit-string ids are converted to int64 |
+| `csv` | `pre,post,weight` | CSV first column | dependency-free smoke fixture |
+
+`--resume` validates existing shard manifests and file SHA-256s and reuses valid shards without streaming their input again (S6). `--input`/`--neurons` default to the bundle paths for the chosen format. Example full-profile compiles:
+
+```bash
+python data/compile.py --input-format arrow-banc --subset 20000 --out artifacts/compiled/banc_v888
+python data/compile.py --input-format arrow-malecns --subset 20000 --out artifacts/compiled/malecns_v1_0
+```
+
+Each format emits:
 
 - `neuron_ids.bin` — int64 little-endian global neuron IDs
 - `csr_indptr.bin` — int32 little-endian, length `n+1`
@@ -100,7 +116,7 @@ The full CNS sources are now listed in `data/manifest.yaml` under the `full` pro
 
 They are not needed to establish Gate 1/2 determinism and are deliberately excluded from the `minimal`/`core` profiles. Pull the `full` profile only on scratch or cloud disk, then stream, verify, compile, and prune. The FlyWire v783 synapse tables (canonical Zenodo `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab `fafb_783_synapses.parquet` 2.04 GB), the FlyWire skeleton table (`sk_lod1_783_healed_ds2.parquet` 5.36 GB), the 13.06 GB MaleCNS synapse-point table, and the 19.73 GB BANC v888 per-synapse table are **not** in the manifest yet: network throttling prevented a complete verified SHA-256 stream, so no unverified hash was recorded. See `docs/GATE6_SCHEME.md`.
 
-`brain.full_cns_artifact` in the config selects a compiled CSR artifact directory for the `full-cns` backend; `data/compile.py` currently reads the FlyWire v783 Parquet schema.
+`brain.full_cns_artifact` in the config selects a compiled CSR artifact directory for the `full-cns` backend; `data/compile.py` reads FlyWire v783 Parquet, MaleCNS v1.0 Arrow IPC (`arrow-malecns`), BANC v888 Arrow IPC (`arrow-banc`), and CSV fixtures.
 
 ## Licenses and attribution
 

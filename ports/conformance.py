@@ -22,6 +22,7 @@ __all__ = [
 
 
 def sample_frame(tick: int = 1) -> Frame:
+    """Build a small deterministic frame for conformance checks."""
     return Frame(
         tick=tick, time_s=0.05 * tick, grid_dims=(2, 2, 2),
         density=((1.0, 1.0), (1.0, 1.0)), speed=((0.0, 0.0), (0.0, 0.0)),
@@ -30,6 +31,7 @@ def sample_frame(tick: int = 1) -> Frame:
 
 
 def check_renderer(renderer: Renderer, frames: Optional[Sequence[Frame]] = None) -> None:
+    """Verify a Renderer protocol implementation accepts frames and counts them."""
     if not isinstance(renderer, Renderer):
         raise AssertionError("renderer does not satisfy the Renderer protocol")
     frames = list(frames) if frames is not None else [sample_frame(1), sample_frame(2)]
@@ -48,6 +50,7 @@ def check_renderer(renderer: Renderer, frames: Optional[Sequence[Frame]] = None)
 
 
 def check_input(source: InputSource, expected: Sequence[InputEvent]) -> None:
+    """Verify an InputSource returns the expected events in order, then None."""
     if not isinstance(source, InputSource):
         raise AssertionError("source does not satisfy the InputSource protocol")
     for want in expected:
@@ -59,6 +62,7 @@ def check_input(source: InputSource, expected: Sequence[InputEvent]) -> None:
 
 
 def check_clock(clock: Clock, expected_now_s: float) -> None:
+    """Verify a Clock reports the expected injected time."""
     if not isinstance(clock, Clock):
         raise AssertionError("clock does not satisfy the Clock protocol")
     if abs(clock.now_s() - expected_now_s) > 1e-12:
@@ -66,6 +70,7 @@ def check_clock(clock: Clock, expected_now_s: float) -> None:
 
 
 def check_content_pack(pack: ContentPack) -> None:
+    """Verify a ContentPack exposes keys and returns bytes or None for missing keys."""
     if not isinstance(pack, ContentPack):
         raise AssertionError("pack does not satisfy the ContentPack protocol")
     keys = pack.keys()
@@ -79,6 +84,7 @@ def check_content_pack(pack: ContentPack) -> None:
 
 
 def check_storage(store: Storage) -> None:
+    """Verify a Storage round-trips bytes and rejects unsafe keys."""
     if not isinstance(store, Storage):
         raise AssertionError("store does not satisfy the Storage protocol")
     if store.get("nested/hello.bin") is not None:

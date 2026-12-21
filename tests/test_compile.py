@@ -147,6 +147,84 @@ class CompileTests(unittest.TestCase):
                 self.assertEqual((fresh / "shard_00000" / name).read_bytes(),
                                  (resumed / "shard_00000" / name).read_bytes())
 
+    def test_arrow_malecns_and_banc_adapters(self) -> None:
+        try:
+            import pyarrow as pa
+            import pyarrow.feather as feather
+        except ModuleNotFoundError:
+            self.skipTest("pyarrow not installed")
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            # MaleCNS v1.0 fixture: body_pre, body_post, weight; ids from bodyId.
+            feather.write_feather(pa.table({
+                "bodyId": [400, 100, 300, 200],
+                "type": ["a", "b", "c", "d"],
+            }), tmp / "manc_annotations.feather")
+            feather.write_feather(pa.table({
+                "body_pre": [100, 100, 200, 400, 999],
+                "body_post": [200, 200, 300, 100, 100],
+                "weight": [2, 3, -4, 5, 7],
+            }), tmp / "manc_weights.feather")
+            out = tmp / "manc_out"
+            rc = compile_main([
+                "--input", str(tmp / "manc_weights.feather"),
+                "--neurons", str(tmp / "manc_annotations.feather"),
+                "--input-format", "arrow-malecns", "--subset", "4", "--shard-size", "4",
+                "--target-fan-in-sum", "1.0", "--allow-low-ratio", "--out", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            artifact = json.loads((out / "artifact.json").read_text(encoding="utf-8"))
+            self.assertEqual(artifact["total_neurons"], 4)
+            self.assertEqual(artifact["total_nnz"], 3)
+            self.assertIn("MaleCNS", artifact["attribution"])
+            shard = out / "shard_00000"
+            indptr = read_array(shard / "csr_indptr.bin", "i")
+            indices = read_array(shard / "csr_indices.bin", "i")
+            data = read_array(shard / "csr_data.bin", "f")
+            ids = read_array(shard / "neuron_ids.bin", "q")
+            self.assertEqual(ids, [100, 200, 300, 400])
+            self.assertEqual(indptr, [0, 1, 2, 3, 3])
+            self.assertEqual(indices, [3, 0, 1])
+            for post in range(4):
+                start, end = indptr[post], indptr[post + 1]
+                total = sum(abs(v) for v in data[start:end])
+                self.assertAlmostEqual(total, 1.0 if end > start else 0.0, places=5)
+
+            # BANC v888 fixture: pre/post digit strings, norm weight; ids from banc_888_id.
+            banc_ids = ["720575940000000003", "720575940000000001",
+                        "720575940000000004", "720575940000000002"]
+            feather.write_feather(pa.table({"banc_888_id": banc_ids}),
+                                  tmp / "banc_meta.feather")
+            feather.write_feather(pa.table({
+                "pre": ["720575940000000001", "720575940000000002", "720575940000000003",
+                        "720575940000000004", "720575949999999999"],
+                "post": ["720575940000000002", "720575940000000003", "720575940000000001",
+                         "720575940000000004", "720575940000000001"],
+                "count": [2, 3, 1, 4, 9],
+                "norm": [0.5, 0.25, 1.0, 0.75, 9.0],
+            }), tmp / "banc_edges.feather")
+            out_b = tmp / "banc_out"
+            rc = compile_main([
+                "--input", str(tmp / "banc_edges.feather"),
+                "--neurons", str(tmp / "banc_meta.feather"),
+                "--input-format", "arrow-banc", "--subset", "4", "--shard-size", "4",
+                "--target-fan-in-sum", "1.0", "--allow-low-ratio", "--out", str(out_b),
+            ])
+            self.assertEqual(rc, 0)
+            artifact_b = json.loads((out_b / "artifact.json").read_text(encoding="utf-8"))
+            self.assertEqual(artifact_b["total_neurons"], 4)
+            self.assertEqual(artifact_b["total_nnz"], 4)
+            self.assertIn("BANC", artifact_b["attribution"])
+            shard_b = out_b / "shard_00000"
+            ids_b = read_array(shard_b / "neuron_ids.bin", "q")
+            self.assertEqual(ids_b, sorted(int(x) for x in banc_ids))
+            indptr_b = read_array(shard_b / "csr_indptr.bin", "i")
+            for post in range(4):
+                start, end = indptr_b[post], indptr_b[post + 1]
+                self.assertEqual(end - start, 1)
+                total = sum(abs(v) for v in read_array(shard_b / "csr_data.bin", "f")[start:end])
+                self.assertAlmostEqual(total, 1.0, places=5)
+
     def test_commercial_flag_refuses_noncommercial_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_name:
             tmp = Path(tmp_name)

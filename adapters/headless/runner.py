@@ -27,6 +27,7 @@ def run_headless(config_path: str | Path = DEFAULT_CONFIG, *, ticks: Optional[in
                  out: Optional[str | Path] = None, tape: Optional[str | Path] = None,
                  snapshot_dir: Optional[str | Path] = None, closed_loop: bool = False,
                  quiet: bool = False) -> int:
+    """Run a headless scenario; returns 0 on success or 2/3/4 on config/sim/I/O error."""
     try:
         cfg = load_adapter_config(config_path, ticks=ticks, closed_loop=closed_loop)
     except Exception as exc:
@@ -85,6 +86,7 @@ def run_headless(config_path: str | Path = DEFAULT_CONFIG, *, ticks: Optional[in
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the headless adapter CLI parser."""
     p = argparse.ArgumentParser(prog="fluidfly-headless", description="FLUIDFLY headless scenario runner")
     p.add_argument("--config", default=str(DEFAULT_CONFIG))
     p.add_argument("--ticks", type=int, default=None)
@@ -97,6 +99,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Parse CLI arguments and run the headless scenario."""
     args = build_parser().parse_args(argv)
     return run_headless(args.config, ticks=args.ticks, out=args.out, tape=args.tape,
                         snapshot_dir=args.snapshot_dir, closed_loop=args.closed_loop,

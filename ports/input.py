@@ -29,7 +29,10 @@ class InputEvent:
 
 @runtime_checkable
 class InputSource(Protocol):
+    """Polling input source; returns one event at a time or None when drained."""
+
     def poll(self) -> Optional[InputEvent]:
+        """Return the next queued input event, or None."""
         ...
 
 

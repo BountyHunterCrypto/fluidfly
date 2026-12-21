@@ -20,12 +20,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stream and verify every core manifest hash (nothing saved)
-        run: python data/fetch.py --verify-all --profile core --log logs/verify.log
+        id: verify
+        run: |
+          set +e
+          python data/fetch.py --verify-all --profile core --log logs/verify.log
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
       - name: Open an issue on drift
-        if: failure()
+        if: failure() && steps.verify.outputs.rc == '2'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh issue create \
             --title "Manifest hash drift detected" \
-            --body "The weekly manifest verification failed. Upstream files may have been revised. Inspect the verify job log, recompute SHA-256 values, update data/manifest.yaml and PROVENANCE.md, and record the change in the changelog."
+            --body "The weekly manifest verification failed with an integrity error (rc=2). Upstream files may have been revised. Inspect the verify job log, recompute SHA-256 values, update data/manifest.yaml and PROVENANCE.md, and record the change in the changelog."
+      - name: Annotate transport failure (no drift issue)
+        if: failure() && steps.verify.outputs.rc != '2'
+        run: echo "::warning::Verification did not complete (network/transport failure, rc=${{ steps.verify.outputs.rc }}); no drift issue opened."

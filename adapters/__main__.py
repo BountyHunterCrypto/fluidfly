@@ -9,6 +9,7 @@ ADAPTERS = ("headless", "tui", "web", "game", "notebook")
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Dispatch ``python -m adapters <name> ...`` to the selected adapter module."""
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help"):
         print("usage: python -m adapters <" + "|".join(ADAPTERS) + "> [adapter args...]")

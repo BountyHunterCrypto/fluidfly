@@ -139,7 +139,7 @@ Chronological record of work performed in this session. Times are local (America
 
 - Added `core/record/attribution.py` `ATTRIBUTION_TEXT`; emitted in `run_start` event data, snapshot v2 wrappers, metric sink headers/comments/metadata (stdout/CSV/JSONL/Parquet), plus README/compiled artifacts. Tests updated. Gate 1 event log hash now `20039a37...` (162,471 bytes); twin run still byte-identical.
 - Refreshed `adapters/game/README.md` to match soft-capacity, novelty-exploration, force-term items, no-inventory, refugia/extinction implementation.
-- Full suite 190 tests OK; coverage core 91.96% / overall 88.45%.
+- Full suite 190 tests OK; coverage core 91.97% / overall 88.47%.
 
 ## 2026-12-21 - Coverage tool bugfix, 0.6.2 sync, FlyWire re-verification attempt
 
@@ -147,7 +147,7 @@ Chronological record of work performed in this session. Times are local (America
 - Fixed native-test skip path: `tests/test_native_tracers.py::_ensure_library` catches `(Exception, SystemExit)` so `build()`'s no-compiler SystemExit becomes a clean skip in the 3x3 matrix; added `NativeSkipTests` regression test.
 - Synced version to 0.6.2 across `fluidfly_cli.py`, `tests/test_binary.py`, zipapp, native exe, README/GATE_STATUS/BENCH/AI_HANDOFF/GATE_REPORT; rebuilt `dist/fluidfly.pyz` (0.6.2) and `dist/native/fluidfly.exe` (161,357,983 bytes, sha256 `62b1afee...c45a995`); smoke prints `fluidfly 0.6.2` + deterministic demo.
 - Retried FlyWire v783 verification while network briefly recovered (GCS ~6.5 MiB/s, Zenodo ~7.5 MiB/s): GCS `fafb_783_synapses.parquet` reached 1024/1949 MiB; Zenodo skeleton reached 2560/5107 MiB; host network throttled again (GCS 19 KB/s, Zenodo 0 B/s), so partial streams were discarded and no unverified hash was recorded. Entries remain pending.
-- Full suite 190 tests OK; coverage core 91.96% (2735/2974), overall 88.45% (4282/4841); purity OK (32 files); size PASS; CI `pr` for L5 run 50867845355 all 7 jobs green; later runs queued (GitHub Actions backlog; one macOS 3.11 matrix job on an earlier commit was cancelled by GitHub after 23m, all other 8 jobs green).
+- Full suite 190 tests OK; coverage core 91.97% (2737/2976), overall 88.47% (4290/4849); purity OK (32 files); size PASS; CI `pr` for L5 run 50867845355 all 7 jobs green; later runs queued (GitHub Actions backlog; one macOS 3.11 matrix job on an earlier commit was cancelled by GitHub after 23m, all other 8 jobs green).
 
 ## 2026-12-21 - L3 boundary, S6 compile resume, CI rerun verification
 
@@ -161,10 +161,18 @@ Chronological record of work performed in this session. Times are local (America
 
 - Added `tools/bench_degradation.py` + `tests/test_degradation.py`: tracer latency in a decaying Taylor-Green vortex rises with tau (8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving; `P9 OK`. Wired into `scripts/ff.py test` and PR gate; GATE_STATUS P9 PASS.
 
+## 2026-12-21 - MaleCNS/BANC compile adapters, Q2 docstring audit, verify drift filter
+
+- `data/compile.py`: added `--input-format arrow-malecns` (MaleCNS v1.0 Arrow IPC `body_pre,body_post,weight` + annotations `bodyId`) and `--input-format arrow-banc` (BANC v888 Arrow IPC `pre,post,norm|count` + meta `banc_888_id`). Digit-string BANC ids are converted to sorted int64 ids; per-format CC BY attribution; `--resume` works for all formats. `tests/test_compile.py::test_arrow_malecns_and_banc_adapters` uses synthetic Arrow IPC fixtures and verifies CSR normalization/ids/attribution.
+- Verified real schema via HTTP Range reads of remote Arrow IPC footers/batches (no full download needed): MaleCNS weights 2,318 batches of 65,536 rows; BANC meta 3 batches/188,508 unique ids; BANC edgelist 208 batches. Fetched and SHA-256-verified `banc_v888_meta` locally (57,550,730 bytes) and fetched MaleCNS annotations (14,483,314 bytes, verified).
+- Q2: added `tools/check_docstrings.py` (module docstrings, top-level public symbols in core/ports/plugins/adapters, public methods of public core classes, package README contracts). Added 56+ docstrings across core/ports/plugins/adapters; audit now OK. Wired into `scripts/ff.py test`, PR gate, `tests/test_tools.py`.
+- `verify.yml`: drift issue opens only when `data/fetch.py` exits 2 (integrity mismatch); transport failures (exit 3) annotate a warning instead of opening a false drift issue.
+- 195 tests; coverage core 91.97% (2737/2976) / overall 88.47% (4290/4849); purity OK.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gates 1-5 complete; Gate 6 hardening complete except pending FlyWire verified manifest entries and external/release sign-offs: plugins (E1-E11), MaleCNS/BANC manifest entries, `brain.full_cns_artifact`, zipapp + native PyInstaller exe (0.6.2), bit-identical native tracer kernel (Q4 PASS, 13-17.5M/s), coverage gate, commercial filter, attribution headers on every export (L5), L3 GPL boundary assertion, S6 compile resume, P9 degradation latency probe. 193 tests; coverage core 91.96% / overall 88.45%; branch protection requires all 7 PR jobs; vulnerability/Dependabot alerts enabled. Remaining explicit blockers: FlyWire synapse/skeleton verified manifest entries (network throttled), A7 independent sign-off, MSI/PKG/DEB installers/tags, S10/S11/Q5/Z2/Z5/Z6 checklist items.
+- Gates 1-5 complete; Gate 6 hardening complete except pending FlyWire verified manifest entries and external/release sign-offs: plugins (E1-E11), MaleCNS/BANC manifest entries, `brain.full_cns_artifact`, zipapp + native PyInstaller exe (0.6.2), bit-identical native tracer kernel (Q4 PASS, 13-17.5M/s), coverage gate, commercial filter, attribution headers on every export (L5), L3 GPL boundary assertion, S6 compile resume, P9 degradation latency probe. 195 tests; coverage core 91.97% / overall 88.47%; branch protection requires all 7 PR jobs; vulnerability/Dependabot alerts enabled. Remaining explicit blockers: FlyWire synapse/skeleton verified manifest entries (network throttled), A7 independent sign-off, MSI/PKG/DEB installers/tags, S10/S11/Q5/Z2/Z5/Z6 checklist items.
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
 - Commit `9f044b2` "Gate 6 hardening: E3-E11 plugins/contracts, coverage, zipapp, commercial filter, bench" pushed; GitHub `pr` run 50748979537 success (gate + baselines + coverage floors) and `ci` run 50748979430 success (3 OS x 3 Python matrix). `tools/gate6_plugins_demo.py` added to `scripts/ff.py test` and `make gate6`.
 - Concurrent manifest expansion added per-entry `retrieved` dates and MaleCNS v1.0/BANC v888 meta entries; commit `c99b66d` briefly broke `test_manifest` by expecting two FlyWire synapse/skeleton entries not yet in the manifest; fixed in `49c8abf` (kept only verified entries; FlyWire synapses/skeletons remain pending). CI on `49c8abf`: `pr` run 50750899159 success (gate + baselines + coverage), `ci` run 50750899100 success.

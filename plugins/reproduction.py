@@ -86,6 +86,8 @@ class Refugia:
 
 @dataclass
 class CladeState:
+    """Population state of one clade, including extinction and reseed count."""
+
     name: str
     population: int = 0
     extinct: bool = False

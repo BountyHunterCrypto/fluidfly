@@ -9,10 +9,14 @@ __all__ = ["ContentPack", "StaticContentPack", "MemoryContentPack"]
 
 @runtime_checkable
 class ContentPack(Protocol):
+    """Read-only mapping from string keys to byte blobs."""
+
     def get(self, key: str) -> Optional[bytes]:
+        """Return the bytes for ``key`` or None when absent."""
         ...
 
     def keys(self) -> Tuple[str, ...]:
+        """Return all available keys in deterministic order."""
         ...
 
 

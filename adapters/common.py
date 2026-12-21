@@ -46,6 +46,7 @@ def closed_loop_config(base: Config) -> Config:
 
 
 def event_line(event: Any) -> str:
+    """Format one event as a compact ``tNNNNN kind`` log line."""
     return f"t{event.tick:05d} {event.kind}"
 
 
@@ -87,6 +88,7 @@ def build_frame(engine: Engine, *, log_tail: int = 6) -> Frame:
 
 
 def frame_to_dict(frame: Frame) -> Dict[str, Any]:
+    """Convert a presentation Frame into JSON-serializable primitives."""
     return {
         "tick": frame.tick, "time_s": frame.time_s, "grid_dims": list(frame.grid_dims),
         "density": [list(row) for row in frame.density],
@@ -96,6 +98,7 @@ def frame_to_dict(frame: Frame) -> Dict[str, Any]:
 
 
 def run_ticks(engine: Engine, ticks: int, on_tick=None) -> None:
+    """Step the engine ``ticks`` times, invoking ``on_tick(engine)`` after each step."""
     for _ in range(ticks):
         engine.step()
         if on_tick is not None:

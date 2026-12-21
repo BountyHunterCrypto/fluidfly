@@ -46,6 +46,7 @@ class LIFParams:
     mode: str = "conductance"
 
     def validate(self) -> None:
+        """Validate LIF constants; raises ``ValueError`` on invalid values."""
         for name in ("dt_s", "tau_m_s", "tau_syn_s"):
             v = getattr(self, name)
             if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)) or v <= 0.0:
@@ -104,6 +105,7 @@ class LIFNetwork:
         self._out_w = out_w
 
     def reset(self) -> None:
+        """Reset membrane, conductance, refractory, spike, and clock state."""
         self.v = [self.params.v_rest_mv] * self.n
         self.g = [0.0] * self.n
         self.refractory_until = [0.0] * self.n

@@ -65,10 +65,14 @@ class _LIFController:
 
 
 class ConnectomeController(_LIFController):
+    """Conductance-LIF controller on the reference connectome graph."""
+
     name = "connectome"
 
 
 class ShuffledController(_LIFController):
+    """Conductance-LIF controller on a degree-matched shuffled copy of the graph."""
+
     name = "shuffled"
 
     def __init__(self, graph: CSRGraph, rng: PCG64, params: LIFParams | None = None):
@@ -76,6 +80,8 @@ class ShuffledController(_LIFController):
 
 
 class RandomController(_LIFController):
+    """Conductance-LIF controller on a uniform random graph of equal size."""
+
     name = "random"
 
     def __init__(self, n_neurons: int, nnz: int, rng: PCG64, params: LIFParams | None = None):
@@ -115,15 +121,18 @@ class MLPController:
 
     @property
     def param_count(self) -> int:
+        """Number of trainable parameters (equals the connectome synapse count)."""
         used = len(self.W1) * self.n + len(self.b1) + len(self.W2) * self.hidden + len(self.b2)
         return used + len(self.extra)
 
     def reset(self) -> None:
+        """Reset spike counters and last output."""
         self.spike_counts_vec = [0] * self.n
         self.total_spikes = 0
         self.last_out = [0.0] * self.n
 
     def step(self, drive: Sequence[float]) -> List[int]:
+        """Run one forward pass; returns the indices of the top-10% spiking units."""
         if len(drive) != self.n:
             raise ValueError("drive length mismatch")
         # Rational activation avoids libm transcendentals.
@@ -154,6 +163,7 @@ class MLPController:
         return spikes
 
     def spike_counts(self) -> List[int]:
+        """Return per-neuron spike counts since the last reset."""
         return list(self.spike_counts_vec)
 
 

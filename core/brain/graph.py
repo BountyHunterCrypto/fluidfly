@@ -79,6 +79,7 @@ class CSRGraph:
         return cls(n_neurons, indptr, indices, weights)
 
     def copy(self) -> "CSRGraph":
+        """Return an independent copy of this graph."""
         return CSRGraph(self.n_neurons, self.indptr[:], self.indices[:], self.weights[:])
 
     # ---- statistics / normalization --------------------------------------

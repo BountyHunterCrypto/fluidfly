@@ -74,9 +74,11 @@ class BrainClock:
         return due
 
     def state_dict(self) -> Dict[str, float]:
+        """Return JSON-serializable clock accumulator state."""
         return {"accumulator_s": self.accumulator_s, "steps_total": self.steps_total}
 
     def restore(self, state: Dict[str, float]) -> None:
+        """Restore clock state produced by :meth:`state_dict`."""
         self.accumulator_s = float(state["accumulator_s"])
         self.steps_total = int(state["steps_total"])
 
@@ -94,17 +96,21 @@ class NeuralSubstrate(ABC):
 
     @property
     def n_neurons(self) -> int:
+        """Number of neurons in the substrate's graph."""
         return self.graph.n_neurons
 
     @property
     def total_spikes(self) -> int:
+        """Total spikes emitted since the last reset."""
         return self.network.total_spikes
 
     @property
     def time_s(self) -> float:
+        """Simulated brain time in seconds since the last reset."""
         return self.network.time_s
 
     def reset(self) -> None:
+        """Reset network state and update counters."""
         self.network.reset()
         self.network_updates = 0
 
@@ -114,12 +120,15 @@ class NeuralSubstrate(ABC):
         raise NotImplementedError
 
     def rates_hz(self) -> List[float]:
+        """Return per-neuron mean firing rates in Hz since the last reset."""
         return self.network.rates_hz()
 
     def spike_counts(self) -> List[int]:
+        """Return a copy of per-neuron spike counts."""
         return list(self.network.spike_counts)
 
     def state_dict(self) -> Dict[str, object]:
+        """Return JSON-serializable substrate state (backend, network, graph hash)."""
         return {
             "backend": self.name,
             "network": self.network.state_dict(),
@@ -128,6 +137,7 @@ class NeuralSubstrate(ABC):
         }
 
     def restore(self, state: Dict[str, object]) -> None:
+        """Restore substrate state; raises on backend mismatch."""
         if state.get("backend") != self.name:
             raise ValueError("substrate backend mismatch during restore")
         self.network.restore(state["network"])  # type: ignore[arg-type]
@@ -146,6 +156,7 @@ class SurrogateSubstrate(NeuralSubstrate):
         super().__init__(graph, params or LIFParams(mode="conductance"))
 
     def step(self, external_drive_mv_per_s: Optional[Sequence[float]] = None) -> List[int]:
+        """Advance one surrogate LIF step and return spiking neuron indices."""
         spikes = self.network.step(external_drive_mv_per_s)
         self.network_updates += 1
         return spikes
@@ -163,6 +174,7 @@ class ShiuSubstrate(NeuralSubstrate):
         super().__init__(graph, params or LIFParams(mode="conductance"))
 
     def step(self, external_drive_mv_per_s: Optional[Sequence[float]] = None) -> List[int]:
+        """Advance one conductance-LIF step and return spiking neuron indices."""
         spikes = self.network.step(external_drive_mv_per_s)
         self.network_updates += 1
         return spikes
@@ -191,6 +203,7 @@ class FullCNSSubstrate(NeuralSubstrate):
         self.decimation_updates = 0
 
     def step(self, external_drive_mv_per_s: Optional[Sequence[float]] = None) -> List[int]:
+        """Advance the decimation clock; updates the LIF network once per window."""
         self._accumulator_s += self.network.params.dt_s
         if self._accumulator_s + 1e-12 < self.decimation_s:
             return []
@@ -206,17 +219,20 @@ class FullCNSSubstrate(NeuralSubstrate):
         return spikes
 
     def reset(self) -> None:
+        """Reset network state and the decimation accumulator."""
         super().reset()
         self._accumulator_s = 0.0
         self.decimation_updates = 0
 
     def state_dict(self) -> Dict[str, object]:
+        """Return substrate state including decimation accumulator fields."""
         state = super().state_dict()
         state["decimation_accumulator_s"] = self._accumulator_s
         state["decimation_updates"] = self.decimation_updates
         return state
 
     def restore(self, state: Dict[str, object]) -> None:
+        """Restore substrate and decimation state."""
         super().restore(state)
         self._accumulator_s = float(state.get("decimation_accumulator_s", 0.0))
         self.decimation_updates = int(state.get("decimation_updates", 0))
@@ -240,6 +256,7 @@ class EonBridgeSubstrate(NeuralSubstrate):
         super().__init__(graph, params or LIFParams(mode="current"))
 
     def step(self, external_drive_mv_per_s: Optional[Sequence[float]] = None) -> List[int]:
+        """Advance one current-LIF bridge step and return spiking neuron indices."""
         spikes = self.network.step(external_drive_mv_per_s)
         self.network_updates += 1
         return spikes

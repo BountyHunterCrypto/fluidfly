@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current status: Gates 1-5 complete; Gate 6 hardening complete except pending FlyWire verified manifest entries and external/release sign-offs.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 adds the optional `plugins/` layer (economy, 40-gene genetics, items as force terms, power tracks, reproduction, novelty exploration, extinction/refugia; E1-E11), verified `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire synapse/skeleton entries remain pending verified hashes), `brain.full_cns_artifact` config loading, an offline zipapp **and** a native PyInstaller executable, a coverage gate (core 91.96%, overall 88.45%), `--commercial` license filter, CC BY attribution headers, and a bit-identical native tracer kernel meeting the 1e6 tracer-steps/sec floor (**13-17.5M/s latest repeated runs; initial run 5.77M/s under load**; pure-Python fallback ~122k/s). Remaining items are explicit in [GATE_STATUS.md](GATE_STATUS.md): pending FlyWire verified manifest entries, independent A7 sign-off, MSI/PKG/DEB installers/tags, and CI/release checklist items. See [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md), [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md), and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
+> **Current status: Gates 1-5 complete; Gate 6 hardening complete except pending FlyWire verified manifest entries and external/release sign-offs.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 adds the optional `plugins/` layer (economy, 40-gene genetics, items as force terms, power tracks, reproduction, novelty exploration, extinction/refugia; E1-E11), verified `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire synapse/skeleton entries remain pending verified hashes), `brain.full_cns_artifact` config loading, an offline zipapp **and** a native PyInstaller executable, a coverage gate (core 91.97%, overall 88.47%), `--commercial` license filter, CC BY attribution headers, and a bit-identical native tracer kernel meeting the 1e6 tracer-steps/sec floor (**13-17.5M/s latest repeated runs; initial run 5.77M/s under load**; pure-Python fallback ~122k/s). Remaining items are explicit in [GATE_STATUS.md](GATE_STATUS.md): pending FlyWire verified manifest entries, independent A7 sign-off, MSI/PKG/DEB installers/tags, and CI/release checklist items. See [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md), [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md), and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
 
 ---
 
@@ -92,7 +92,7 @@ Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canon
 | Ports | `ports/` | Renderer, input, clock, content-pack, storage, and metric-sink protocols; two or more in-repo implementations each; conformance kit. |
 | Adapters | `adapters/` | Headless, TUI, web dashboard, creature sim, and notebook adapters; launched from config with no rebuild. |
 | Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1/3/4/5 demos, four-controller baselines, eon-bridge server. |
-| Tests | `tests/` | Standard-library `unittest` suite (193 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
+| Tests | `tests/` | Standard-library `unittest` suite (195 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
 | Data plane | `data/` | `manifest.yaml` single source of truth; `fetch.py` verified resume; `compile.py` deterministic CSR. |
 | Bundle puller | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform, stdlib-only, verified, resumable. |
 | Notebooks | `notebooks/` | `00_compile.ipynb` streams/compiles/prunes in Colab; `10_baseline.ipynb` runs the gate. |
@@ -170,14 +170,14 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 
 ```text
 python tools/check_core_purity.py   -> core purity: OK (32 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 193 tests ... OK
+python -m unittest discover -s tests -> Ran 195 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
 python tools/gate4_demo.py          -> GATE 4 OK: tape replay and snapshots verified
 python tools/gate5_demo.py          -> GATE 5 OK: all adapters launched from config; ports conform
 python tools/gate6_plugins_demo.py  -> GATE 6 PLUGINS OK (E1-E11)
-python tools/coverage_check.py      -> core 91.96% / overall 88.45% (floors 80/60)
+python tools/coverage_check.py      -> core 91.97% / overall 88.47% (floors 80/60)
 python tools/bench_tracers.py       -> Q4 floor PASS with native kernel (13-17.5M/s; pure Python ~122k/s)
 python scripts/gen_params_doc.py --check -> PARAMETERS.md is up to date
 python scripts/size.py              -> SIZE PASS: all ceilings green

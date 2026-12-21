@@ -2,15 +2,18 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
-## [0.5.0] - 2026-12-21 - Gate 5: ports and adapters
+## [Unreleased]
 
 ### Added
 
-- **Ports (`ports/`)**: `renderer.py` (`Frame`, `Renderer`, `NullRenderer`, `TextRenderer`, `CanvasRenderer`), `input.py` (`InputEvent`, `NullInput`, `ScriptedInput`, `TapeInput`), `clock.py` (`FixedClock`, `SteppingClock`), `content_pack.py` (`StaticContentPack`, `MemoryContentPack`), `storage.py` (`MemoryStorage`, `FileStorage`), and `conformance.py` (`check_*` kit). Existing `metric_sinks.py` retained.
-- **Adapters (`adapters/`)**: `headless` (config, tape replay, event log, snapshot, exit codes), `tui` (ASCII density heatmap + metrics/log pane), `web` (stdlib HTTP dashboard: Re, nu, rendezvous rate, latency histogram, reward signal, live event log, field canvas, replay scrubber, `/api/step`), `game` (40-gene genomes, bodies, metabolism, six-item market, terrain exploration, player-driven expression drift with plasticity cost proportional to delta), `notebook` (Markdown renderer, fifth adapter).
-- **Launcher**: `python -m adapters <headless|tui|web|game|notebook> ...`; all launch from config with no rebuild. `adapters/common.py` helpers.
-- **Docs/tools/tests**: `docs/ADAPTERS.md`, `docs/GATE5_SCHEME.md`, `docs/GATE_REPORT_GATE5.md`; `tools/gate5_demo.py`; `tests/test_ports.py` (6), `tests/test_adapters.py` (7), `tests/test_game.py` (6); total suite **159 tests**. `scripts/ff.py gate5`, `Makefile gate5`, `pr.yml` runs Gate 5 demo.
-- **A-track**: A1/A2/A5 PASS; A7 PARTIAL (docs + fifth adapter + conformance test; independent external verification pending).
+- **MaleCNS v1.0 and BANC v888 compile adapters:** `data/compile.py --input-format arrow-malecns` streams MaleCNS `body_pre/body_post/weight` Arrow IPC weights with `bodyId` annotations; `--input-format arrow-banc` streams BANC `pre/post/norm` (fallback `count`) edgelist with `banc_888_id` meta. Digit-string BANC ids become int64 `neuron_ids.bin`; per-format CC BY attribution in artifact/shard metadata; `--resume` supported. Tested with synthetic Arrow IPC fixtures (`tests/test_compile.py::test_arrow_malecns_and_banc_adapters`).
+- **Q2 docstring audit:** `tools/check_docstrings.py` checks module docstrings, public top-level symbols across `core/ports/plugins/adapters`, public methods of public core classes, and README contracts for every package directory. All gaps closed (56 core methods + protocol/plugin/adapter docstrings). Wired into `scripts/ff.py test`, PR gate, and `tests/test_tools.py`.
+- **Verify workflow drift-only issues:** `verify.yml` opens a drift issue only when `data/fetch.py` exits 2 (integrity mismatch); network/transport failures (exit 3) are annotated without opening a false drift issue.
+
+### Changed
+
+- `docs/COMPLETE_GUIDE.md` and `docs/RESEARCH_NOTES.md` added (complete file/module/architecture/install/usage manual and comparable-project research notes).
+- `DATA.md` documents all four compile input formats and commands.
 
 ## [0.6.2] - 2026-12-21 - Attribution headers on every export (L5)
 

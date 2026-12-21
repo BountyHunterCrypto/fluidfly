@@ -67,6 +67,7 @@ class MarkdownRenderer:
 
 def run_notebook(config_path: str | Path = DEFAULT_CONFIG, *, ticks: int = 50,
                  closed_loop: bool = False) -> str:
+    """Run the engine and return Markdown-rendered output from the final frame."""
     cfg = load_adapter_config(config_path, ticks=ticks, closed_loop=closed_loop)
     engine = Engine(cfg)
     engine.run()
@@ -76,6 +77,7 @@ def run_notebook(config_path: str | Path = DEFAULT_CONFIG, *, ticks: int = 50,
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Parse CLI arguments, run the notebook adapter, and print Markdown."""
     p = argparse.ArgumentParser(prog="fluidfly-notebook", description="FLUIDFLY notebook/Markdown adapter")
     p.add_argument("--config", default=str(DEFAULT_CONFIG))
     p.add_argument("--ticks", type=int, default=50)

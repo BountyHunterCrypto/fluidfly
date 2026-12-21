@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 193 tests).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 195 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -86,8 +86,8 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
 | E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
 | E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 193 tests) -> core 91.96% (2735/2974), overall 88.45% (4282/4841); CI `coverage` job in `pr.yml`. |
-| Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 195 tests) -> core 91.97% (2737/2976), overall 88.47% (4290/4849); CI `coverage` job in `pr.yml`. |
+| Q2 public types documented; module READMEs | PASS | `tools/check_docstrings.py` audits module docstrings, top-level public classes/functions across `core/ports/plugins/adapters`, public methods of public core classes, and README.md contracts for every package directory; wired into `scripts/ff.py test`, PR gate, and `tests/test_tools.py`. All public core/ports/plugins/adapters symbols now documented. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
 | Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
 | Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
@@ -153,8 +153,8 @@ Q4 floor PASS);
 coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
 CC BY attribution in README and compiled artifact headers; core content-identifier
-cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 193 tests
-(coverage.py: core 91.96%, overall 88.45%).
+cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 195 tests
+(coverage.py: core 91.97%, overall 88.47%).
 
 ## Still open / blocked (explicit)
 

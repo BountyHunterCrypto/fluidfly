@@ -26,6 +26,11 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("core purity: OK", proc.stdout)
 
+    def test_public_docstrings_and_readme_contracts_pass(self) -> None:
+        proc = run("tools/check_docstrings.py")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("docstring audit: OK", proc.stdout)
+
     def test_size_report_passes(self) -> None:
         proc = run("scripts/size.py")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)

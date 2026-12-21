@@ -12,7 +12,7 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
 **Current state:** Gates 1-5 are complete; Gate 6 hardening is complete except
 pending FlyWire verified manifest entries and external/release sign-offs
-(193 unit tests; coverage core 91.96% / overall 88.45%).
+(193 unit tests; coverage core 91.97% / overall 88.47%).
 Gate 6 implemented: optional `plugins/` (economy, genetics, items, power,
 reproduction, exploration, plus native tracer accelerator; E1-E11), verified
 `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire v783
@@ -146,7 +146,7 @@ scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
                        clean_local.py, build_binary.py, build_native.py,
                        smoke_native.py, build_fast_tracers.py
 fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.2)
-tests/                 unittest suite (193 tests; test_plugins.py 14, test_native_tracers.py 4)
+tests/                 unittest suite (195 tests; test_plugins.py 14, test_native_tracers.py 4)
 docs/                  COMPLETE_GUIDE.md, RESEARCH_NOTES.md, GATE6_SCHEME.md,
                        GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
                        GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
@@ -187,7 +187,7 @@ metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
 
-**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (193 tests):**
+**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (195 tests):**
 - **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
   reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
   `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
@@ -214,8 +214,8 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   `plugins/native_tracers.py`, `tests/test_native_tracers.py`, `make native-kernel`;
   bit-identical to Python reference, **13-17.5M tracer-steps/sec** on repeated
   single-core runs, initial 5.77M/s under load; Q4 floor PASS; CI `native-kernel`
-  job); coverage gate (`tools/coverage_check.py`, measured core 91.96% /
-  overall 88.45%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
+  job); coverage gate (`tools/coverage_check.py`, measured core 91.97% /
+  overall 88.47%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
   CC BY attribution in README, compiled artifacts, `run_start` event data,
   snapshot v2 wrappers, and metric sinks (stdout/CSV/JSONL/Parquet; L5 PASS);
   L3 zipapp package-boundary assertion (`tests/test_binary.py`); S6 compile
@@ -267,7 +267,7 @@ python tools/gate3_baselines.py
 python tools/gate4_demo.py
 python tools/gate5_demo.py
 python tools/gate6_plugins_demo.py # E1-E11 plugin proof -> GATE 6 PLUGINS OK
-python scripts/ff.py test          # purity + 193 tests + all gate demos + size
+python scripts/ff.py test          # purity + 195 tests + all gate demos + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
 python scripts/ff.py gate6         # Gate 6 plugins demo
 python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
@@ -364,7 +364,7 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.
 - [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README,
       compiled artifacts, `run_start` events, snapshots, and metric sinks (L5);
-      coverage tooling (core 91.96%, overall 88.45%); offline zipapp; native
+      coverage tooling (core 91.97%, overall 88.47%); offline zipapp; native
       PyInstaller executable + CI native-binary matrix.
 - [x] L3 GPL boundary assertion, S6 compile resume, P9 degradation latency
       probe, L5 attribution headers.

@@ -38,6 +38,7 @@ def run(cmd: list[str], *, cwd: Path = ROOT, check: bool = True, capture: bool =
 
 def cmd_test(_args: argparse.Namespace) -> int:
     run([PY, "tools/check_core_purity.py"])
+    run([PY, "tools/check_docstrings.py"])
     run([PY, "-m", "unittest", "discover", "-s", "tests", "-v"])
     run([PY, "tools/gate1_demo.py"])
     run([PY, "tools/gate3_demo.py"])

@@ -290,6 +290,7 @@ class _Handler(BaseHTTPRequestHandler):
 def create_server(config_path: str | Path = DEFAULT_CONFIG, *, host: str = "127.0.0.1",
                   port: int = 0, ticks: int = 60, closed_loop: bool = True,
                   max_frames: int = 600) -> Tuple[ThreadingHTTPServer, DashboardState]:
+    """Create a configured HTTP server and dashboard state (port 0 picks a free port)."""
     state = DashboardState(config_path, closed_loop=closed_loop, max_frames=max_frames)
     state.run_ticks(ticks)
 
@@ -302,6 +303,7 @@ def create_server(config_path: str | Path = DEFAULT_CONFIG, *, host: str = "127.
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Parse CLI arguments and serve the web dashboard until interrupted."""
     parser = argparse.ArgumentParser(prog="fluidfly-web", description="FLUIDFLY web dashboard")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--host", default="127.0.0.1")

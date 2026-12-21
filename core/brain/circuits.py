@@ -74,10 +74,12 @@ class SparseKC:
         return nov
 
     def reset(self) -> None:
+        """Clear the previous active pattern and novelty memory."""
         self.last_active = []
         self.last_novelty = 1.0
 
     def state_dict(self) -> Dict[str, object]:
+        """Return JSON-serializable circuit state."""
         return {"last_active": list(self.last_active), "last_novelty": self.last_novelty}
 
 
@@ -106,9 +108,11 @@ class CentralComplex:
         return self.hx, self.hy
 
     def heading(self) -> Tuple[float, float]:
+        """Return the current unit heading vector ``(hx, hy)``."""
         return self.hx, self.hy
 
     def state_dict(self) -> Dict[str, float]:
+        """Return JSON-serializable heading state."""
         return {"hx": self.hx, "hy": self.hy}
 
 
@@ -137,6 +141,7 @@ class TDAgent:
         self.updates = 0
 
     def value(self, features: Sequence[float]) -> float:
+        """Return the linear value estimate for ``features``."""
         if len(features) != self.n_features:
             raise ValueError("feature length mismatch")
         total = self.bias
@@ -165,10 +170,12 @@ class TDAgent:
         return delta
 
     def reset_traces(self) -> None:
+        """Zero eligibility traces without changing learned weights."""
         self.eligibility = [0.0] * self.n_features
         self.bias_eligibility = 0.0
 
     def state_dict(self) -> Dict[str, object]:
+        """Return JSON-serializable learner state."""
         return {
             "weights": list(self.weights), "bias": self.bias,
             "eligibility": list(self.eligibility), "bias_eligibility": self.bias_eligibility,
@@ -176,6 +183,7 @@ class TDAgent:
         }
 
     def restore(self, state: Dict[str, object]) -> None:
+        """Restore learner state produced by :meth:`state_dict`."""
         self.weights = [float(x) for x in state["weights"]]  # type: ignore[index]
         self.bias = float(state["bias"])  # type: ignore[arg-type]
         self.eligibility = [float(x) for x in state["eligibility"]]  # type: ignore[index]
@@ -199,6 +207,7 @@ class DescendingReadout:
         self.last_actuator = [0.0, 0.0, 0.0]
 
     def actuator(self, spike_counts: Sequence[int], time_s: float) -> List[float]:
+        """Map spike counts to a 3D actuator vector scaled by rate and gain."""
         if len(spike_counts) != self.n_neurons:
             raise ValueError("spike count length mismatch")
         if time_s <= 0.0:
@@ -312,6 +321,7 @@ class BrainController:
         return delta
 
     def reset(self) -> None:
+        """Reset substrate, subcircuits, traces, and accumulated reward."""
         self.substrate.reset()
         self.kc.reset()
         self.complex = CentralComplex()
@@ -325,6 +335,7 @@ class BrainController:
                             "heading": [1.0, 0.0], "spikes": 0, "value": 0.0}
 
     def state_dict(self) -> Dict[str, object]:
+        """Return JSON-serializable controller state for snapshots."""
         return {
             "steps": self.steps,
             "substrate": self.substrate.state_dict(),
@@ -339,6 +350,7 @@ class BrainController:
         }
 
     def restore(self, state: Dict[str, object]) -> None:
+        """Restore controller state produced by :meth:`state_dict`."""
         self.steps = int(state["steps"])  # type: ignore[arg-type]
         self.substrate.restore(state["substrate"])  # type: ignore[arg-type]
         if self.plasticity is not None and state.get("plasticity") is not None:

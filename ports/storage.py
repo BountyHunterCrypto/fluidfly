@@ -17,10 +17,14 @@ class StorageError(ValueError):
 
 @runtime_checkable
 class Storage(Protocol):
+    """Key/value byte store with relative-key safety rules."""
+
     def put(self, key: str, data: bytes) -> None:
+        """Store ``data`` under the relative key ``key``."""
         ...
 
     def get(self, key: str) -> Optional[bytes]:
+        """Return stored bytes for ``key``, or None when absent."""
         ...
 
 

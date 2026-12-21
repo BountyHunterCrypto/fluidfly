@@ -154,6 +154,7 @@ def _check_rng(rng: Any) -> None:
 
 
 def random_genome(rng: Any) -> Genome:
+    """Draw a valid genome uniformly from the gene ranges using ``rng``."""
     return Genome.random(rng)
 
 

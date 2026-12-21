@@ -23,6 +23,8 @@ HARD_COUNTERS: Dict[str, str] = {
 
 @dataclass
 class PowerTrack:
+    """One power track with a level and a hard-counter progress meter."""
+
     name: str
     counter_name: str
     level: int = 0

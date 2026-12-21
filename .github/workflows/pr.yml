@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       - name: Core purity gate
         run: python tools/check_core_purity.py
+      - name: Public docstring and module README audit
+        run: python tools/check_docstrings.py
       - name: Unit tests (no data downloads)
         run: python -m unittest discover -s tests -v
       - name: Gate 1 determinism demo

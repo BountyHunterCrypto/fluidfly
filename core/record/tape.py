@@ -73,6 +73,7 @@ class InputTape:
 
     @property
     def entries(self) -> Tuple[TapeEntry, ...]:
+        """Return an immutable snapshot of recorded tape entries."""
         return tuple(self._entries)
 
     def __len__(self) -> int:
@@ -92,6 +93,7 @@ class InputTape:
         return out
 
     def reset_cursor(self) -> None:
+        """Rewind the replay cursor so the tape can be replayed again."""
         self._cursor = 0
 
     def to_bytes(self) -> bytes:
@@ -104,13 +106,16 @@ class InputTape:
         return ("\n".join(lines) + ("\n" if lines else "")).encode("utf-8")
 
     def sha256_hex(self) -> str:
+        """SHA-256 of the canonical JSONL tape bytes."""
         return hashlib.sha256(self.to_bytes()).hexdigest()
 
     def write(self, path) -> None:
+        """Write canonical JSONL tape bytes to ``path``."""
         Path(path).write_bytes(self.to_bytes())
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "InputTape":
+        """Parse canonical JSONL tape bytes, validating keys, order, and sequence."""
         tape = cls()
         text = data.decode("utf-8")
         for line_no, line in enumerate(text.splitlines(), start=1):
@@ -129,4 +134,5 @@ class InputTape:
 
     @classmethod
     def from_file(cls, path) -> "InputTape":
+        """Read and parse a canonical JSONL tape file."""
         return cls.from_bytes(Path(path).read_bytes())

@@ -71,10 +71,12 @@ class Plasticity:
         return changed
 
     def state_dict(self):
+        """Return JSON-serializable plasticity trace state."""
         return {"pre_trace": list(self.pre_trace), "post_trace": list(self.post_trace),
                 "updates": self.updates}
 
     def restore(self, state) -> None:
+        """Restore plasticity trace state produced by :meth:`state_dict`."""
         self.pre_trace = [float(x) for x in state["pre_trace"]]
         self.post_trace = [float(x) for x in state["post_trace"]]
         self.updates = int(state["updates"])

@@ -118,7 +118,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/` | Manifest, verified fetch, deterministic CSR compiler |
 | `scripts/` | Task runner, bundle puller, size/clean/docs tools, binary/kernel/native builders |
 | `tools/` | Purity gate, CI, demos, baselines, coverage, benchmark, parameter reference |
-| `tests/` | Standard-library `unittest` suite (193 tests) |
+| `tests/` | Standard-library `unittest` suite (195 tests) |
 | `docs/` | Detailed scheme/report/guide documents (see below) |
 | `notebooks/` | Colab/Jupyter notebooks for compile and baseline |
 | `native/` | `fast_tracers.c` optional native tracer kernel source |
@@ -202,7 +202,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/manifest.yaml` | Single source of truth: verified files (URL, license, per-entry retrieved date, SHA-256, size, tier, consumers, profiles) and repos |
 | `data/manifest.py` | Manifest loader/validator (PyYAML optional, stdlib `mini_yaml` fallback), `check_commercial` (refuses CC BY-NC), `is_noncommercial_license`, profile selection |
 | `data/fetch.py` | SHA-256 verified, resumable Range download, retry/backoff, hash-only verification, typed errors |
-| `data/compile.py` | Deterministic FlyWire v783 -> CSR float32 compiler, per-post fan-in normalization, shards, 20x ratio gate, `--commercial`, attribution header |
+| `data/compile.py` | Deterministic connectome -> CSR float32 compiler: FlyWire v783 Parquet, MaleCNS v1.0 Arrow IPC (`arrow-malecns`), BANC v888 Arrow IPC (`arrow-banc`), CSV fixtures; per-post fan-in normalization, shards, 20x ratio gate, `--resume`, `--commercial`, attribution header |
 | `scripts/ff.py` | Cross-platform task runner (`test`, `binary`, `native`, `native-kernel`, `demo`, `gate3`..`gate6`, `purity`, `coverage`, `bench`, `size`, `clean-local`, `docs`, `bundle`, `fetch`, `compile`, `verify`, `nightly`) |
 | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform verified bundle puller, logs, `BUNDLE_MANIFEST.json` |
 | `scripts/size.py` | Storage ceilings report (tracked files <= 5 MB, repo <= 200 MB, LFS <= 900 MB, release asset <= 2 GB) |
@@ -214,6 +214,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `scripts/build_fast_tracers.py` | Compiles `native/fast_tracers.c` via `$CC` / `python -m ziglang cc` / gcc / clang |
 | `native/fast_tracers.c` | C implementation of PCG64 + deterministic Gaussian + tracer advection/diffusion (bit-identical to Python) |
 | `tools/check_core_purity.py` | AST + manifest purity gate |
+| `tools/check_docstrings.py` | Q2 audit: public API docstrings (modules, top-level symbols, core public methods) and package README contracts |
 | `tools/ci.py` | Local CI: purity, tests, Gate 1 demo, size |
 | `tools/coverage_check.py` | Coverage gate using coverage.py (core >= 80%, overall >= 60%) |
 | `tools/bench_tracers.py` | Pure-Python and native tracer throughput benchmark; exits 0 on 1e6/s floor |
@@ -223,7 +224,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `tools/gate4_demo.py` | Tape record/replay + snapshot write/reload/continuation |
 | `tools/gate5_demo.py` | Port conformance + all five adapters smoke launch |
 | `tools/gate6_plugins_demo.py` | E1-E11 plugin/economy/evolution demonstration |
-| `tests/test_*.py` | 193 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
+| `tests/test_*.py` | 195 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
 
 ### `docs/`
 
@@ -297,6 +298,7 @@ demo, baselines, parameter-doc check, and size ceilings.
 ```bash
 python scripts/ff.py test          # full local gate
 python scripts/ff.py purity        # core purity only
+python tools/check_docstrings.py   # Q2 public docstring + README contract audit
 python scripts/ff.py coverage      # coverage floors (needs coverage.py)
 python scripts/ff.py bench         # tracer throughput (native if built)
 python scripts/ff.py size          # storage ceilings
@@ -380,6 +382,10 @@ python scripts/ff.py bundle --profile core    # ~1.77 GB incl. repos, gitignored
 python scripts/ff.py compile --subset 20000   # deterministic CSR shard, 37.4x smaller
 python data/compile.py --resume --subset 20000 --out artifacts/compiled/flywire_v783_n20000
                                               # resume: reuse valid existing shards, stream only missing ones
+python data/compile.py --input-format arrow-banc --subset 20000 --out artifacts/compiled/banc_v888
+                                              # BANC v888 edgelist/meta (Arrow IPC)
+python data/compile.py --input-format arrow-malecns --subset 20000 --out artifacts/compiled/malecns_v1_0
+                                              # MaleCNS v1.0 weights/annotations (Arrow IPC)
 python scripts/ff.py fetch --hash-only --id flywire_v783_root_ids
 python scripts/ff.py verify                   # stream-verify manifest hashes
 python data/compile.py --commercial ...       # refuses CC BY-NC manifest entries
@@ -464,7 +470,7 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 
 ## 7. Testing, CI, and gates
 
-- Local: `python scripts/ff.py test` (193 tests + demos + params + size), or
+- Local: `python scripts/ff.py test` (195 tests + demos + params + size), or
   `python -m unittest discover -s tests -v`.
 - CI workflows in `.github/workflows/`:
   - `ci.yml` — 3 OS x 3 Python matrix (purity, tests, gate1 demo)

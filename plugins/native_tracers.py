@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def library_path() -> Path:
+    """Return the platform-specific path of the compiled native tracer kernel."""
     if sys.platform.startswith("win"):
         return ROOT / "native" / "fast_tracers.dll"
     if sys.platform == "darwin":
@@ -33,6 +34,7 @@ def library_path() -> Path:
 
 
 def native_available() -> bool:
+    """Return True when the native tracer kernel library has been built."""
     return library_path().exists()
 
 

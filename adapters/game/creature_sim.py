@@ -217,6 +217,8 @@ class Terrain:
 
 @dataclass(frozen=True)
 class MarketItem:
+    """A creature-sim market item: force term, overlap rule, and genome edit."""
+
     name: str
     cost: float
     gene_index: int
@@ -539,6 +541,7 @@ class CreatureSim:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Parse CLI arguments, run the creature simulation, and print its metrics."""
     parser = argparse.ArgumentParser(prog="fluidfly-game", description="FLUIDFLY creature-sim adapter")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--seed", type=int, default=42)

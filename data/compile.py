@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Deterministic FlyWire v783 connectivity compiler.
+"""Deterministic connectome connectivity compiler.
 
 Pipeline:
-    stream parquet -> filter induced shard -> per-neuron fan-in normalize
+    stream edges -> filter induced shard -> per-neuron fan-in normalize
     -> emit CSR float32 (indptr/indices/data) -> checksum
 
-Input is the Eon/Shiu FlyWire v783 table:
-    Presynaptic_Index, Postsynaptic_Index, Excitatory x Connectivity
+Supported inputs (`--input-format`):
+    parquet       Eon/Shiu FlyWire v783 table (requires pyarrow)
+                  columns: Presynaptic_Index, Postsynaptic_Index, Excitatory x Connectivity
+    arrow-malecns MaleCNS v1.0 Arrow IPC weights + body annotations (requires pyarrow)
+                  weights: body_pre, body_post, weight; annotations: bodyId
+    arrow-banc    BANC v888 Arrow IPC edgelist + meta (requires pyarrow)
+                  edgelist: pre, post, count, norm; meta: banc_888_id
+    csv           dependency-free `pre_index,post_index,signed_weight` smoke fixture
 
 Output is a content-addressed shard directory with little-endian binary arrays
 and a deterministic JSON manifest. No timestamps are written. Running twice
 with the same inputs and config produces byte-identical files.
-
-Requires pyarrow for Parquet input. `--input-format csv` accepts a simple
-`pre_index,post_index,signed_weight` CSV for dependency-free smoke tests.
 """
 from __future__ import annotations
 
@@ -36,11 +39,40 @@ from data.manifest import ManifestError, check_commercial, load_manifest, manife
 ATTRIBUTION = ("FlyWire v783 data: FlyWire Consortium, CC BY 4.0 "
                "(Dorkenwald et al. 2024 Nature 634:124-138; Schlegel et al. 2024 Nature 634:139-152). "
                "See NOTICE and PROVENANCE.md.")
+ATTRIBUTION_MALECNS = ("MaleCNS v1.0 data: Male Adult Nerve Cord connectome, CC BY 4.0 "
+                       "(Berg et al. 2026 Cell 189:5504; male-cns.janelia.org). "
+                       "See NOTICE and PROVENANCE.md.")
+ATTRIBUTION_BANC = ("BANC v888 data: Brain and Nerve Cord connectome, CC BY 4.0 "
+                    "(Bates et al. 2026 Nature; doi:10.7910/DVN/7WTH1N). "
+                    "See NOTICE and PROVENANCE.md.")
 
 DEFAULT_MANIFEST = REPO_ROOT / "data" / "manifest.yaml"
 DEFAULT_INPUT = REPO_ROOT / "bundle" / "flywire" / "2025_Connectivity_783.parquet"
 DEFAULT_NEURONS = REPO_ROOT / "bundle" / "flywire" / "2025_Completeness_783.csv"
+DEFAULT_MALECNS_WEIGHTS = (REPO_ROOT / "bundle" / "malecns"
+                           / "connectome-weights-male-cns-v1.0-minconf-0.5.feather")
+DEFAULT_MALECNS_ANNOTATIONS = (REPO_ROOT / "bundle" / "malecns"
+                               / "body-annotations-male-cns-v1.0-minconf-0.5.feather")
+DEFAULT_BANC_EDGES = (REPO_ROOT / "bundle" / "banc"
+                      / "banc_888_edgelist_simple_v3.feather")
+DEFAULT_BANC_META = REPO_ROOT / "bundle" / "banc" / "banc_888_meta.feather"
 DEFAULT_OUT = REPO_ROOT / "artifacts" / "compiled" / "flywire_v783"
+INPUT_DEFAULTS = {
+    "parquet": (DEFAULT_INPUT, DEFAULT_NEURONS),
+    "csv": (DEFAULT_INPUT, DEFAULT_NEURONS),
+    "arrow-malecns": (DEFAULT_MALECNS_WEIGHTS, DEFAULT_MALECNS_ANNOTATIONS),
+    "arrow-banc": (DEFAULT_BANC_EDGES, DEFAULT_BANC_META),
+}
+NEURON_COLUMNS = {"arrow-malecns": "bodyId", "arrow-banc": "banc_888_id"}
+
+
+def attribution_for(input_format: str) -> str:
+    """Return the CC BY attribution line for the selected dataset format."""
+    if input_format == "arrow-malecns":
+        return ATTRIBUTION_MALECNS
+    if input_format == "arrow-banc":
+        return ATTRIBUTION_BANC
+    return ATTRIBUTION
 
 
 class CompileError(RuntimeError):
@@ -113,6 +145,106 @@ def iter_edges_parquet(path: Path, start: int, count: int):
             yield int(p) - start, int(q) - start, float(w)
 
 
+def _require_pyarrow():
+    try:
+        import pyarrow as pa  # type: ignore
+        import pyarrow.compute as pc  # type: ignore
+        import pyarrow.ipc as ipc  # type: ignore
+    except ModuleNotFoundError as exc:
+        raise CompileError(
+            "pyarrow is required for Arrow IPC input; install it with `pip install pyarrow`"
+        ) from exc
+    return pa, pc, ipc
+
+
+def read_neuron_ids_arrow(path: Path, column: str) -> list[int]:
+    """Read ordered unique neuron ids from an Arrow IPC table column.
+
+    Numeric ids and digit-only string ids (BANC body ids) are returned as
+    ints sorted ascending so `neuron_ids.bin` is always little-endian int64.
+    """
+    _pa, _pc, ipc = _require_pyarrow()
+    if not path.exists():
+        raise CompileError(f"neuron list not found: {path}")
+    reader = ipc.open_file(str(path))
+    field_index = reader.schema.get_field_index(column)
+    if field_index < 0:
+        raise CompileError(f"{path}: missing column {column!r} (have {reader.schema.names})")
+    seen: set[int] = set()
+    for batch_index in range(reader.num_record_batches):
+        values = reader.get_batch(batch_index).column(field_index).to_pylist()
+        for value in values:
+            if value is None:
+                continue
+            try:
+                seen.add(int(value))
+            except (TypeError, ValueError) as exc:
+                raise CompileError(f"{path}: non-integer neuron id {value!r}") from exc
+    if not seen:
+        raise CompileError(f"no neuron ids in {path}")
+    return sorted(seen)
+
+
+def iter_edges_arrow_malecns(path: Path, start: int, count: int, subset_ids: list[int]):
+    """Stream MaleCNS v1.0 weights (body_pre, body_post, weight) for one shard."""
+    pa, pc, ipc = _require_pyarrow()
+    index = {int(nid): offset for offset, nid in enumerate(subset_ids)}
+    value_set = pa.array([int(nid) for nid in subset_ids], type=pa.int64())
+    reader = ipc.open_file(str(path))
+    names = reader.schema.names
+    for column in ("body_pre", "body_post", "weight"):
+        if column not in names:
+            raise CompileError(f"{path}: missing column {column!r} (have {names})")
+    pre_i = names.index("body_pre")
+    post_i = names.index("body_post")
+    weight_i = names.index("weight")
+    for batch_index in range(reader.num_record_batches):
+        batch = reader.get_batch(batch_index)
+        pre = batch.column(pre_i)
+        post = batch.column(post_i)
+        mask = pc.and_(pc.is_in(pre, value_set=value_set), pc.is_in(post, value_set=value_set))
+        if not pc.any(mask).as_py():
+            continue
+        weight = batch.column(weight_i)
+        for p, q, w in zip(pc.filter(pre, mask).to_pylist(),
+                           pc.filter(post, mask).to_pylist(),
+                           pc.filter(weight, mask).to_pylist()):
+            yield index[int(p)], index[int(q)], float(w)
+
+
+def iter_edges_arrow_banc(path: Path, start: int, count: int, subset_ids: list[int]):
+    """Stream BANC v888 edgelist (pre, post, norm or count) for one shard."""
+    pa, pc, ipc = _require_pyarrow()
+    index = {int(nid): offset for offset, nid in enumerate(subset_ids)}
+    value_set = pa.array([str(nid) for nid in subset_ids], type=pa.string())
+    reader = ipc.open_file(str(path))
+    names = reader.schema.names
+    for column in ("pre", "post"):
+        if column not in names:
+            raise CompileError(f"{path}: missing column {column!r} (have {names})")
+    weight_name = "norm" if "norm" in names else "count"
+    if weight_name not in names:
+        raise CompileError(f"{path}: missing weight column 'norm' or 'count' (have {names})")
+    pre_i = names.index("pre")
+    post_i = names.index("post")
+    weight_i = names.index(weight_name)
+    for batch_index in range(reader.num_record_batches):
+        batch = reader.get_batch(batch_index)
+        pre = batch.column(pre_i)
+        post = batch.column(post_i)
+        mask = pc.and_(pc.is_in(pre, value_set=value_set), pc.is_in(post, value_set=value_set))
+        if not pc.any(mask).as_py():
+            continue
+        weight = batch.column(weight_i)
+        for p, q, w in zip(pc.filter(pre, mask).to_pylist(),
+                           pc.filter(post, mask).to_pylist(),
+                           pc.filter(weight, mask).to_pylist()):
+            try:
+                yield index[int(p)], index[int(q)], float(w)
+            except (TypeError, ValueError) as exc:
+                raise CompileError(f"{path}: non-integer BANC id in edge ({p!r}, {q!r})") from exc
+
+
 def iter_edges_csv(path: Path, start: int, count: int):
     end = start + count
     with open(path, "r", encoding="utf-8") as fh:
@@ -145,11 +277,16 @@ def compile_shard(
     input_format: str,
 ) -> dict[str, Any]:
     incoming: list[dict[int, float]] = [dict() for _ in range(count)]
-    edge_iter = (
-        iter_edges_parquet(input_path, start, count)
-        if input_format == "parquet"
-        else iter_edges_csv(input_path, start, count)
-    )
+    if input_format == "parquet":
+        edge_iter = iter_edges_parquet(input_path, start, count)
+    elif input_format == "csv":
+        edge_iter = iter_edges_csv(input_path, start, count)
+    elif input_format == "arrow-malecns":
+        edge_iter = iter_edges_arrow_malecns(input_path, start, count, neuron_ids[start:start + count])
+    elif input_format == "arrow-banc":
+        edge_iter = iter_edges_arrow_banc(input_path, start, count, neuron_ids[start:start + count])
+    else:
+        raise CompileError(f"unknown input format: {input_format}")
     raw_edges = 0
     for pre, post, weight in edge_iter:
         raw_edges += 1
@@ -196,7 +333,7 @@ def compile_shard(
     ratio = input_bytes / payload_bytes if payload_bytes else 0.0
     meta = {
         "format_version": 1,
-        "attribution": ATTRIBUTION,
+        "attribution": attribution_for(input_format),
         "source_manifest_sha256": manifest_sha,
         "compile_config": {
             "input_format": input_format,
@@ -301,9 +438,10 @@ def load_existing_shard(out_dir: Path, shard_index: int, start: int, count: int,
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile FlyWire v783 connectivity into deterministic CSR shards.")
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
-    parser.add_argument("--input", default=str(DEFAULT_INPUT))
-    parser.add_argument("--neurons", default=str(DEFAULT_NEURONS))
-    parser.add_argument("--input-format", choices=["parquet", "csv"], default="parquet")
+    parser.add_argument("--input", default=None, help="edge table path (default depends on --input-format)")
+    parser.add_argument("--neurons", default=None, help="neuron id source path (default depends on --input-format)")
+    parser.add_argument("--input-format", choices=["parquet", "csv", "arrow-malecns", "arrow-banc"],
+                        default="parquet")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--subset", type=int, default=20_000, help="total neurons to compile; 0 = all")
     parser.add_argument("--shard-size", type=int, default=20_000)
@@ -323,13 +461,17 @@ def main(argv: list[str] | None = None) -> int:
             except ManifestError as exc:
                 raise CompileError(str(exc)) from exc
         manifest_sha = manifest_sha256(manifest)
-        input_path = Path(args.input)
-        neurons_path = Path(args.neurons)
+        default_input, default_neurons = INPUT_DEFAULTS[args.input_format]
+        input_path = Path(args.input) if args.input is not None else default_input
+        neurons_path = Path(args.neurons) if args.neurons is not None else default_neurons
         if not input_path.exists():
-            raise CompileError(f"input not found: {input_path} (run scripts/pull_core_bundle.py --profile core)")
+            raise CompileError(f"input not found: {input_path} (run scripts/pull_core_bundle.py --profile full)")
         if not neurons_path.exists():
             raise CompileError(f"neuron list not found: {neurons_path}")
-        neuron_ids = read_neuron_ids(neurons_path)
+        if args.input_format in NEURON_COLUMNS:
+            neuron_ids = read_neuron_ids_arrow(neurons_path, NEURON_COLUMNS[args.input_format])
+        else:
+            neuron_ids = read_neuron_ids(neurons_path)
         n_total = len(neuron_ids)
         if args.subset < 0 or args.shard_size <= 0:
             raise CompileError("subset must be >= 0 and shard-size must be > 0")
@@ -385,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         total_ratio = input_bytes / total_output if total_output else 0.0
         root = {
             "format_version": 1,
-            "attribution": ATTRIBUTION,
+            "attribution": attribution_for(args.input_format),
             "commercial_build": bool(args.commercial),
             "source_manifest_sha256": manifest_sha,
             "input": {

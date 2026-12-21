@@ -39,9 +39,11 @@ class MetricSink(Protocol):
     """Consumer-side sink protocol (implementations live outside core)."""
 
     def write(self, samples: Sequence[MetricSample]) -> None:
+        """Consume one batch of samples."""
         ...
 
     def flush(self) -> None:
+        """Flush any buffered samples to the underlying store."""
         ...
 
 
@@ -58,6 +60,7 @@ class BoundedMetricQueue:
 
     @property
     def pending(self) -> int:
+        """Number of samples currently queued."""
         return len(self._samples)
 
     def offer(self, sample: MetricSample) -> bool:
@@ -128,6 +131,7 @@ class MetricRecorder:
         return len(samples)
 
     def close(self) -> None:
+        """Unsubscribe the recorder from the engine bus (idempotent)."""
         if not self._closed:
             self.engine.bus.unsubscribe(self._listener)
             self._closed = True
