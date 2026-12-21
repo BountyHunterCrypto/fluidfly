@@ -218,7 +218,11 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   overall 88.45%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
   CC BY attribution in README, compiled artifacts, `run_start` event data,
   snapshot v2 wrappers, and metric sinks (stdout/CSV/JSONL/Parquet; L5 PASS);
-  tracer benchmark (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
+  L3 zipapp package-boundary assertion (`tests/test_binary.py`); S6 compile
+  resume (`data/compile.py --resume`, `tests/test_compile.py`); P9 degradation
+  latency probe (`tools/bench_degradation.py`, `tests/test_degradation.py`;
+  8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80); tracer benchmark
+  (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
 - **Remaining:** FlyWire synapse/skeleton verified manifest entries,
   MSI/PKG/DEB installers/tags, five-consecutive-run CI evidence, independent A7
   check.
@@ -362,6 +366,8 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       compiled artifacts, `run_start` events, snapshots, and metric sinks (L5);
       coverage tooling (core 91.96%, overall 88.45%); offline zipapp; native
       PyInstaller executable + CI native-binary matrix.
+- [x] L3 GPL boundary assertion, S6 compile resume, P9 degradation latency
+      probe, L5 attribution headers.
 - [ ] MSI/PKG/DEB installers and tags; 5-run workflow evidence; independent A7
       verification.
 - [x] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
