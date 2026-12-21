@@ -235,6 +235,8 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `docs/RESEARCH_NOTES.md` | Similar projects, research findings, and what was adopted |
 | `docs/PARAMETERS.md` | Generated parameter reference from schema/params |
 | `docs/API_REFERENCE.md` | Generated API reference: every public module, class, function, and method with signature + docstring (`scripts/gen_api_doc.py --check` in CI) |
+| `docs/FULL_PROFILE_RUN.md` | Verified `full`-profile fetch log, throttling workaround, and real MaleCNS/BANC compile measurements |
+| `docs/SIGN_OFFS.md` | Pending external sign-offs (A7, S10, S11, Q5, Z2) and how to close them |
 | `docs/ADAPTERS.md` | Port conformance kit + recipe for adding a sixth adapter |
 | `docs/GATE_REPORT.md` | Gate 2 report |
 | `docs/GATE_REPORT_GATE3.md`, `GATE4`, `GATE5`, `GATE6` | Per-gate reports |

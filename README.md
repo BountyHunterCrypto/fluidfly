@@ -231,6 +231,8 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 - [docs/WORKLOG.md](docs/WORKLOG.md) - chronological work log.
 - [docs/PARAMETERS.md](docs/PARAMETERS.md) - generated parameter reference.
 - [docs/API_REFERENCE.md](docs/API_REFERENCE.md) - generated public API reference (modules, classes, signatures, docstrings).
+- [docs/FULL_PROFILE_RUN.md](docs/FULL_PROFILE_RUN.md) - verified `full`-profile fetch log and real MaleCNS/BANC compile measurements.
+- [docs/SIGN_OFFS.md](docs/SIGN_OFFS.md) - pending external sign-offs (A7, S10, S11, Q5, Z2) with exact steps and evidence to record.
 - [GATES.md](GATES.md) - acceptance gates (G0, L, P, B, R, X, D, S, A, E, Q, Z).
 - [GATE_STATUS.md](GATE_STATUS.md) - honest pass/partial/todo status against GATES.md.
 - [DETERMINISM.md](DETERMINISM.md) - every nondeterminism source and its pin.
