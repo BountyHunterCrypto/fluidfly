@@ -505,10 +505,10 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
    to end here.
 3. **P9 core latency curve** — web adapter measures latency; core degradation
    latency metric is not formalized.
-4. **S6 mid-compile kill/resume test; S10 weekly verify observed run; S11
-   service account scoping; Q5 five consecutive runs of six workflows; Z2
-   fresh-reader clean-machine quickstart; Z5 native installers (macOS/Linux
-   packaged installers experimental); Z6 release tags.**
+4. **S10 weekly verify observed run; S11 service account scoping; Q5 five
+   consecutive runs of six workflows; Z2 fresh-reader clean-machine quickstart;
+   Z5 native installers (macOS/Linux packaged installers experimental); Z6
+   release tags.** (S6 compile resume is implemented: `data/compile.py --resume`.)
 5. **Native build tools are optional** — PyInstaller and ziglang/gcc/clang are
    needed for native exe/kernel; without them offline `make` builds the zipapp
    and pure Python runs at ~122k tracer-steps/sec (native kernel 13-17.5M/s).

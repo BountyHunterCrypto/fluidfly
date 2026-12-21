@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from data import compile as compile_module  # noqa: E402
 from data.compile import main as compile_main  # noqa: E402
 
 CSV = """pre,post,weight
@@ -104,6 +105,47 @@ class CompileTests(unittest.TestCase):
 
             for name in ("neuron_ids.bin", "csr_indptr.bin", "csr_indices.bin", "csr_data.bin"):
                 self.assertEqual((out_a / "shard_00000" / name).read_bytes(), (out_b / "shard_00000" / name).read_bytes())
+
+    def test_resume_reuses_valid_shard_without_re_streaming(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            csv_path = tmp / "edges.csv"
+            neurons_path = tmp / "neurons.csv"
+            csv_path.write_text(CSV, encoding="utf-8")
+            neurons_path.write_text(NEURONS, encoding="utf-8")
+            base = [
+                "--input", str(csv_path), "--neurons", str(neurons_path),
+                "--input-format", "csv", "--subset", "4", "--shard-size", "2",
+                "--target-fan-in-sum", "1.0", "--allow-low-ratio",
+            ]
+            fresh = tmp / "fresh"
+            resumed = tmp / "resumed"
+            self.assertEqual(compile_main(base + ["--out", str(fresh)]), 0)
+            # Simulate an interrupted run: only shard 0 completed.
+            self.assertEqual(compile_main([
+                "--input", str(csv_path), "--neurons", str(neurons_path),
+                "--input-format", "csv", "--subset", "2", "--shard-size", "2",
+                "--target-fan-in-sum", "1.0", "--allow-low-ratio", "--out", str(resumed),
+            ]), 0)
+            calls = []
+            original = compile_module.iter_edges_csv
+
+            def spy(path, start, count):
+                calls.append((start, count))
+                return original(path, start, count)
+
+            compile_module.iter_edges_csv = spy
+            try:
+                rc = compile_main(base + ["--resume", "--out", str(resumed)])
+            finally:
+                compile_module.iter_edges_csv = original
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, [(2, 2)])  # shard 0 reused, only shard 1 streamed
+            self.assertEqual((fresh / "artifact.json").read_bytes(),
+                             (resumed / "artifact.json").read_bytes())
+            for name in ("csr_data.bin", "csr_indices.bin", "csr_indptr.bin", "neuron_ids.bin"):
+                self.assertEqual((fresh / "shard_00000" / name).read_bytes(),
+                                 (resumed / "shard_00000" / name).read_bytes())
 
     def test_commercial_flag_refuses_noncommercial_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_name:

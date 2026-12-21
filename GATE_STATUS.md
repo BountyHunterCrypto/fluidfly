@@ -29,7 +29,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | P6 Q cores on bus; threshold configurable | PASS | `test_pressure_residual_and_q_cores_published`, `test_no_cores_above_high_threshold`; threshold from config. |
 | P7 f=0 coasts to dispersal, alive 10k ticks | PASS | `test_ten_thousand_tick_coast_conserves_mass_and_disperses`. |
 | P8 viscosity ramp traverses min to max without divergence | PASS | `test_viscosity_ramp_traverses_full_range_without_divergence`. |
-| P9 degradation graceful: latency rises, function persists | PARTIAL | Viscosity ramp and energy decay tested; no latency metric defined/measured yet. |
+| P9 degradation graceful: latency rises, function persists | PASS | `tools/bench_degradation.py`: tracer latency in decaying vortex 8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80 (non-decreasing); tau 2.0 run alive and mass-conserving; `tests/test_degradation.py`. |
 | B1 NeuralSubstrate trait, four backends | PASS | `tests/test_brain.py::test_four_backends_conform_to_neural_substrate`; surrogate, shiu, full-cns, eon-bridge. |
 | B2 per-neuron fan-in normalization at load, parameterized | PASS | `CSRGraph.normalize_fan_in`, `brain.fan_in_normalization`; `test_surrogate_normalization_and_fan_in`. |
 | B3 fan-in A/B normalized beats raw; raw saturates | PASS | `test_fan_in_normalization_beats_raw_and_raw_saturates`. |
@@ -62,7 +62,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | S3 fetch hash-verifies, resumes, retries with backoff | PASS | `data/fetch.py`; `tests/test_fetch.py` (local fixture tests); bundle pull verified cached 0-byte re-run. |
 | S4 compile beats 20x input/output ratio | PASS | 20k shard: 104,270,629 -> 2,787,075 bytes (37.41x), recorded in `BENCH.md`/`docs/GATE_REPORT.md`. |
 | S5 compile deterministic | PASS | Repeat compile produced identical `artifact.json` SHA-256 `1f7053dc...`; `tests/test_compile.py`. |
-| S6 kill mid-compile; resume without re-streaming | PARTIAL | Fetch resume/cache path is tested; mid-compile kill/resume is not yet tested end to end. |
+| S6 kill mid-compile; resume without re-streaming | PASS | `data/compile.py --resume` reuses valid existing shards (verifying manifest hash, compile config, file sizes and SHA-256s) and streams only missing shards; `tests/test_compile.py::test_resume_reuses_valid_shard_without_re_streaming` proves shard 0 is reused, only shard 1 is read, and the resumed artifact is byte-identical to a fresh compile. |
 | S7 `make clean-local` tree <200 MB | PASS | `scripts/clean_local.py` exists and is wired to `make clean-local`; size ceiling test passes. |
 | S8 PR jobs surrogate-only, zero downloads, <8 min | PASS | GitHub `pr` run 50729435201 succeeded in 22 s; workflow downloads no data. |
 | S9 nightly completes end to end, no manual step | PASS | GitHub `nightly` run 50729542709 succeeded (7m26s) and uploaded `nightly-report.json` to release `nightly`. |
@@ -169,7 +169,7 @@ cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 190 tests
    `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS/BANC
    compile adapters are not written (`compile.py` reads FlyWire v783 columns),
    and the `full` profile has not been pulled end to end here.
-3. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
+3. **S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
    human/CI-history/release-tag actions remain.
 4. **P9 latency metric:** adapter web measures latency; core degradation latency
    curve not formalized.

@@ -123,6 +123,7 @@ python scripts/smoke_native.py -> native executable runs version 0.6.2 and demo 
   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed.
 - MaleCNS/BANC compile adapters are not written (`data/compile.py` reads FlyWire
   v783 columns); the `full` profile has not been pulled end to end here.
-- S6 mid-compile kill/resume test, S10 weekly verify observed run, S11 service
-  account scoping, Q5 5 consecutive runs of six workflows, Z2 fresh-reader
-  quickstart, Z5 native installers, Z6 release tags.
+- S10 weekly verify observed run, S11 service account scoping, Q5 5 consecutive
+  runs of six workflows, Z2 fresh-reader quickstart, Z5 native installers,
+  Z6 release tags. (S6 compile resume is implemented and tested via
+  `data/compile.py --resume` and `tests/test_compile.py`.)

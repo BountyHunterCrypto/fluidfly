@@ -26,6 +26,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - Version synced to 0.6.2 across `fluidfly_cli.py`, zipapp, native executable, tests, and docs.
 - `tools/coverage_check.py --show-files` no longer divides by zero on empty/statement-free modules.
 - L3 boundary assertion: `tests/test_binary.py` verifies the zipapp contains only original FLUIDFLY packages and never `bundle`, `repos`, or `native` scratch (no GPL source packaged).
+- S6 compile resume: `data/compile.py --resume` reuses verified valid shards without re-streaming them; test proves only missing shards are compiled and output is byte-identical.
 
 ## [0.6.1] - 2026-12-21 - Native executable + native tracer kernel
 
