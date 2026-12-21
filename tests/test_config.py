@@ -121,9 +121,10 @@ class ConfigTests(unittest.TestCase):
     def test_v0_migration_is_recorded_and_valid(self):
         legacy = {"version": 0, "seed": 7, "tau": 0.6, "grid": [4, 4, 4], "dt": 0.05}
         migrated, steps = migrate(legacy)
-        self.assertEqual(len(steps), 2)
+        self.assertEqual(len(steps), 3)
         self.assertIn("v0->v1", steps[0])
         self.assertIn("v1->v2", steps[1])
+        self.assertIn("v2->v3", steps[2])
         self.assertEqual(migrated["schema_version"], CURRENT_SCHEMA_VERSION)
         cfg = validate_config(migrated)
         self.assertEqual(cfg.seed, 7)
@@ -131,24 +132,67 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg.physics.tau, 0.6)
         self.assertEqual(cfg.physics.tau_min, 0.51)
         self.assertTrue(cfg.invariants.enabled)
+        self.assertFalse(cfg.brain.enabled)
         legacy_bad = dict(legacy, bogus=1)
         with self.assertRaises(ConfigError):
             migrate(legacy_bad)
 
-    def test_v1_migration_adds_v2_fields(self):
+    def test_v1_migration_adds_v2_and_v3_fields(self):
         v1 = default_raw()
         v1["schema_version"] = 1
-        del v1["invariants"]
+        for section in ("invariants", "agents", "brain", "coupling", "scalar"):
+            v1.pop(section, None)
         del v1["physics"]["tau_min"]
         del v1["physics"]["tau_max"]
         migrated, steps = migrate(v1)
-        self.assertEqual(len(steps), 1)
+        self.assertEqual(len(steps), 2)
         self.assertIn("v1->v2", steps[0])
+        self.assertIn("v2->v3", steps[1])
         self.assertEqual(migrated["schema_version"], CURRENT_SCHEMA_VERSION)
         cfg = validate_config(migrated)
         self.assertEqual(cfg.physics.tau_min, 0.51)
         self.assertEqual(cfg.physics.tau_max, 2.0)
         self.assertTrue(cfg.invariants.enabled)
+        self.assertFalse(cfg.agents.enabled)
+        self.assertFalse(cfg.brain.enabled)
+        self.assertFalse(cfg.coupling.enabled)
+        self.assertFalse(cfg.scalar.enabled)
+
+    def test_v2_migration_adds_gate3_sections(self):
+        v2 = default_raw()
+        v2["schema_version"] = 2
+        for section in ("agents", "brain", "coupling", "scalar"):
+            v2.pop(section)
+        migrated, steps = migrate(v2)
+        self.assertEqual(len(steps), 1)
+        self.assertIn("v2->v3", steps[0])
+        cfg = validate_config(migrated)
+        self.assertEqual(cfg.brain.backend, "surrogate")
+        self.assertEqual(cfg.brain.clock_hz, 240.0)
+        self.assertEqual(cfg.coupling.bridge, "linear")
+
+    def test_gate3_sections_are_strict(self):
+        raw = default_raw()
+        raw["brain"]["backend"] = "magic"
+        with self.assertRaises(ConfigError):
+            validate_config(raw)
+        raw = default_raw()
+        raw["brain"]["kc_k"] = raw["brain"]["kc_cells"] + 1
+        with self.assertRaises(ConfigError):
+            validate_config(raw)
+        raw = default_raw()
+        raw["coupling"]["enabled"] = True
+        with self.assertRaises(ConfigError) as cm:
+            validate_config(raw)
+        self.assertTrue(any("requires both" in e for e in cm.exception.errors))
+        raw = default_raw()
+        raw["coupling"]["bridge"] = "nope"
+        with self.assertRaises(ConfigError):
+            validate_config(raw)
+        raw = default_raw()
+        raw["coupling"]["reward_gamma"] = 1.5
+        with self.assertRaises(ConfigError):
+            validate_config(raw)
 
     def test_invalid_json_and_missing_file(self):
         with self.assertRaises(ConfigError):

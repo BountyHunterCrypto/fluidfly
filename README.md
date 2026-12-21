@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current gate: Gate 2 complete (field layer).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. The data plane (verified resumable fetch + deterministic CSR compiler), cross-platform core-bundle puller, CI workflows, and docs are in place. Gate 3 (tracers, connectome backends, coupling, reward) is next. See [docs/GATE_REPORT.md](docs/GATE_REPORT.md).
+> **Current gate: Gate 3 complete (agents, brain, coupling, scalar).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds Lagrangian tracers, a `NeuralSubstrate` contract with four conforming backends (surrogate, shiu, full-cns, eon-bridge), sparse Kenyon-cell novelty, central-complex heading, TD(lambda) reward, swappable bridges, force assembly, advected command scalars, and four mandatory baselines. The data plane, bundle puller, CI workflows, and docs are in place. Gate 4 (replay, snapshots, metric sinks) is next. See [docs/GATE_REPORT_GATE3.md](docs/GATE_REPORT_GATE3.md).
 
 ---
 
@@ -16,12 +16,16 @@ Requirements: Python 3.11+ (tested 3.15), git. No third-party packages are neede
 git clone https://github.com/BountyHunterCrypto/fluidfly.git
 cd fluidfly
 
-# 1. Run every local gate: purity, 70 unit tests, determinism demo, params docs, size.
+# 1. Run every local gate: purity, 125 unit tests, Gate 1 + Gate 3 demos, baselines, params docs, size.
 python scripts/ff.py test
 #    or: python tools/ci.py && python scripts/size.py
 
 # 2. Deterministic rest-grid twin run (seed 42, 1000 ticks, byte-identical logs/state).
 python scripts/ff.py demo
+
+# 2b. Gate 3: 60 s closed loop and four-controller baselines / parity.
+python scripts/ff.py gate3
+#    or: python tools/gate3_demo.py && python tools/gate3_baselines.py
 
 # 3. Pull the verified core data bundle into ./bundle (gitignored, ~1.77 GB with repos).
 python scripts/ff.py bundle --profile core
@@ -97,19 +101,30 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 - **Pressure:** 3D periodic Jacobi pressure sweeps solving `laplacian(p) = -rho div((u.grad)u)` with residual reported per tick.
 - **Degradation:** bounded viscosity ramp (`set_tau` / `ramp_tau`); clamps are logged, never silent. With zero forcing the flow coasts to dispersal while mass stays conserved.
 - **Forcing:** Guo forcing conserves mass and changes the flow.
-- **Gate 1 demo:** seed 42, 1000 ticks, 1101 events, 162,231 event bytes, event-log SHA-256 `22f56e425b7d032a1128d3b4d2aa01a4067adb300705d4e1d5f5ebf79565297d`; twin run byte-identical; ~170 ticks/sec on the development workstation (pure Python, debug/interpreted).
+- **Gate 1 demo:** seed 42, 1000 ticks, 1101 events, 162,231 event bytes; current schema-v3 event-log SHA-256 `250a6458a2e34f87ebfc8228dd682837aeb3cb711e4bccebcf2b297a8c896844`; twin run byte-identical; ~219 ticks/sec on the development workstation (pure Python, debug/interpreted). (Schema v2 historical hash: `22f56e42...`.)
+
+### Gate 3 - agents, brain, coupling, scalar
+
+- **Agents:** `core/agents/tracers.py` advects Lagrangian tracers with `u*dt + sqrt(2Ddt)N(0,1)` from the partitioned `agents` PCG64 stream; periodic domain; centroid/spread diagnostics.
+- **Brain:** `core/brain/` ships `CSRGraph` (fan-in normalization, degree-matched shuffle, uniform random, surrogate generator, compiled-artifact loader), deterministic conductance/current LIF, `NeuralSubstrate` with four conforming backends (`surrogate`, `shiu`, `full-cns` with 15 ms decimation, `eon-bridge` clean-room bridge), `SparseKC` novelty, `CentralComplex` heading, `TDAgent` TD(lambda) with eligibility traces, `DescendingReadout`, optional **non-biological** plasticity (off by default), and a 240 Hz `BrainClock` decoupled from the sim tick.
+- **Coupling / scalar:** swappable `linear` / `saturating` bridges (`coupling.bridge`), body-force assembly `f = alpha*a_desc - beta*grad(p) + gamma*(omega x u)` with counted/logged clamps, and `ScalarField` conservative advection-diffusion with delivery-triggered reward into TD.
+- **Closed loop:** `core/sim/engine.py` runs tracers + brain + coupling + scalar when enabled in schema v3 config; all Gate 3 features default **disabled**, so Gate 1/2 logs/behavior are unchanged.
+- **Baselines:** connectome, degree-matched shuffled wiring, uniform random graph, and equal-parameter MLP; every table reports all four columns and marks `LOSS` when the connectome does not win. `pr.yml` runs `tools/gate3_baselines.py` as a separate CI job.
+- **Gate 3 demo:** 60 s closed loop (1200 ticks, 14,400 brain steps, CFL 0.457, mass drift 2.1e-11); parity eon-bridge vs shiu correlation 0.9906; fan-in A/B raw saturates and normalized wins the localized-response task.
 
 ### Test result (this checkout)
 
 ```text
-python tools/check_core_purity.py   -> core purity: OK (18 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 70 tests ... OK
+python tools/check_core_purity.py   -> core purity: OK (28 files scanned, zero forbidden imports)
+python -m unittest discover -s tests -> Ran 125 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
+python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
+python tools/gate3_baselines.py     -> R-track baselines: OK
 python scripts/gen_params_doc.py --check -> PARAMETERS.md is up to date
 python scripts/size.py              -> SIZE PASS: all ceilings green
 ```
 
-`docs/GATE_REPORT.md` has the gate report; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
+`docs/GATE_REPORT.md` has the Gate 2 report; `docs/GATE_REPORT_GATE3.md` has the Gate 3 report; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
 
 ---
 
@@ -144,9 +159,27 @@ The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and B
 - [CONTRIBUTING.md](CONTRIBUTING.md) — DCO, local checks, PR rules.
 - [SECURITY.md](SECURITY.md) — disclosure placeholder.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
-- [docs/GATE_REPORT.md](docs/GATE_REPORT.md) — current gate report.
-- [docs/WORKLOG.md](docs/WORKLOG.md) — chronological work log.
-- [docs/PARAMETERS.md](docs/PARAMETERS.md) — generated parameter reference.
+- [docs/GATE3_SCHEME.md](docs/GATE3_SCHEME.md) - detailed Gate 3 scheme: data flow, modules, equations, config, baselines, determinism.
+- [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md) - copy-paste reference for other AIs continuing or integrating FLUIDFLY.
+- [docs/GATE_REPORT_GATE3.md](docs/GATE_REPORT_GATE3.md) - Gate 3 report.
+- [docs/GATE_REPORT.md](docs/GATE_REPORT.md) - Gate 2 report.
+- [docs/WORKLOG.md](docs/WORKLOG.md) - chronological work log.
+- [docs/PARAMETERS.md](docs/PARAMETERS.md) - generated parameter reference.
+- [GATES.md](GATES.md) - acceptance gates (G0, L, P, B, R, X, D, S, A, E, Q, Z).
+- [GATE_STATUS.md](GATE_STATUS.md) - honest pass/partial/todo status against GATES.md.
+- [DETERMINISM.md](DETERMINISM.md) - every nondeterminism source and its pin.
+
+## What this is not
+
+- **Not a mind upload.** Nothing here reads, scans, or transfers a brain; the
+  project is a simulation engine with a connectome-constrained controller.
+- **Not a validated emulation** of a real fly or any other animal. The brain
+  layer (Gate 3) is a reduced model constrained by the FlyWire v783 connectome
+  and is evaluated against explicit baselines, not claimed as biological truth.
+- **Connectome-constrained, not connectome-defined.** Wiring statistics are one
+  input; the surrogate backend exists so the build never blocks on data.
+- **Not a network tool or botnet.** Core is offline by construction: no socket,
+  HTTP, telemetry, or phone-home imports are allowed, and CI enforces it.
 
 ## License
 

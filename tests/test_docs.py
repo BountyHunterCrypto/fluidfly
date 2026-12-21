@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Acceptance-gate document tests: GATES.md, DETERMINISM.md, README disclaimers."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class GateDocumentTests(unittest.TestCase):
+    def test_gate_documents_present(self):
+        for name in ("GATES.md", "DETERMINISM.md", "GATE_STATUS.md"):
+            path = ROOT / name
+            self.assertTrue(path.exists(), f"{name} missing")
+            self.assertGreater(path.stat().st_size, 0, f"{name} is empty")
+
+    def test_gate_status_covers_every_track(self):
+        text = (ROOT / "GATE_STATUS.md").read_text(encoding="utf-8")
+        for track in ("G0", "L", "P", "B", "R", "X", "D", "S", "A", "E", "Q", "Z"):
+            self.assertIn(f"| {track}", text, f"track {track} missing from GATE_STATUS.md")
+        self.assertIn("DETERMINISM.md", text)
+
+    def test_determinism_doc_lists_pins(self):
+        text = (ROOT / "DETERMINISM.md").read_text(encoding="utf-8").lower()
+        for token in ("pcg64", "sha-256", "math.fsum", "wall clock", "gate 4"):
+            self.assertIn(token, text)
+
+    def test_readme_states_what_this_is_not(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8").lower()
+        self.assertIn("not a mind upload", text)
+        self.assertIn("not a validated emulation", text)
+        self.assertIn("connectome-constrained", text)
+
+    def test_g0_5_documents_present(self):
+        for name in ("LICENSE", "NOTICE", "PROVENANCE.md", "CONTRIBUTING.md", "SECURITY.md"):
+            path = ROOT / name
+            self.assertTrue(path.exists(), f"{name} missing")
+            self.assertGreater(path.stat().st_size, 0, f"{name} is empty")
+
+
+if __name__ == "__main__":
+    unittest.main()

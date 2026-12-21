@@ -248,6 +248,49 @@ class FlowTests(unittest.TestCase):
         with self.assertRaises(TauViolation):
             eng.set_tau(eng.config.physics.tau_max + 0.5)
 
+    def test_jacobi_residual_monotone_across_sweeps(self):
+        field = LBMField(8, 8, 8, 1.0, 0.05, 0.62)
+        ux, uy = vortex(8)
+        field.initialize_equilibrium(1.0, ux, uy, 0.0)
+        field.step(pressure_sweeps=0)
+        residuals = []
+        for sweeps in range(1, 6):
+            field._solve_pressure(sweeps)
+            residuals.append(field.pressure_residual)
+        self.assertGreater(residuals[0], 0.0)
+        for prev, cur in zip(residuals, residuals[1:]):
+            self.assertLessEqual(cur, prev + 1e-18)
+
+    def test_viscosity_ramp_traverses_full_range_without_divergence(self):
+        eng = vortex_engine(8)
+        lo, hi = eng.config.physics.tau_min, eng.config.physics.tau_max
+        eng.set_tau(lo)
+        seen = [eng.tau]
+        while eng.tau < hi - 1e-12:
+            eng.ramp_tau(0.15)
+            seen.append(eng.tau)
+            for _ in range(2):
+                eng.step()
+            self.assertTrue(math.isfinite(eng.field.kinetic_energy))
+            self.assertTrue(math.isfinite(eng.field.max_speed_lattice))
+            self.assertLess(eng.field.max_speed_lattice, 1.0)
+            self.assertLess(eng.diagnostics["mass_drift"], 1e-9)
+        self.assertAlmostEqual(seen[-1], hi, delta=1e-12)
+        self.assertGreaterEqual(min(seen), lo)
+
+    def test_ten_thousand_tick_coast_conserves_mass_and_disperses(self):
+        eng = vortex_engine(4)
+        ke0 = eng.field.kinetic_energy
+        speed0 = eng.field.max_speed_lattice
+        mass0 = eng.field.mass
+        eng.run(10000)
+        self.assertEqual(eng.tick, 10000)
+        self.assertLess(eng.field.kinetic_energy, ke0 * 1e-6)
+        self.assertLess(eng.field.max_speed_lattice, speed0 * 1e-3)
+        self.assertLess(eng.diagnostics["mass_drift"], 1e-9)
+        self.assertAlmostEqual(eng.field.mass, mass0, delta=1e-9)
+        self.assertEqual(sum(1 for ev in eng.events if ev.kind == "field_tick"), 10000)
+
     def test_guo_forcing_changes_flow_and_conserves_mass(self):
         field = LBMField(4, 4, 4, 1.0, 0.05, 0.62)
         n = field.n

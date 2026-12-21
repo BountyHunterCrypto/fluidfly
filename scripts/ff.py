@@ -40,6 +40,8 @@ def cmd_test(_args: argparse.Namespace) -> int:
     run([PY, "tools/check_core_purity.py"])
     run([PY, "-m", "unittest", "discover", "-s", "tests", "-v"])
     run([PY, "tools/gate1_demo.py"])
+    run([PY, "tools/gate3_demo.py"])
+    run([PY, "tools/gate3_baselines.py"])
     run([PY, "scripts/gen_params_doc.py", "--check"])
     run([PY, "scripts/size.py"])
     return 0
@@ -47,6 +49,12 @@ def cmd_test(_args: argparse.Namespace) -> int:
 
 def cmd_demo(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate1_demo.py"])
+    return 0
+
+
+def cmd_gate3(_args: argparse.Namespace) -> int:
+    run([PY, "tools/gate3_demo.py"])
+    run([PY, "tools/gate3_baselines.py"])
     return 0
 
 
@@ -132,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name, func, needs_rest in [
         ("test", cmd_test, False),
         ("demo", cmd_demo, False),
+        ("gate3", cmd_gate3, False),
         ("purity", cmd_purity, False),
         ("size", cmd_size, True),
         ("clean-local", cmd_clean_local, True),

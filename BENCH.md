@@ -14,6 +14,18 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Repo size | ~6 MB tracked before docs; well under 200 MB | See `python scripts/size.py` for current numbers. |
 | Core purity | OK, 18 files scanned, zero forbidden imports | AST scan + `core/manifest.json`. |
 
+## Gate 3 baseline (2026-12-21)
+
+| Measurement | Result | Notes |
+|---|---|---|
+| Unit suite | 125 tests pass in ~35 s | Includes Gate 3 agents/brain/coupling/scalar/baselines and 10k-tick field test. |
+| Gate 3 closed-loop demo (`tools/gate3_demo.py`) | 1200 ticks = 60 s sim, 14,400 brain steps, CFL 0.457, mass drift 2.1e-11 | 6x6x6 grid, 8 tracers, 32-neuron surrogate, linear bridge, force clamp 0.00025; ~11 s wall. |
+| Gate 1 determinism demo | 1000 ticks, 1101 events, 162,231 bytes; log SHA-256 `250a6458...`; ~219 ticks/s | Current schema v3 run_start; state SHA-256 prefix `e22a8c0f098960c4`. |
+| Four-controller benchmark (`tools/gate3_baselines.py`) | seed 123: connectome 0.3333, shuffled 0.3333, random 0.3333, MLP 0.2500 (n=48, nnz=268); seed 321: 0.1667 / 0.1667 / 0.1667 / 0.0000 | Scores are target-group spike fraction; ties are not marked LOSS. |
+| eon-bridge vs shiu parity | Pearson r = 0.9906 (80 vs 84 spikes over 30 steps) | Identical CSR graph and input drive. |
+| Full-CNS 20k synthetic subsample | 20,000 neurons, 39,865 edges, 15 ms decimation, 2 network updates in 10 brain steps, ~0.04 s | No downloads; compiled FlyWire artifact loader verified locally when bundle present. |
+| Fan-in A/B | raw (fan-in sum ~100) saturates: max rate ~228 Hz, 46/48 active; normalized wins localized-response score | Fixed 4-neuron stimulus, 40 steps. |
+
 ## Gate 6 target (not yet measured)
 
 The project brief sets a performance floor of **1,000,000 tracer-steps per second on a single core**, recorded here and not regressed. Gate 2 does not implement tracer advection, so no tracer-step number is claimed yet. When Gate 3 lands, add:

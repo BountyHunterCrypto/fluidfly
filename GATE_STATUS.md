@@ -1,0 +1,102 @@
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+# GATE_STATUS.md — honest status against GATES.md
+
+Last updated: 2026-12-21 (after Gate 3: agents, brain, coupling, scalar, baselines).
+Status vocabulary: **PASS** (test or observed CI run exists and is green),
+**PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
+**BLOCKED** (needs external action).
+
+| Gate | Status | Evidence / gap |
+| --- | --- | --- |
+| G0.1 repo public, Actions enabled, branch protection | PARTIAL | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled, `pr`/`ci`/`nightly` runs green; **branch protection on `main` is not enabled** (`gh api .../branches/main/protection` returned 404). |
+| G0.2 `make` clean checkout -> binary, no network | FAIL | Core is pure Python 3.10+ source; no standalone compiled binary. `make` targets exist via `scripts/ff.py` and work where `make` is installed; this Windows host has no `make`. |
+| G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
+| G0.4 surrogate backend zero downloads | TODO | Brain/surrogate lands in Gate 3. |
+| G0.5 LICENSE, NOTICE, PROVENANCE, CONTRIBUTING, SECURITY | PASS | All present at repo root (`test_docs.py`). |
+| L1 every manifest entry has url, license, sha256, retrieval date | PARTIAL | `data/manifest.yaml` has url/license/sha256/size for all 6 files; retrieval date is recorded once at manifest top (`generated: 2026-12-20`) and in `PROVENANCE.md`, not per entry. |
+| L2 v630/v783 license verified as fetched, recorded true one | PARTIAL | FlyWire v783 files are recorded CC-BY-4.0 with URLs and SHA-256 (verified in bundle pull); no v630 entry exists in the manifest. No license is invented. |
+| L3 no GPL source compiled; CI asserts boundary | PARTIAL | Eon `fly-brain` (GPL-2.0-or-later) is cloned only into gitignored `bundle/` for optional subprocess use, never linked into core; purity gate asserts core imports. No dedicated GPL-boundary CI assertion yet. |
+| L4 `--commercial` refuses CC BY-NC entries | TODO | No `--commercial` flag or license-policy filter yet; current manifest has no CC BY-NC entries. |
+| L5 CC BY attribution in README and exported artifact headers | TODO | NOTICE/PROVENANCE carry attribution; README and every exported artifact header are not yet audited for CC BY text. |
+| L6 no franchise name in identifiers | PASS | No franchise identifiers in repo; generic terms only. |
+| L7 no decompiled binary / scraped art or audio | PASS | Repo contains original source/text only; no binaries or art assets. |
+| L8 no telemetry, no key required, no phone-home | PASS | Core forbids network imports; no telemetry or keys in tree; data scripts fetch only manifest URLs. |
+| P1 tau > 0.5 at config load; negative viscosity impossible | PASS | `test_tau_must_exceed_half`, `test_tau_must_lie_inside_viscosity_ramp`, `test_tau_assertion`. |
+| P2 CFL <= 1 every tick, typed error | PASS | `test_cfl_violation_raises_every_tick_check`, `test_helper_boundaries`. |
+| P3 diffusion number <= 1/6 every tick | PASS | `test_diffusion_number_violation_raises_on_step`, config tests. |
+| P4 mass drift under tolerance over 10k ticks | PASS | `test_ten_thousand_tick_coast_conserves_mass_and_disperses` (10,000 ticks, drift < 1e-9). |
+| P5 Jacobi residual per tick, monotone across sweeps | PASS | `test_pressure_residual_and_q_cores_published`, `test_jacobi_residual_monotone_across_sweeps`. |
+| P6 Q cores on bus; threshold configurable | PASS | `test_pressure_residual_and_q_cores_published`, `test_no_cores_above_high_threshold`; threshold from config. |
+| P7 f=0 coasts to dispersal, alive 10k ticks | PASS | `test_ten_thousand_tick_coast_conserves_mass_and_disperses`. |
+| P8 viscosity ramp traverses min to max without divergence | PASS | `test_viscosity_ramp_traverses_full_range_without_divergence`. |
+| P9 degradation graceful: latency rises, function persists | PARTIAL | Viscosity ramp and energy decay tested; no latency metric defined/measured yet. |
+| B1 NeuralSubstrate trait, four backends | PASS | `tests/test_brain.py::test_four_backends_conform_to_neural_substrate`; surrogate, shiu, full-cns, eon-bridge. |
+| B2 per-neuron fan-in normalization at load, parameterized | PASS | `CSRGraph.normalize_fan_in`, `brain.fan_in_normalization`; `test_surrogate_normalization_and_fan_in`. |
+| B3 fan-in A/B normalized beats raw; raw saturates | PASS | `test_fan_in_normalization_beats_raw_and_raw_saturates`. |
+| B4 caveat list verbatim in every backend README | PASS | `test_caveat_list_verbatim_in_every_backend_readme`. |
+| B5 no document calls output an upload | PASS | `test_no_document_calls_output_an_upload`. |
+| B6 tiered deployment full/subsampled/surrogate, cross-tier consistency | PASS | `test_cross_tier_consistency` (shiu vs full-cns rate correlation > 0.8; surrogate active). |
+| B7 full-cns 10-20k subsample, 15 ms decimation | PASS | `test_full_cns_decimation_and_20k_subsample` (20k neurons, 2 updates in 10 brain steps); artifact loader test when bundle present. |
+| B8 plasticity off by default, marked non-biological | PASS | `test_plasticity_off_by_default_and_non_biological`; params default false; README says non-biological. |
+| B9 brain clock decoupled, 240 Hz under jitter | PASS | `test_240_hz_uniform_and_jittered`; closed-loop demo 14,400 brain steps in 60 s. |
+| R1 four controllers: connectome, shuffle, random, equal-param MLP | PASS | `core/brain/baselines.py`, `test_four_controllers_and_equal_parameter_mlp`. |
+| R2 every benchmark table reports all four columns | PASS | `format_benchmark_table`, `test_table_reports_all_four_and_marks_losses`. |
+| R3 connectome loss rows marked in the table | PASS | `connectome_loss` and `LOSS` marker; synthetic-loss test. |
+| R4 shuffled-wiring A/B is a CI job | PASS | `tools/gate3_baselines.py`; `pr.yml` `baselines` job; `test_shuffled_wiring_ab_is_reproducible_and_runs`. |
+| R5 eon-bridge vs shiu parity correlation above threshold | PASS | `parity_check` correlation 0.9906 (> 0.8) in `tests/test_baselines.py`/`test_brain.py` and gate3 baselines job. |
+| X1 sensory state -> neuron drive documented/parameterized | PASS | `core/coupling/README.md`, `BrainController._drive`, `brain.drive_gain`, bridge mapping; `tests/test_coupling.py`. |
+| X2 descending readout -> body force documented/parameterized | PASS | `core/coupling/forces.py` equation + `coupling.alpha/beta/gamma/force_scale/max_force`; `ForceAssemblerTests`. |
+| X3 bridge swappable by config, two implementations | PASS | `coupling.bridge` linear/saturating; `test_two_bridges_are_swappable_and_parameterized`, `test_engine_selects_bridge_from_config`. |
+| X4 closed loop runs 60 s without divergence | PASS | `test_closed_loop_runs_60_seconds_without_divergence` (1200 ticks, CFL <= 1, mass drift < 1e-9); `tools/gate3_demo.py`. |
+| X5 removing brain collapses behavior to stated baseline | PASS | `test_removing_brain_collapses_to_passive_baseline` (passive baseline KE = 0, no actuator; brain run active). |
+| D1 partitioned RNG streams | PASS | `test_streams_are_partitioned`, locked vectors. |
+| D2 twin run byte-identical event log | PASS | `test_two_runs_seed_42_identical_event_log_and_state`, `tools/gate1_demo.py`. |
+| D3 input tape round-trip | TODO | Gate 4. |
+| D4 no wall-clock reachable from sim logic | PASS | Purity gate forbids `time`/`datetime`/`threading` in core; `test_repository_core_is_pure`. |
+| D5-D7 snapshots, reload hash, migration diff | TODO | Gate 4. |
+| D8 nondeterminism sources listed with pins | PASS | `DETERMINISM.md`. |
+| S1 no committed file > 5 MB; LFS < 900 MB | PASS | `scripts/size.py`; `tests/test_tools.py::test_size_report_passes`. |
+| S2 raw source tables never stored | PASS | Raw files are `tier: stream` in `data/manifest.yaml`; `bundle/` is gitignored and pruned by `scripts/clean_local.py`; repo contains no raw tables. |
+| S3 fetch hash-verifies, resumes, retries with backoff | PASS | `data/fetch.py`; `tests/test_fetch.py` (local fixture tests); bundle pull verified cached 0-byte re-run. |
+| S4 compile beats 20x input/output ratio | PASS | 20k shard: 104,270,629 -> 2,787,075 bytes (37.41x), recorded in `BENCH.md`/`docs/GATE_REPORT.md`. |
+| S5 compile deterministic | PASS | Repeat compile produced identical `artifact.json` SHA-256 `1f7053dc...`; `tests/test_compile.py`. |
+| S6 kill mid-compile; resume without re-streaming | PARTIAL | Fetch resume/cache path is tested; mid-compile kill/resume is not yet tested end to end. |
+| S7 `make clean-local` tree <200 MB | PASS | `scripts/clean_local.py` exists and is wired to `make clean-local`; size ceiling test passes. |
+| S8 PR jobs surrogate-only, zero downloads, <8 min | PASS | GitHub `pr` run 50729435201 succeeded in 22 s; workflow downloads no data. |
+| S9 nightly completes end to end, no manual step | PASS | GitHub `nightly` run 50729542709 succeeded (7m26s) and uploaded `nightly-report.json` to release `nightly`. |
+| S10 weekly hash re-verification opens issue on drift | PARTIAL | `.github/workflows/verify.yml` authored; weekly schedule not yet observed running on GitHub. |
+| S11 no credential in tree; service account scoped | PARTIAL | No credentials in tree; `.gitignore` excludes keys. No service account exists yet to scope to one folder. |
+| A1-A2, A5-A7 port conformance/adapters | TODO | Gate 5; no ports/adapters implemented yet. |
+| A3 core purity grep fails build on UI import | PASS | `tools/check_core_purity.py`, `tests/test_purity.py`, CI `pr.yml`/`ci.yml`. |
+| A4 no renderer call inside a tick | PASS | Engine has no renderer/ports imports (purity); no display call exists in tick path. |
+| E1 core boots with plugins absent | PASS | `plugins/` is empty; all Engine tests boot without plugins. |
+| E2 no dinosaur/item/gene identifier in core | PASS | Core contains no content identifiers. |
+| E3-E11 economy/evolution | TODO | Gate 6 / creature-sim adapter. |
+| Q1 coverage 80% core / 60% overall | TODO | No coverage tooling run yet (stdlib-only environment lacks `coverage`). |
+| Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
+| Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
+| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | TODO | No tracers yet (Gate 3). Current LBM throughput ~170 ticks/s at 6^3; `BENCH.md` records target and risk. |
+| Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
+| Z1 `make demo` headless metrics table | PARTIAL | `make demo` -> `scripts/ff.py demo` -> `tools/gate1_demo.py` prints determinism metrics (events, hashes, throughput), not a full field metrics table. |
+| Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally; not yet independently verified by a fresh reader on a clean machine. |
+| Z3 README states what this is not | PASS | README "What this is not" section (not a mind upload, not a validated emulation, connectome-constrained); `tests/test_docs.py`. |
+| Z4 COSTS.md free-tier limits | PASS | `COSTS.md` present and covers Colab/Kaggle/Drive/Actions/LFS limits. |
+| Z5 Mac/Linux installers smoke/experimental | TODO | No installers yet. |
+| Z6 CHANGELOG since last tag | PARTIAL | `CHANGELOG.md` covers 0.1.0 and 0.2.0; no release tags exist yet. |
+
+## Gate 3 summary
+
+Gate 3 shipped: `core/agents` (tracers), `core/brain` (CSR graph, LIF,
+four backends, sparse KC, heading, TD(λ), plasticity, baselines),
+`core/coupling` (swappable bridges, force assembler), `core/scalar`
+(advection-diffusion), and engine closed-loop integration behind schema v3
+config (all Gate 3 features disabled by default, so Gate 1/2 behavior is
+unchanged). Tests: 125 total. `tools/gate3_demo.py` runs 60 s closed loop
+(1200 ticks, 14,400 brain steps, CFL 0.457); `tools/gate3_baselines.py` prints
+the four-controller table and parity 0.9906.
+
+## Immediate next work (Gate 4, pending go-ahead)
+
+1. Input tape record/replay (D3), content-addressed snapshots (D5-D7).
+2. Metric sinks with bounded queues/drop counters, plus port conformance kits.
+3. Update `DETERMINISM.md` and `GATE_STATUS.md` for the new snapshot/replay gates.

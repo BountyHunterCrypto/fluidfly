@@ -23,6 +23,10 @@ __all__ = [
     "TimeConfig",
     "PhysicsConfig",
     "InvariantConfig",
+    "AgentsConfig",
+    "BrainConfig",
+    "CouplingConfig",
+    "ScalarConfig",
     "RecordConfig",
     "Config",
     "migrate",
@@ -32,7 +36,7 @@ __all__ = [
     "PARAMETER_REFERENCE",
 ]
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 EVENT_LOG_FORMAT = "fluidfly-eventlog-v1"
 
 
@@ -91,6 +95,63 @@ class InvariantConfig:
 
 
 @dataclass(frozen=True)
+class AgentsConfig:
+    """Lagrangian tracer population settings (Gate 3)."""
+
+    enabled: bool
+    count: int
+    sense_radius_m: float
+
+
+@dataclass(frozen=True)
+class BrainConfig:
+    """Neural substrate and subcircuit settings (Gate 3)."""
+
+    enabled: bool
+    backend: str
+    n_neurons: int
+    subsample: int
+    kc_cells: int
+    kc_k: int
+    clock_hz: float
+    decimation_ms: float
+    fan_in_normalization: str
+    plasticity_enabled: bool
+    drive_gain: float
+
+
+@dataclass(frozen=True)
+class CouplingConfig:
+    """Sensor-to-drive and readout-to-force bridge settings (Gate 3)."""
+
+    enabled: bool
+    bridge: str
+    alpha: float
+    beta: float
+    gamma: float
+    sensory_gain: float
+    readout_gain: float
+    force_scale: float
+    max_force: float
+    reward_gamma: float
+    reward_lambda: float
+    reward_eta: float
+
+
+@dataclass(frozen=True)
+class ScalarConfig:
+    """Advected command-scalar settings (Gate 3)."""
+
+    enabled: bool
+    source_cell: int
+    sink_cell: int
+    deposit_every: int
+    deposit_amount: float
+    delivery_threshold: float
+    decay_per_tick: float
+
+
+@dataclass(frozen=True)
 class RecordConfig:
     """Event-log format and periodic hash cadence."""
 
@@ -108,6 +169,10 @@ class Config:
     time: TimeConfig
     physics: PhysicsConfig
     invariants: InvariantConfig
+    agents: AgentsConfig
+    brain: BrainConfig
+    coupling: CouplingConfig
+    scalar: ScalarConfig
     record: RecordConfig
     meta: Dict[str, str]
 
@@ -132,11 +197,45 @@ PARAMETER_REFERENCE: Tuple[Dict[str, str], ...] = (
     {"path": "physics.q_threshold_s2", "type": "float", "default": "0.004", "constraints": ">= 0", "description": "Q-criterion threshold for rendezvous cores (s^-2)."},
     {"path": "invariants.enabled", "type": "bool", "default": "true", "constraints": "bool", "description": "Check CFL, diffusion number, and mass drift after every tick."},
     {"path": "invariants.mass_drift_tolerance", "type": "float", "default": "1e-9", "constraints": ">= 0", "description": "Relative tolerance on |mass - reference_mass|."},
+    {"path": "agents.enabled", "type": "bool", "default": "false", "constraints": "bool", "description": "Enable Lagrangian tracer agents (Gate 3)."},
+    {"path": "agents.count", "type": "int", "default": "8", "constraints": "1 <= count <= 100000", "description": "Number of tracer agents when enabled."},
+    {"path": "agents.sense_radius_m", "type": "float", "default": "2.0", "constraints": "> 0", "description": "Sensing radius in metres for local field sampling."},
+    {"path": "brain.enabled", "type": "bool", "default": "false", "constraints": "bool", "description": "Enable the neural substrate and subcircuits (Gate 3)."},
+    {"path": "brain.backend", "type": "str", "default": "surrogate", "constraints": "one of surrogate, shiu, full-cns, eon-bridge", "description": "Neural substrate backend."},
+    {"path": "brain.n_neurons", "type": "int", "default": "64", "constraints": "4 <= n_neurons <= 50000", "description": "Neuron count for the surrogate backend (or fallback graph)."},
+    {"path": "brain.subsample", "type": "int", "default": "0", "constraints": ">= 0", "description": "Subsample size for full-cns (0 = use all available neurons)."},
+    {"path": "brain.kc_cells", "type": "int", "default": "64", "constraints": "4 <= kc_cells <= 20000", "description": "Number of Kenyon cells in the sparse novelty code."},
+    {"path": "brain.kc_k", "type": "int", "default": "6", "constraints": "1 <= kc_k <= kc_cells", "description": "Active Kenyon cells per sparse code."},
+    {"path": "brain.clock_hz", "type": "float", "default": "240.0", "constraints": "> 0", "description": "Brain internal clock rate in hertz, decoupled from sim tick."},
+    {"path": "brain.decimation_ms", "type": "float", "default": "15.0", "constraints": "> 0", "description": "Full-CNS network update decimation in milliseconds."},
+    {"path": "brain.fan_in_normalization", "type": "str", "default": "per_neuron", "constraints": "one of none, per_neuron", "description": "Per-neuron fan-in normalization applied at graph load."},
+    {"path": "brain.plasticity_enabled", "type": "bool", "default": "false", "constraints": "bool", "description": "Enable the non-biological plasticity module (off by default)."},
+    {"path": "brain.drive_gain", "type": "float", "default": "2000.0", "constraints": ">= 0", "description": "Sensor-to-neuron drive gain in mV/s per weighted feature."},
+    {"path": "coupling.enabled", "type": "bool", "default": "false", "constraints": "bool; requires brain.enabled and agents.enabled", "description": "Enable closed-loop coupling (Gate 3)."},
+    {"path": "coupling.bridge", "type": "str", "default": "linear", "constraints": "one of linear, saturating", "description": "Bridge implementation for sensor/readout mapping."},
+    {"path": "coupling.alpha", "type": "float", "default": "0.6", "constraints": ">= 0", "description": "Weight on descending actuator in body force."},
+    {"path": "coupling.beta", "type": "float", "default": "0.35", "constraints": ">= 0", "description": "Weight on pressure gradient in body force."},
+    {"path": "coupling.gamma", "type": "float", "default": "0.25", "constraints": ">= 0", "description": "Weight on vorticity cross velocity in body force."},
+    {"path": "coupling.sensory_gain", "type": "float", "default": "1.0", "constraints": ">= 0", "description": "Gain applied to sensory features before neuron drive."},
+    {"path": "coupling.readout_gain", "type": "float", "default": "1.0", "constraints": ">= 0", "description": "Gain applied to descending readout."},
+    {"path": "coupling.force_scale", "type": "float", "default": "0.0001", "constraints": ">= 0", "description": "Scales actuator into lattice force units."},
+    {"path": "coupling.max_force", "type": "float", "default": "0.00025", "constraints": ">= 0", "description": "Per-cell force clamp; clamps are logged."},
+    {"path": "coupling.reward_gamma", "type": "float", "default": "0.92", "constraints": "0 <= gamma <= 1", "description": "TD discount factor."},
+    {"path": "coupling.reward_lambda", "type": "float", "default": "0.9", "constraints": "0 <= lambda <= 1", "description": "TD eligibility trace decay."},
+    {"path": "coupling.reward_eta", "type": "float", "default": "0.01", "constraints": ">= 0", "description": "TD learning rate."},
+    {"path": "scalar.enabled", "type": "bool", "default": "false", "constraints": "bool", "description": "Enable advected command scalar field (Gate 3)."},
+    {"path": "scalar.source_cell", "type": "int", "default": "0", "constraints": ">= 0; < grid cells", "description": "Cell index where command scalar is deposited."},
+    {"path": "scalar.sink_cell", "type": "int", "default": "5", "constraints": ">= 0; < grid cells", "description": "Cell index where scalar delivery is measured."},
+    {"path": "scalar.deposit_every", "type": "int", "default": "20", "constraints": ">= 1", "description": "Ticks between scalar deposits."},
+    {"path": "scalar.deposit_amount", "type": "float", "default": "1.0", "constraints": "> 0", "description": "Scalar mass deposited per deposit event."},
+    {"path": "scalar.delivery_threshold", "type": "float", "default": "0.05", "constraints": "> 0", "description": "Sink mass increase that counts as a delivery."},
+    {"path": "scalar.decay_per_tick", "type": "float", "default": "0.0", "constraints": "0 <= decay <= 1", "description": "First-order scalar decay per tick."},
     {"path": "record.event_log_format", "type": "str", "default": EVENT_LOG_FORMAT, "constraints": "== " + EVENT_LOG_FORMAT, "description": "Event log wire format identifier."},
     {"path": "record.hash_every", "type": "int", "default": "100", "constraints": ">= 0", "description": "Ticks between state-hash records (0 disables)."},
 )
 
-_ALLOWED_TOP = {"schema_version", "meta", "seed", "grid", "time", "physics", "invariants", "record"}
+_ALLOWED_TOP = {"schema_version", "meta", "seed", "grid", "time", "physics", "invariants",
+                "agents", "brain", "coupling", "scalar", "record"}
 _ALLOWED_META = {"name", "description", "created_for"}
 _LEGACY_V0_KEYS = {"version", "seed", "tau", "grid", "dt", "dx_m", "u_max_m_s",
                    "diffusion_m2_s", "pressure_sweeps", "q_threshold_s2",
@@ -199,6 +298,30 @@ def _get_float(obj: Mapping[str, Any], key: str, path: str, errors: List[str], *
     if ge is not None and not (fv >= ge):
         errors.append(f"{full}: must be >= {ge}, got {fv}")
     return fv
+
+
+def _get_bool(obj: Mapping[str, Any], key: str, path: str, errors: List[str]) -> bool:
+    full = f"{path}.{key}"
+    if key not in obj:
+        return False
+    v = obj[key]
+    if not isinstance(v, bool):
+        errors.append(f"{full}: expected boolean, got {type(v).__name__}")
+        return False
+    return v
+
+
+def _get_choice(obj: Mapping[str, Any], key: str, path: str, choices, errors: List[str]) -> str:
+    full = f"{path}.{key}"
+    if key not in obj:
+        return ""
+    v = obj[key]
+    if not isinstance(v, str):
+        errors.append(f"{full}: expected string, got {type(v).__name__}")
+        return ""
+    if v not in choices:
+        errors.append(f"{full}: expected one of {sorted(choices)}, got {v!r}")
+    return v
 
 
 def validate_config(raw: Mapping[str, Any]) -> Config:
@@ -272,6 +395,72 @@ def validate_config(raw: Mapping[str, Any]) -> Config:
         inv_enabled = True
     mass_tol = _get_float(inv_raw, "mass_drift_tolerance", "config.invariants", errors, ge=0.0)
 
+    agents_raw = _mapping(raw.get("agents", {}), "config.agents", errors)
+    _check_keys(agents_raw, ("enabled", "count", "sense_radius_m"), (), "config.agents", errors)
+    agents_enabled = _get_bool(agents_raw, "enabled", "config.agents", errors)
+    agents_count = _get_int(agents_raw, "count", "config.agents", 1, 100000, errors)
+    agents_radius = _get_float(agents_raw, "sense_radius_m", "config.agents", errors, gt=0.0)
+
+    brain_raw = _mapping(raw.get("brain", {}), "config.brain", errors)
+    _check_keys(brain_raw, ("enabled", "backend", "n_neurons", "subsample", "kc_cells", "kc_k",
+                            "clock_hz", "decimation_ms", "fan_in_normalization",
+                            "plasticity_enabled", "drive_gain"), (), "config.brain", errors)
+    brain_enabled = _get_bool(brain_raw, "enabled", "config.brain", errors)
+    brain_backend = _get_choice(brain_raw, "backend", "config.brain",
+                                {"surrogate", "shiu", "full-cns", "eon-bridge"}, errors)
+    brain_n = _get_int(brain_raw, "n_neurons", "config.brain", 4, 50000, errors)
+    brain_subsample = _get_int(brain_raw, "subsample", "config.brain", 0, 50000, errors)
+    kc_cells = _get_int(brain_raw, "kc_cells", "config.brain", 4, 20000, errors)
+    kc_k = _get_int(brain_raw, "kc_k", "config.brain", 1, 20000, errors)
+    if kc_k > kc_cells and kc_cells >= 4 and kc_k >= 1:
+        errors.append(f"config.brain.kc_k: {kc_k} exceeds kc_cells {kc_cells}")
+    clock_hz = _get_float(brain_raw, "clock_hz", "config.brain", errors, gt=0.0)
+    decimation_ms = _get_float(brain_raw, "decimation_ms", "config.brain", errors, gt=0.0)
+    fan_in_norm = _get_choice(brain_raw, "fan_in_normalization", "config.brain",
+                              {"none", "per_neuron"}, errors)
+    plasticity_enabled = _get_bool(brain_raw, "plasticity_enabled", "config.brain", errors)
+    drive_gain = _get_float(brain_raw, "drive_gain", "config.brain", errors, ge=0.0)
+
+    coupling_raw = _mapping(raw.get("coupling", {}), "config.coupling", errors)
+    _check_keys(coupling_raw, ("enabled", "bridge", "alpha", "beta", "gamma", "sensory_gain",
+                               "readout_gain", "force_scale", "max_force", "reward_gamma",
+                               "reward_lambda", "reward_eta"), (), "config.coupling", errors)
+    coupling_enabled = _get_bool(coupling_raw, "enabled", "config.coupling", errors)
+    bridge = _get_choice(coupling_raw, "bridge", "config.coupling", {"linear", "saturating"}, errors)
+    alpha = _get_float(coupling_raw, "alpha", "config.coupling", errors, ge=0.0)
+    beta = _get_float(coupling_raw, "beta", "config.coupling", errors, ge=0.0)
+    gamma = _get_float(coupling_raw, "gamma", "config.coupling", errors, ge=0.0)
+    sensory_gain = _get_float(coupling_raw, "sensory_gain", "config.coupling", errors, ge=0.0)
+    readout_gain = _get_float(coupling_raw, "readout_gain", "config.coupling", errors, ge=0.0)
+    force_scale = _get_float(coupling_raw, "force_scale", "config.coupling", errors, ge=0.0)
+    max_force = _get_float(coupling_raw, "max_force", "config.coupling", errors, ge=0.0)
+    reward_gamma = _get_float(coupling_raw, "reward_gamma", "config.coupling", errors, ge=0.0)
+    if reward_gamma > 1.0:
+        errors.append(f"config.coupling.reward_gamma: {reward_gamma} exceeds 1.0")
+    reward_lambda = _get_float(coupling_raw, "reward_lambda", "config.coupling", errors, ge=0.0)
+    if reward_lambda > 1.0:
+        errors.append(f"config.coupling.reward_lambda: {reward_lambda} exceeds 1.0")
+    reward_eta = _get_float(coupling_raw, "reward_eta", "config.coupling", errors, ge=0.0)
+
+    scalar_raw = _mapping(raw.get("scalar", {}), "config.scalar", errors)
+    _check_keys(scalar_raw, ("enabled", "source_cell", "sink_cell", "deposit_every",
+                             "deposit_amount", "delivery_threshold", "decay_per_tick"),
+                (), "config.scalar", errors)
+    scalar_enabled = _get_bool(scalar_raw, "enabled", "config.scalar", errors)
+    source_cell = _get_int(scalar_raw, "source_cell", "config.scalar", 0, 10 ** 9, errors)
+    sink_cell = _get_int(scalar_raw, "sink_cell", "config.scalar", 0, 10 ** 9, errors)
+    deposit_every = _get_int(scalar_raw, "deposit_every", "config.scalar", 1, 10 ** 9, errors)
+    deposit_amount = _get_float(scalar_raw, "deposit_amount", "config.scalar", errors, gt=0.0)
+    delivery_threshold = _get_float(scalar_raw, "delivery_threshold", "config.scalar", errors, gt=0.0)
+    decay_per_tick = _get_float(scalar_raw, "decay_per_tick", "config.scalar", errors, ge=0.0)
+    if decay_per_tick > 1.0:
+        errors.append(f"config.scalar.decay_per_tick: {decay_per_tick} exceeds 1.0")
+
+    if coupling_enabled and not (brain_enabled and agents_enabled):
+        errors.append("config.coupling.enabled: requires both brain.enabled and agents.enabled")
+    if brain_enabled and coupling_enabled and not brain_backend:
+        errors.append("config.brain.backend: required when brain is enabled")
+
     rec_raw = _mapping(raw.get("record", {}), "config.record", errors)
     _check_keys(rec_raw, ("event_log_format", "hash_every"), (), "config.record", errors)
     fmt = rec_raw.get("event_log_format")
@@ -303,6 +492,20 @@ def validate_config(raw: Mapping[str, Any]) -> Config:
                               u_max_m_s=u_max, diffusion_m2_s=diffusion,
                               pressure_sweeps=sweeps, q_threshold_s2=q_threshold),
         invariants=InvariantConfig(enabled=inv_enabled, mass_drift_tolerance=mass_tol),
+        agents=AgentsConfig(enabled=agents_enabled, count=agents_count, sense_radius_m=agents_radius),
+        brain=BrainConfig(enabled=brain_enabled, backend=brain_backend, n_neurons=brain_n,
+                          subsample=brain_subsample, kc_cells=kc_cells, kc_k=kc_k,
+                          clock_hz=clock_hz, decimation_ms=decimation_ms,
+                          fan_in_normalization=fan_in_norm,
+                          plasticity_enabled=plasticity_enabled, drive_gain=drive_gain),
+        coupling=CouplingConfig(enabled=coupling_enabled, bridge=bridge, alpha=alpha, beta=beta,
+                                gamma=gamma, sensory_gain=sensory_gain, readout_gain=readout_gain,
+                                force_scale=force_scale, max_force=max_force,
+                                reward_gamma=reward_gamma, reward_lambda=reward_lambda,
+                                reward_eta=reward_eta),
+        scalar=ScalarConfig(enabled=scalar_enabled, source_cell=source_cell, sink_cell=sink_cell,
+                            deposit_every=deposit_every, deposit_amount=deposit_amount,
+                            delivery_threshold=delivery_threshold, decay_per_tick=decay_per_tick),
         record=RecordConfig(event_log_format=fmt, hash_every=hash_every),
         meta=meta,
     )
@@ -373,6 +576,26 @@ def migrate(raw: Mapping[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
         }
         data["schema_version"] = 2
         steps.append("v1->v2: added physics.tau_min/tau_max and invariants checks")
+        version = 2
+
+    if version == 2:
+        data["agents"] = {"enabled": False, "count": 8, "sense_radius_m": 2.0}
+        data["brain"] = {
+            "enabled": False, "backend": "surrogate", "n_neurons": 64, "subsample": 0,
+            "kc_cells": 64, "kc_k": 6, "clock_hz": 240.0, "decimation_ms": 15.0,
+            "fan_in_normalization": "per_neuron", "plasticity_enabled": False, "drive_gain": 2000.0,
+        }
+        data["coupling"] = {
+            "enabled": False, "bridge": "linear", "alpha": 0.6, "beta": 0.35, "gamma": 0.25,
+            "sensory_gain": 1.0, "readout_gain": 1.0, "force_scale": 0.0001, "max_force": 0.00025,
+            "reward_gamma": 0.92, "reward_lambda": 0.9, "reward_eta": 0.01,
+        }
+        data["scalar"] = {
+            "enabled": False, "source_cell": 0, "sink_cell": 5, "deposit_every": 20,
+            "deposit_amount": 1.0, "delivery_threshold": 0.05, "decay_per_tick": 0.0,
+        }
+        data["schema_version"] = 3
+        steps.append("v2->v3: added agents, brain, coupling, and scalar sections (all disabled by default)")
     return data, steps
 
 
@@ -392,6 +615,29 @@ def config_to_dict(config: Config) -> Dict[str, Any]:
                     "q_threshold_s2": config.physics.q_threshold_s2},
         "invariants": {"enabled": config.invariants.enabled,
                        "mass_drift_tolerance": config.invariants.mass_drift_tolerance},
+        "agents": {"enabled": config.agents.enabled, "count": config.agents.count,
+                   "sense_radius_m": config.agents.sense_radius_m},
+        "brain": {"enabled": config.brain.enabled, "backend": config.brain.backend,
+                  "n_neurons": config.brain.n_neurons, "subsample": config.brain.subsample,
+                  "kc_cells": config.brain.kc_cells, "kc_k": config.brain.kc_k,
+                  "clock_hz": config.brain.clock_hz, "decimation_ms": config.brain.decimation_ms,
+                  "fan_in_normalization": config.brain.fan_in_normalization,
+                  "plasticity_enabled": config.brain.plasticity_enabled,
+                  "drive_gain": config.brain.drive_gain},
+        "coupling": {"enabled": config.coupling.enabled, "bridge": config.coupling.bridge,
+                     "alpha": config.coupling.alpha, "beta": config.coupling.beta,
+                     "gamma": config.coupling.gamma, "sensory_gain": config.coupling.sensory_gain,
+                     "readout_gain": config.coupling.readout_gain,
+                     "force_scale": config.coupling.force_scale,
+                     "max_force": config.coupling.max_force,
+                     "reward_gamma": config.coupling.reward_gamma,
+                     "reward_lambda": config.coupling.reward_lambda,
+                     "reward_eta": config.coupling.reward_eta},
+        "scalar": {"enabled": config.scalar.enabled, "source_cell": config.scalar.source_cell,
+                   "sink_cell": config.scalar.sink_cell, "deposit_every": config.scalar.deposit_every,
+                   "deposit_amount": config.scalar.deposit_amount,
+                   "delivery_threshold": config.scalar.delivery_threshold,
+                   "decay_per_tick": config.scalar.decay_per_tick},
         "record": {"event_log_format": config.record.event_log_format, "hash_every": config.record.hash_every},
     }
 

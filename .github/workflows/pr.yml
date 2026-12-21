@@ -28,3 +28,15 @@ jobs:
         run: python scripts/gen_params_doc.py --check
       - name: Storage ceilings
         run: python scripts/size.py
+
+  baselines:
+    name: shuffled-wiring A/B (surrogate-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Four-controller baseline and parity job
+        run: python tools/gate3_baselines.py

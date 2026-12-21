@@ -59,9 +59,18 @@ Chronological record of work performed in this session. Times are local (America
 - `gh workflow run nightly.yml`: run 50729542709 **success** in 7m26s; release `nightly` created with `nightly-report.json` (778 bytes, SHA-256 `9d778c3b70428ae0d638545448e2ef3f6da976a193d54d3eccdc9b158d2d1e78`). URL: https://github.com/BountyHunterCrypto/fluidfly/releases/tag/nightly
 - Weekly `verify.yml` is authored; not manually dispatched (it streams ~992 MB). A single-file `--hash-only` streaming verification was run locally.
 
+## 2026-12-21 - GATES.md alignment + Gate 3
+
+- Added `GATES.md` (verbatim acceptance gates), `GATE_STATUS.md` (honest track-by-track audit), `DETERMINISM.md`, and `tests/test_docs.py`.
+- Closed physics gate gaps P4/P5/P7/P8 with 10k-tick coast/mass test, Jacobi residual monotonicity test, and full viscosity-ramp traversal test.
+- Added README "What this is not" section (Z3); restored concurrent-work LICENSE/NOTICE/PROVENANCE/CONTRIBUTING/SECURITY and integrated with existing `scripts/ff.py`, `scripts/size.py`, `scripts/gen_params_doc.py`.
+- Gate 3 shipped: `core/agents/tracers.py`, `core/brain/{graph,lif,substrate,circuits,plasticity,baselines}.py` + four backend READMEs, `core/coupling/{bridge,forces}.py`, `core/scalar/field.py`; engine closed-loop integration; schema v3 with v2->v3 migration; `tools/gate3_demo.py`, `tools/gate3_baselines.py`; tests `test_agents.py`, `test_brain.py`, `test_coupling.py`, `test_baselines.py`.
+- Local verification: 125 tests OK in 35.4 s; purity OK (28 files); gate1 demo twin byte-identical; gate3 demo 60 s closed loop (1200 ticks, 14,400 brain steps, CFL 0.457); baselines table + parity 0.9906.
+- Branch protection on `main` remains not enabled (GitHub API returned 404).
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gate 2 complete; Gate 3 next.
+- Gate 3 complete; Gate 4 next (replay/input tape, snapshots, metric sinks, ports).
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
-- Remote CI green; nightly release asset live.
+- Remote CI green through Gate 2 commits; Gate 3 commit pending push/CI verification.

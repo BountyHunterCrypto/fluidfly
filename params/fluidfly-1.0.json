@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "meta": {
     "name": "fluidfly-default",
     "description": "Default FLUIDFLY 1.0 parameter set. All physical quantities are in SI units unless the key says otherwise.",
@@ -29,6 +29,47 @@
   "invariants": {
     "enabled": true,
     "mass_drift_tolerance": 1e-09
+  },
+  "agents": {
+    "enabled": false,
+    "count": 8,
+    "sense_radius_m": 2.0
+  },
+  "brain": {
+    "enabled": false,
+    "backend": "surrogate",
+    "n_neurons": 64,
+    "subsample": 0,
+    "kc_cells": 64,
+    "kc_k": 6,
+    "clock_hz": 240.0,
+    "decimation_ms": 15.0,
+    "fan_in_normalization": "per_neuron",
+    "plasticity_enabled": false,
+    "drive_gain": 2000.0
+  },
+  "coupling": {
+    "enabled": false,
+    "bridge": "linear",
+    "alpha": 0.6,
+    "beta": 0.35,
+    "gamma": 0.25,
+    "sensory_gain": 1.0,
+    "readout_gain": 1.0,
+    "force_scale": 0.0001,
+    "max_force": 0.00025,
+    "reward_gamma": 0.92,
+    "reward_lambda": 0.9,
+    "reward_eta": 0.01
+  },
+  "scalar": {
+    "enabled": false,
+    "source_cell": 0,
+    "sink_cell": 5,
+    "deposit_every": 20,
+    "deposit_amount": 1.0,
+    "delivery_threshold": 0.05,
+    "decay_per_tick": 0.0
   },
   "record": {
     "event_log_format": "fluidfly-eventlog-v1",

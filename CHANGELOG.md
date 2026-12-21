@@ -2,7 +2,23 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
-## [0.2.0] — 2026-12-20 — Gate 2 gate + infrastructure
+## [0.3.0] - 2026-12-21 - Gate 3: agents, brain, coupling, scalar
+
+### Added
+
+- **Agents**: `core/agents/tracers.py` with periodic physical-domain advection/diffusion from the `agents` PCG64 stream, centroid/spread diagnostics, state round-trip.
+- **Brain**: `core/brain/` CSR graph (fan-in normalization, degree-matched shuffle, uniform random, surrogate generator, compiled FlyWire artifact loader), deterministic LIF, `NeuralSubstrate` with four backends (`surrogate`, `shiu`, `full-cns` 15 ms decimation, `eon-bridge`), `SparseKC`, `CentralComplex`, `TDAgent` TD(lambda), `DescendingReadout`, optional non-biological plasticity off by default, `BrainClock` 240 Hz.
+- **Coupling / scalar**: linear/saturating config-selectable bridges, `ForceAssembler` with counted clamps, `ScalarField` conservative advection-diffusion with delivery reward into TD.
+- **Baselines**: four controllers (connectome, shuffled, random, equal-parameter MLP), benchmark table with LOSS markers, eon-bridge/shiu parity; `pr.yml` baselines job.
+- **Engine**: optional closed-loop integration; all Gate 3 features disabled by default. Schema v3 with v2->v3 migration.
+- **Tools/tests**: `tools/gate3_demo.py` (60 s closed loop), `tools/gate3_baselines.py`; `tests/test_agents.py`, `test_brain.py`, `test_coupling.py`, `test_baselines.py`, `test_docs.py`; total 125 tests.
+
+### Changed
+
+- Schema version bumped to 3; `params/fluidfly-1.0.json` and `docs/PARAMETERS.md` updated.
+- Default Gate 1 determinism demo event-log SHA-256 changed to `250a6458...` because `run_start` records schema version 3.
+
+## [0.2.0] - 2026-12-20 - Gate 2 gate + infrastructure
 
 ### Added
 

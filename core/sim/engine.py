@@ -21,7 +21,10 @@ import json
 import math
 from typing import Any, Dict, List, Optional
 
+from core.agents import TracerSystem
+from core.brain import BrainClock, BrainController, make_substrate
 from core.config import Config
+from core.coupling import ForceAssembler, make_bridge
 from core.field import (
     LBMField,
     TauViolation,
@@ -32,6 +35,7 @@ from core.field import (
 )
 from core.math import RngStreams
 from core.record import EventLog
+from core.scalar import ScalarField
 from .bus import EventBus
 
 __all__ = ["Engine"]
@@ -68,6 +72,63 @@ class Engine:
             "q_threshold_s2": config.physics.q_threshold_s2,
             "invariants_enabled": config.invariants.enabled,
         })
+
+        # ---- Gate 3 optional closed-loop subsystems (disabled by default) ----
+        self.tracers: Optional[TracerSystem] = None
+        self.brain: Optional[BrainController] = None
+        self.brain_clock: Optional[BrainClock] = None
+        self.bridge = None
+        self.force_assembler: Optional[ForceAssembler] = None
+        self.scalar: Optional[ScalarField] = None
+        self._pending_force = None
+        self._scalar_last_sink = 0.0
+        self._closed_loop_initialized = False
+
+        if config.agents.enabled:
+            bounds = (config.grid.nx * config.grid.dx_m,
+                      config.grid.ny * config.grid.dx_m,
+                      config.grid.nz * config.grid.dx_m)
+            self.tracers = TracerSystem(config.agents.count, bounds, self.streams.get("agents"))
+            self._closed_loop_initialized = True
+        if config.brain.enabled:
+            brain_rng = self.streams.get("brain")
+            substrate = make_substrate(
+                config.brain.backend, config.brain.n_neurons, brain_rng,
+                clock_hz=config.brain.clock_hz, decimation_ms=config.brain.decimation_ms,
+                normalize_fan_in=(config.brain.fan_in_normalization == "per_neuron"),
+            )
+            self.brain = BrainController(
+                substrate, brain_rng, sensory_dim=6,
+                kc_cells=config.brain.kc_cells, kc_k=config.brain.kc_k,
+                clock_hz=config.brain.clock_hz, drive_gain=config.brain.drive_gain,
+                sensory_gain=config.coupling.sensory_gain,
+                readout_gain=config.coupling.readout_gain,
+                plasticity_enabled=config.brain.plasticity_enabled,
+                reward_gamma=config.coupling.reward_gamma,
+                reward_lambda=config.coupling.reward_lambda,
+                reward_eta=config.coupling.reward_eta,
+            )
+            self.brain_clock = BrainClock(config.brain.clock_hz, config.time.dt_s)
+            self._closed_loop_initialized = True
+        if config.coupling.enabled:
+            self.bridge = make_bridge(config.coupling.bridge, config.coupling.sensory_gain,
+                                      config.coupling.readout_gain)
+            self.force_assembler = ForceAssembler(
+                config.coupling.alpha, config.coupling.beta, config.coupling.gamma,
+                config.coupling.force_scale, config.coupling.max_force,
+            )
+            self._closed_loop_initialized = True
+        if config.scalar.enabled:
+            self.scalar = ScalarField(config.grid.nx, config.grid.ny, config.grid.nz)
+            if not (0 <= config.scalar.source_cell < self.scalar.n) or not (0 <= config.scalar.sink_cell < self.scalar.n):
+                raise ValueError("scalar source_cell/sink_cell outside grid")
+            self._closed_loop_initialized = True
+        if self._closed_loop_initialized:
+            self.bus.publish(0, "closed_loop_init", {
+                "agents": config.agents.enabled, "brain": config.brain.enabled,
+                "brain_backend": config.brain.backend, "coupling": config.coupling.enabled,
+                "bridge": config.coupling.bridge, "scalar": config.scalar.enabled,
+            })
 
     # ---- setup / control --------------------------------------------------
     def initialize_field_equilibrium(self, rho0: float = 1.0, ux=0.0, uy=0.0, uz=0.0) -> None:
@@ -147,10 +208,88 @@ class Engine:
         }
 
     # ---- main step --------------------------------------------------------
+    def _sensors(self) -> List[float]:
+        """Six sensory features from the field and tracer population.
+
+        [mean u_x, mean u_y, mean u_z (scaled), normalized centroid x/y in
+        [-1, 1], normalized tracer spread in [0, ~1]]. All features are finite
+        and documented in core/sim/README.md; the bridge maps them to drive.
+        """
+        field = self.field
+        n = field.n
+        ux_bar = sum(field.ux) / n
+        uy_bar = sum(field.uy) / n
+        uz_bar = sum(field.uz) / n
+        cx_n = cy_n = spread_n = 0.0
+        if self.tracers is not None and self.tracers.count:
+            lx, ly, lz = self.tracers.bounds_m
+            cx, cy, _cz = self.tracers.centroid_m()
+            cx_n = 2.0 * cx / lx - 1.0
+            cy_n = 2.0 * cy / ly - 1.0
+            spread_n = self.tracers.spread_m() / ((lx + ly + lz) / 3.0)
+        return [ux_bar * 10.0, uy_bar * 10.0, uz_bar * 10.0, cx_n, cy_n, spread_n]
+
+    def _step_closed_loop(self) -> None:
+        cfg = self.config
+        if self.tracers is not None:
+            self.tracers.step(self.field, cfg.time.dt_s, cfg.physics.diffusion_m2_s,
+                              self.streams.get("agents"))
+        if self.scalar is not None:
+            sc = cfg.scalar
+            if self.tick % sc.deposit_every == 0:
+                self.scalar.deposit(sc.source_cell, sc.deposit_amount)
+            self.scalar.step(self.field, cfg.physics.diffusion_m2_s, sc.decay_per_tick)
+            sink = self.scalar.values[sc.sink_cell]
+            if sink - self._scalar_last_sink >= sc.delivery_threshold:
+                self._scalar_last_sink = sink
+                reward = 1.0
+                delta = None
+                if self.brain is not None:
+                    delta = self.brain.reinforce(reward, self._sensors())
+                self.bus.publish(self.tick, "delivery", {
+                    "sink_cell": sc.sink_cell, "sink_concentration": sink,
+                    "reward": reward, "td_delta": delta,
+                })
+        if self.brain is not None and self.brain_clock is not None:
+            features = self._sensors()
+            if self.bridge is not None:
+                features = self.bridge.sensors_to_features(features)
+            due = self.brain_clock.advance(cfg.time.dt_s)
+            for _ in range(due):
+                self.brain.step(features)
+            if due and self.force_assembler is not None and self.bridge is not None:
+                actuator = self.brain.last_output["actuator"]
+                force_cmd = self.bridge.readout_to_force(actuator)
+                fx, fy, fz = self.force_assembler.assemble(self.field, force_cmd)
+                self._pending_force = (fx, fy, fz)
+                if self.force_assembler.last_clamped:
+                    self.bus.publish(self.tick, "force_clamped", {
+                        "clamped_components": self.force_assembler.last_clamped,
+                        "max_force": cfg.coupling.max_force,
+                    })
+        if self.tick % cfg.time.sample_every == 0 and self._closed_loop_initialized:
+            data: Dict[str, Any] = {"agents": self.tracers.count if self.tracers is not None else 0}
+            if self.tracers is not None:
+                data["centroid_m"] = list(self.tracers.centroid_m())
+                data["spread_m"] = self.tracers.spread_m()
+            if self.brain is not None:
+                out = self.brain.last_output
+                data.update({
+                    "actuator": list(out["actuator"]),
+                    "novelty": out["novelty"],
+                    "heading": list(out["heading"]),
+                    "spikes": out["spikes"],
+                    "value": out["value"],
+                    "brain_steps": self.brain.steps,
+                })
+            self.bus.publish(self.tick, "closed_loop", data)
+
     def step(self) -> int:
         """Advance exactly one tick and return the new tick number."""
         self.tick += 1
-        self.field.step(pressure_sweeps=self.config.physics.pressure_sweeps)
+        force = self._pending_force
+        self.field.step(force=force, pressure_sweeps=self.config.physics.pressure_sweeps)
+        self._pending_force = None
 
         if self.config.invariants.enabled:
             self._check_invariants()
@@ -176,6 +315,8 @@ class Engine:
         })
         for core in cores:
             self.bus.publish(self.tick, "rendezvous", core)
+        if self._closed_loop_initialized:
+            self._step_closed_loop()
         if self.tick % self.config.time.sample_every == 0:
             self.bus.publish(self.tick, "sample", {
                 "u": u,
@@ -197,7 +338,7 @@ class Engine:
     # ---- state ------------------------------------------------------------
     def state_dict(self) -> Dict[str, Any]:
         """Return a JSON-safe snapshot of engine state (populations + pressure)."""
-        return {
+        state: Dict[str, Any] = {
             "tick": self.tick,
             "tau": self.tau,
             "field": {
@@ -211,6 +352,17 @@ class Engine:
             },
             "streams": self.streams.snapshot(),
         }
+        if self.tracers is not None:
+            state["tracers"] = self.tracers.state_dict()
+        if self.brain is not None:
+            state["brain"] = self.brain.state_dict()
+        if self.brain_clock is not None:
+            state["brain_clock"] = self.brain_clock.state_dict()
+        if self.scalar is not None:
+            state["scalar_le_hex"] = self.scalar.state_bytes().hex()
+        if self._pending_force is not None:
+            state["pending_force"] = [list(axis) for axis in self._pending_force]
+        return state
 
     def state_hash(self) -> str:
         """SHA-256 over canonical state JSON (tick, tau, field, RNG states)."""
