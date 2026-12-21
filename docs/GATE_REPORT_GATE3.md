@@ -87,8 +87,9 @@ python tools/gate3_baselines.py -> R-track baselines: OK
 
 1. **Perf floor:** Gate 6 `1e6 tracer-steps/sec` is still not achievable in pure
    Python; tracers currently run inside the LBM loop at ~200 ticks/s on 6^3.
-2. **Branch protection:** repository is public with green Actions; `main`
-   protection is still not enabled (owner action via GitHub settings/API).
+2. **Branch protection:** repository is public, Actions green, and `main` is now
+   protected (required checks `surrogate-only gate` and `shuffled-wiring A/B
+   (surrogate-only)`, linear history, no force pushes/deletions).
 3. **Full-CNS backend:** engine factory currently uses a surrogate graph when no
    artifact is passed; direct `FullCNSSubstrate(graph)` and
    `load_compiled_artifact(path)` are implemented and tested with the 20k local

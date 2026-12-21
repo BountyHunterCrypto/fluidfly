@@ -71,7 +71,7 @@ Chronological record of work performed in this session. Times are local (America
 - GitHub Actions on Gate 3 push:
   - `pr` run 50741057884: **success** in 41 s (surrogate-only gate + shuffled-wiring A/B job).
   - `ci` matrix run 50741057914: **success** in 1m8s.
-- Branch protection on `main` remains not enabled (GitHub API returned 404).
+- Pushed Gate 3 commit `eb9a7bd`; GitHub `pr` (gate + baselines jobs) and `ci` 3x3 matrix all green. Enabled branch protection on `main` with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions.
 
 ## Current state
 

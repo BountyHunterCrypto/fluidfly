@@ -8,7 +8,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 
 | Gate | Status | Evidence / gap |
 | --- | --- | --- |
-| G0.1 repo public, Actions enabled, branch protection | PARTIAL | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled, `pr`/`ci`/`nightly` runs green; **branch protection on `main` is not enabled** (`gh api .../branches/main/protection` returned 404). |
+| G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 commit `eb9a7bd`: `pr` (both jobs) and `ci` 3x3 matrix all green. |
 | G0.2 `make` clean checkout -> binary, no network | FAIL | Core is pure Python 3.10+ source; no standalone compiled binary. `make` targets exist via `scripts/ff.py` and work where `make` is installed; this Windows host has no `make`. |
 | G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
 | G0.4 surrogate backend zero downloads | TODO | Brain/surrogate lands in Gate 3. |
