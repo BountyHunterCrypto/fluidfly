@@ -185,6 +185,11 @@ Chronological record of work performed in this session. Times are local (America
 - Real MaleCNS compile (`--input-format arrow-malecns --subset 20000`): 20,000 neurons, 2,549,551 nnz, output 20,637,810 bytes, input 1,065,725,260 bytes, ratio 51.64x, 15.98 s cold / 26.29 s repeat, repeat byte-identical, artifact SHA-256 `15e0d4da...`; loads into `CSRGraph` (hash prefix `e394672240b19b81`) and runs in `full-cns` (5 updates in 20 brain steps, 384 spikes).
 - Added `scripts/gen_api_doc.py` -> `docs/API_REFERENCE.md` (1,722 lines: every public module/class/function/method with signature + docstring); `--check` wired into `scripts/ff.py test` and `docs.yml`; tests in `tests/test_tools.py` (now 199 tests; coverage unchanged core 91.97% / overall 88.47%).
 
+## 2026-12-21 - Q5 workflow evidence dispatch and release-on-main
+
+- `release.yml` now also runs on `main` pushes (native binaries built + smoke-tested on all 3 OSes; publishing only on `v*` tags).
+- Dispatched 5 `verify.yml` and 5 `nightly.yml` runs on `main` at `edc92ef`; added `tools/workflow_audit.py` to check the last 5 completed main runs per workflow (exit 0 only when all six pass).
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
