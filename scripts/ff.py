@@ -43,13 +43,21 @@ def cmd_test(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate3_demo.py"])
     run([PY, "tools/gate3_baselines.py"])
     run([PY, "tools/gate4_demo.py"])
+    run([PY, "tools/gate5_demo.py"])
     run([PY, "scripts/gen_params_doc.py", "--check"])
     run([PY, "scripts/size.py"])
     return 0
 
 
+def cmd_binary(_args: argparse.Namespace) -> int:
+    return run([PY, "scripts/build_binary.py"]).returncode
+
+
 def cmd_demo(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate1_demo.py"])
+    run([PY, "tools/gate3_demo.py"])
+    run([PY, "tools/gate4_demo.py"])
+    run([PY, "tools/gate5_demo.py"])
     return 0
 
 
@@ -61,6 +69,10 @@ def cmd_gate3(_args: argparse.Namespace) -> int:
 
 def cmd_gate4(_args: argparse.Namespace) -> int:
     return run([PY, "tools/gate4_demo.py"]).returncode
+
+
+def cmd_gate5(_args: argparse.Namespace) -> int:
+    return run([PY, "tools/gate5_demo.py"]).returncode
 
 
 def cmd_purity(_args: argparse.Namespace) -> int:
@@ -144,9 +156,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func, needs_rest in [
         ("test", cmd_test, False),
+        ("binary", cmd_binary, False),
         ("demo", cmd_demo, False),
         ("gate3", cmd_gate3, False),
         ("gate4", cmd_gate4, False),
+        ("gate5", cmd_gate5, False),
         ("purity", cmd_purity, False),
         ("size", cmd_size, True),
         ("clean-local", cmd_clean_local, True),

@@ -1,20 +1,35 @@
 # ports/ — adapter contracts (Gate 5)
 
-**Status:** Gate 4 adds `ports/metric_sinks.py` (null, memory, stdout, CSV,
-JSONL, optional Parquet sinks). The remaining port contracts (renderer, input,
-clock, content pack, storage) and conformance kit are Gate 5.
+**Status:** Gate 5 complete. Every port ships at least two in-repo
+implementations plus a conformance kit in `ports/conformance.py`.
 
-**Contract:** each port is a small protocol/trait with documented semantics and a conformance test kit. Ports depend on `core`; `core` never imports `ports`. At least two in-repo implementations per port are required before the gate closes.
+**Contract:** each port is a small protocol with documented semantics and a
+conformance test kit. Ports depend on `core`; `core` never imports `ports`.
 
-## Planned ports
+## Ports and implementations
 
-| Port | Semantics | Planned in-repo implementations |
+| Port | Protocol | In-repo implementations |
 |---|---|---|
-| Renderer | Present a frame snapshot; never called from a tick | Null renderer, capture renderer |
-| Input | Poll external events; tape records every event for replay | Null input, scripted input |
-| Metric sink | Record named scalar samples; telemetry is a consumer | Null sink, memory sink |
-| Clock | Inject time; simulation logic never reads the wall clock | Fixed clock, stepping clock |
-| Content pack | Read-only named byte blobs | Static pack, memory pack |
-| Storage | Relative-key key/value store; reject `..` and absolute paths | Memory storage, file storage |
+| Renderer | `render(frame)`, `frames_rendered()` | `NullRenderer`, `TextRenderer`, `CanvasRenderer` (+ `MarkdownRenderer` in adapters/notebook) |
+| Input | `poll() -> InputEvent \| None` | `NullInput`, `ScriptedInput`, `TapeInput` |
+| Clock | `now_s()` | `FixedClock`, `SteppingClock` |
+| Content pack | `get(key)`, `keys()` | `StaticContentPack`, `MemoryContentPack` |
+| Storage | `put(key, bytes)`, `get(key)` | `MemoryStorage`, `FileStorage` (rejects absolute keys and `..`) |
+| Metric sink | `write(samples)`, `flush()` | `NullMetricSink`, `MemoryMetricSink`, `StdoutMetricSink`, `CsvMetricSink`, `JsonlMetricSink`, optional `ParquetMetricSink` |
 
-The full headless, TUI, web-dashboard, and creature-sim adapters arrive at Gate 5. Gate 2 ships no placeholder adapters.
+## Conformance kit
+
+```python
+from ports import check_renderer, check_input, check_clock, check_content_pack, check_storage, check_metric_sink
+```
+
+Run `python -m unittest tests.test_ports -v` to exercise every in-repo
+implementation; third-party adapters call the same `check_*` functions in their
+own tests. `tools/gate5_demo.py` also runs the kit before launching all five
+adapters.
+
+## Boundaries
+
+- `core/` never imports `ports/`, `adapters/`, or `plugins/`.
+- No renderer call inside a tick; adapters build a `Frame` after stepping.
+- File-system/terminal/HTTP/thread concerns stay in ports and adapters.

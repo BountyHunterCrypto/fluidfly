@@ -2,6 +2,16 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
+## [0.5.0] - 2026-12-21 - Gate 5: ports and adapters
+
+### Added
+
+- **Ports (`ports/`)**: `renderer.py` (`Frame`, `Renderer`, `NullRenderer`, `TextRenderer`, `CanvasRenderer`), `input.py` (`InputEvent`, `NullInput`, `ScriptedInput`, `TapeInput`), `clock.py` (`FixedClock`, `SteppingClock`), `content_pack.py` (`StaticContentPack`, `MemoryContentPack`), `storage.py` (`MemoryStorage`, `FileStorage`), and `conformance.py` (`check_*` kit). Existing `metric_sinks.py` retained.
+- **Adapters (`adapters/`)**: `headless` (config, tape replay, event log, snapshot, exit codes), `tui` (ASCII density heatmap + metrics/log pane), `web` (stdlib HTTP dashboard: Re, nu, rendezvous rate, latency histogram, reward signal, live event log, field canvas, replay scrubber, `/api/step`), `game` (40-gene genomes, bodies, metabolism, six-item market, terrain exploration, player-driven expression drift with plasticity cost proportional to delta), `notebook` (Markdown renderer, fifth adapter).
+- **Launcher**: `python -m adapters <headless|tui|web|game|notebook> ...`; all launch from config with no rebuild. `adapters/common.py` helpers.
+- **Docs/tools/tests**: `docs/ADAPTERS.md`, `docs/GATE5_SCHEME.md`, `docs/GATE_REPORT_GATE5.md`; `tools/gate5_demo.py`; `tests/test_ports.py` (6), `tests/test_adapters.py` (7), `tests/test_game.py` (6); total suite **159 tests**. `scripts/ff.py gate5`, `Makefile gate5`, `pr.yml` runs Gate 5 demo.
+- **A-track**: A1/A2/A5 PASS; A7 PARTIAL (docs + fifth adapter + conformance test; independent external verification pending).
+
 ## [0.4.0] - 2026-12-21 - Gate 4: replay, snapshots, metric sinks
 
 ### Added

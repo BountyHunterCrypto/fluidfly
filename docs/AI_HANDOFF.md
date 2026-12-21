@@ -1,4 +1,4 @@
-# FLUIDFLY — copy-paste handoff for another AI
+# FLUIDFLY — copy-paste handoff for another AI (updated through Gate 5)
 
 > Paste the block below into another AI that needs to continue or integrate
 > FLUIDFLY. It is self-contained and contains no secrets.
@@ -10,17 +10,17 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Repository:** https://github.com/BountyHunterCrypto/fluidfly
 **Local checkout used for development:** `C:\Users\ryanm\OneDrive\Documents\Default Project\fluidfly`
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
-**Current state:** Gates 1, 2, and 3 are implemented and tested (125 unit tests).
-Gate 4 is next.
+**Current state:** Gates 1–5 are implemented and tested (159 unit tests).
+**Gate 6 is next** (plugins/economy/evolution, full CNS data, performance, release).
 
 ## What FLUIDFLY is
 
 A deterministic, headless engine where:
 - a transport fabric is governed by incompressible Navier-Stokes via D3Q19 BGK lattice Boltzmann;
 - agents are Lagrangian tracers advected by the field;
-- a connectome-constrained LIF brain with sparse Kenyon novelty, central-complex heading, TD(lambda) reward, and optional non-biological plasticity drives body forces and advected command scalars;
+- a connectome-constrained LIF brain (four swappable backends, sparse Kenyon novelty, central-complex heading, TD(lambda) reward, optional non-biological plasticity) drives body forces and advected command scalars;
 - commands travel as advected scalars rather than addressed packets;
-- every consumer (headless, TUI, web dashboard, creature sim, notebook) arrives through an adapter;
+- every consumer (headless, TUI, web dashboard, creature sim, notebook) arrives through an adapter over ports;
 - `core/` never knows how it is displayed.
 
 **What it is not:** not a mind upload, not a validated biological emulation, not a network tool, not a game. Say **connectome-constrained**, never "uploaded fly" or "uploaded mind".
@@ -63,7 +63,8 @@ lives in `tools/` or `adapters/`, never in core.
 core/
   math/rng.py          PCG64 XSL-RR streams, deterministic Gaussian, state snapshots
   config/schema.py     schema v3, strict validation, migration v0/v1/v2 -> v3
-  record/event_log.py  canonical JSONL event log, SHA-256
+  record/              event_log.py, tape.py (input tape), snapshot.py
+                       (content-addressed v2 + migration), metrics.py (bounded queue)
   field/               D3Q19 BGK LBM, Guo forcing, Jacobi pressure, Q-criterion,
                        invariants, viscosity ramp (Gate 2)
   agents/tracers.py    TracerSystem: x += u dt + sqrt(2D dt) N(0,1), periodic wrap (Gate 3)
@@ -71,81 +72,95 @@ core/
   brain/
     graph.py           CSRGraph, fan-in normalization, shuffled/random rewiring,
                        surrogate graph, compiled-artifact loader
-    lif.py             LIFNetwork (conductance/current modes), LIFParams, spike propagation
-    substrate.py       NeuralSubstrate ABC, BrainClock (240 Hz), SurrogateSubstrate,
-                       ShiuSubstrate, FullCNSSubstrate (15 ms decimation),
-                       EonBridgeSubstrate (clean-room current-LIF), make_substrate
+    lif.py             LIFNetwork (conductance/current modes), LIFParams
+    substrate.py       NeuralSubstrate ABC, BrainClock (240 Hz), Surrogate/Shiu/
+                       FullCNS/EonBridge substrates, make_substrate
     circuits.py        SparseKC, CentralComplex, TDAgent, DescendingReadout, BrainController
     plasticity.py      optional trace-based plasticity (off by default, non-biological)
-    baselines.py       connectome/shuffled/random/equal-param MLP controllers,
-                       benchmark table with LOSS marks, eon/shiu parity check
+    baselines.py       connectome/shuffled/random/equal-param MLP, table + parity
   coupling/
     bridge.py          linear and saturating sensor/readout bridges
     forces.py          ForceAssembler: f = alpha*force_scale*a - beta*grad(p) + gamma*(omega x u)
-  sim/engine.py        deterministic tick engine + event bus + optional Gate 3 closed loop
+  sim/engine.py        deterministic tick engine + event bus + optional closed loop +
+                       tape recording/replay + snapshot restore
   manifest.json        core purity allow-list
+ports/
+  renderer.py          Frame, Renderer, NullRenderer, TextRenderer, CanvasRenderer
+  input.py             InputEvent, NullInput, ScriptedInput, TapeInput
+  clock.py             Clock, FixedClock, SteppingClock
+  content_pack.py      ContentPack, StaticContentPack, MemoryContentPack
+  storage.py           Storage, MemoryStorage, FileStorage
+  metric_sinks.py      null/memory/stdout/CSV/JSONL/optional Parquet sinks
+  conformance.py       check_renderer/input/clock/content_pack/storage/metric_sink
+adapters/
+  common.py            load_adapter_config, closed_loop_config, build_frame, frame_to_dict
+  __main__.py          python -m adapters <headless|tui|web|game|notebook>
+  headless/            scenario runner: config, tape, event log, snapshot, exit codes
+  tui/                 ASCII density heatmap + metrics + log pane
+  web/                 stdlib HTTP dashboard: Re, nu, rendezvous rate, latency
+                       histogram, reward, live log, field canvas, replay scrubber
+  game/                creature sim: 40-gene genomes, bodies, metabolism, market,
+                       terrain exploration, player-driven plasticity cost
+  notebook/            Markdown renderer; fifth-adapter worked example
 tools/
   check_core_purity.py AST + manifest purity gate
-  ci.py                local CI: purity, tests, gate1 demo, gate3 demo
+  ci.py                local CI
   gate1_demo.py        Gate 1 determinism proof
-  gate3_demo.py        Gate 3 closed-loop demo (60 s, 240 Hz brain cadence, CFL check)
-  gate3_baselines.py   four-controller table + eon/shiu parity (R-track CI job)
+  gate3_demo.py        Gate 3 closed-loop demo (60 s, 240 Hz cadence, CFL check)
+  gate3_baselines.py   four-controller table + eon/shiu parity
+  gate4_demo.py        tape replay + snapshot reload/continuation proof
+  gate5_demo.py        port conformance + all five adapters from config
+  eon_bridge_server.py reference JSON-lines brain server
 params/fluidfly-1.0.json  schema v3, all Gate 3 features disabled by default
-data/
-  manifest.yaml        verified FlyWire v783 files + repos (stream, never committed)
-  fetch.py             SHA-256 verified, resumable Range fetch, typed errors
-  compile.py           deterministic FlyWire v783 -> CSR float32 shards, fan-in normalization
-scripts/
-  ff.py                cross-platform task runner (python scripts/ff.py test|demo|gate3|bundle|compile|size|clean-local)
-  pull_core_bundle.py  cross-platform core-bundle puller (+ .ps1/.sh wrappers)
-  gen_params_doc.py    generates docs/PARAMETERS.md from JSON
-  size.py, clean_local.py
-tests/                 unittest suite (125 tests at Gate 3)
-docs/                  GATE3_SCHEME.md, AI_HANDOFF.md, GATE_REPORT.md, WORKLOG.md, PARAMETERS.md
+data/                  manifest.yaml, fetch.py (verified resume), compile.py (CSR)
+scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py, clean_local.py
+tests/                 unittest suite (159 tests at Gate 5)
+docs/                  GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
+                       GATE_REPORT_GATE5.md, GATE_REPORT_GATE4.md, GATE_REPORT_GATE3.md,
+                       GATE_REPORT.md, WORKLOG.md, PARAMETERS.md
 GATES.md, GATE_STATUS.md, DETERMINISM.md  acceptance gates and honest status
 ```
 
-## Current gate status
+## Gate status
 
-**Gate 1 — complete:** pure core, config validation/migration, partitioned
-PCG64 RNG, canonical event log, empty-grid twin determinism, purity gate, CI.
+**Gate 1 — complete:** pure core, config validation/migration, partitioned PCG64
+RNG, canonical event log, empty-grid twin determinism, purity gate, CI.
 
 **Gate 2 — complete:** D3Q19 BGK LBM, periodic streaming, Guo forcing, physical
 viscosity conversion, hard invariants (CFL, diffusion number, mass drift) with
-typed errors, vorticity/Q-criterion cores published as `rendezvous` events,
-3D periodic Jacobi pressure with residual, bounded viscosity ramp with logged
-clamps, `f=0` coast-to-dispersal survival.
+typed errors, vorticity/Q-criterion cores as `rendezvous` events, 3D periodic
+Jacobi pressure with residual, bounded viscosity ramp with logged clamps,
+`f=0` coast-to-dispersal survival.
 
-**Gate 3 — complete (125 tests):**
-- `core/agents`: `TracerSystem` advected/diffused with the `agents` stream,
-  periodic domain, centroid/spread diagnostics, state round-trip.
-- `core/scalar`: `ScalarField` conservative upwind advection, central diffusion,
-  decay, deposits, canonical state bytes; sink crossing threshold produces
-  `delivery` reward.
-- `core/brain`: `CSRGraph` with per-neuron fan-in normalization and
-  shuffled/random/surrogate graph generators; `LIFNetwork` with conductance and
-  current modes; `NeuralSubstrate` ABC and four backends (`surrogate`, `shiu`,
-  `full-cns`, `eon-bridge`); `BrainClock` fixed 240 Hz decoupled from sim tick;
-  `SparseKC` k-of-n novelty; `CentralComplex` heading; `TDAgent` TD(lambda) with
-  eligibility traces; `DescendingReadout`; optional `Plasticity` off by default.
-- `core/coupling`: `linear`/`saturating` bridges, `ForceAssembler` with
-  `f = alpha*force_scale*a - beta*grad(p) + gamma*(omega x u)`, force clamps
-  logged as `force_clamped`.
-- `core/sim/engine.py`: optional closed loop (tracers + brain + coupling +
-  scalar), `closed_loop_init`, `delivery`, `closed_loop` events; all Gate 3
-  features disabled by default so Gate 1/2 behavior is preserved.
-- Four mandatory baselines (`connectome`, `shuffled`, `random`, `mlp`) with
-  all four columns and honest LOSS marks. Current small benchmark: connectome
-  ties shuffled; no connectome advantage claimed. eon-bridge/shiu parity
-  correlation 0.9906.
+**Gate 3 — complete:** tracers, advected command scalars, CSR graph + fan-in
+normalization, conductance/current LIF, `NeuralSubstrate` ABC + four backends
+(`surrogate`, `shiu`, `full-cns`, `eon-bridge`), `BrainClock` 240 Hz decoupled
+from tick, `SparseKC` k-of-n novelty, `CentralComplex` heading, `TDAgent`
+TD(lambda) with eligibility traces, `DescendingReadout`, optional `Plasticity`
+off by default, linear/saturating bridges, `ForceAssembler` with logged clamps,
+closed-loop engine integration (disabled by default), four mandatory baselines
+(connectome, shuffled, random, equal-parameter MLP) with honest LOSS marks and
+eon/shiu parity 0.9906.
 
-**Gate 4 — next:** input tape/replay round-trip, content-addressed versioned
-snapshots, snapshot reload hash equality, N-to-N+1 snapshot migration with
-recorded diff, metric sinks/telemetry port, and baseline CI hardening.
+**Gate 4 — complete:** `core/record/tape.py` timestamped input tape with
+byte-identical replay; `core/record/snapshot.py` content-addressed v2 snapshots,
+v0/v1 migration, reload hash verification, exact continuation; `core/record/metrics.py`
+bounded non-blocking queue with drop counter; `ports/metric_sinks.py`; engine
+supports `record_inputs=True`, `tape=...`, `queue_input`, `restore_state_dict`.
 
-**Gate 5 — planned:** ports + headless/TUI/web/creature adapters.
-**Gate 6 — planned:** plugins, full CNS manifest entries (MaleCNS v1.0, BANC
-v888), performance floor, `--commercial` mode, release docs.
+**Gate 5 — complete:** ports (renderer, input, clock, content pack, storage,
+metric sinks) with two or more implementations each and conformance kit;
+adapters headless, TUI, web dashboard, creature sim, notebook; launcher
+`python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
+Current test suite: **159 tests**.
+
+**Gate 6 — next:** plugins (economy, genetics, reproduction/carrying capacity,
+five power tracks, curiosity exploration, item collection, extinction/refugia;
+E3–E11), full CNS manifest entries (MaleCNS v1.0, BANC v888, synapse/skeleton
+tables) with verified SHA-256, full-cns artifact selection in config,
+performance floor (1e6 tracer-steps/sec or explicit optimized backend),
+`--commercial` mode, CC BY attribution in exported artifacts, coverage tooling,
+installers/tags, five-consecutive-run workflow evidence, independent A7 check.
 
 ## Config schema v3 (key fields, defaults)
 
@@ -174,8 +189,6 @@ v888), performance floor, `--commercial` mode, release docs.
 
 Backends: `surrogate` | `shiu` | `full-cns` | `eon-bridge`.
 Fan-in: `per_neuron` | `none`. Bridge: `linear` | `saturating`.
-Gate 3 demo (`tools/gate3_demo.py`) builds its config by enabling agents, brain,
-and coupling on top of `params/fluidfly-1.0.json`.
 
 ## Commands
 
@@ -186,10 +199,19 @@ python -m unittest discover -s tests -v
 python tools/gate1_demo.py
 python tools/gate3_demo.py
 python tools/gate3_baselines.py
+python tools/gate4_demo.py
+python tools/gate5_demo.py
 python scripts/gen_params_doc.py --check
 python scripts/size.py
-python scripts/ff.py test          # all of the above gates + size
-python scripts/ff.py gate3         # gate3 demo + baselines
+python scripts/ff.py test          # all of the above + size
+python scripts/ff.py gate5         # Gate 5 ports + adapters demo
+
+# adapters (all launch from config, no rebuild)
+python -m adapters headless --config params/fluidfly-1.0.json --ticks 200 --out artifacts/run.jsonl
+python -m adapters tui      --config params/fluidfly-1.0.json --ticks 100 --every 20
+python -m adapters web      --config params/fluidfly-1.0.json --port 8000 --ticks 60
+python -m adapters game     --config params/fluidfly-1.0.json --seed 42 --ticks 200
+python -m adapters notebook --config params/fluidfly-1.0.json --ticks 50
 
 # data bundle (gitignored, ~1.77 GB with repos)
 python scripts/ff.py bundle --profile core
@@ -216,8 +238,8 @@ Shiu MIT; FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 ## How to continue safely
 
 1. Run `python scripts/ff.py test` before changing anything.
-2. Keep `core/` pure. Put subprocess/network/file-system-heavy code in
-   `tools/`, `bridges/`, or `adapters/`.
+2. Keep `core/` pure. Put subprocess/network/file-system/terminal/HTTP concerns
+   in `tools/`, `ports/`, or `adapters/`.
 3. Keep Gate 1/2 defaults unchanged: with `agents.enabled=false`,
    `brain.enabled=false`, `coupling.enabled=false`, `scalar.enabled=false`, the
    engine must behave as Gate 2.
@@ -228,17 +250,32 @@ Shiu MIT; FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 6. Never describe the system as an upload, a mind, or a validated biological
    emulation. It is a connectome-constrained simulation.
 7. Data: stream, verify SHA-256, compile, prune. Never commit raw tables.
+8. Add adapters without core edits: implement ports, run the conformance kit,
+   follow `docs/ADAPTERS.md`.
 
-## Immediate Gate 4 checklist
+## Immediate Gate 6 checklist
 
-- [ ] Input tape: record every external input event; replay reproduces the
-      event log byte-for-byte (D3).
-- [ ] Content-addressed, versioned snapshots; reload hash matches (D5, D6).
-- [ ] N-to-N+1 snapshot migration with recorded diff (D7).
-- [ ] Metric sink / telemetry port with drop counting and non-blocking behavior.
-- [ ] Update `GATES.md` / `GATE_STATUS.md`, `DETERMINISM.md`, `BENCH.md`,
-      `CHANGELOG.md`, `docs/GATE_REPORT_GATE3.md`, and `docs/WORKLOG.md`; push
-      and verify CI.
+- [ ] Plugins under `plugins/`: economy (currency, faucets, sinks, 40-item
+      force-term catalog, market), genetics (40 genes, ranges, mutation kernel,
+      pleiotropy, plasticity cost scaling with delta), reproduction/carrying
+      capacity, five power tracks with counters, curiosity exploration wired to
+      novelty, item collection editing genome, extinction/refugia (E3–E11).
+- [ ] Core boots and runs with plugins absent (E1); no dinosaur/item/gene
+      identifiers in core (E2).
+- [ ] Full data manifest: MaleCNS v1.0, BANC v888, FlyWire synapse/skeleton
+      entries with verified SHA-256 and licenses; full-cns artifact path in
+      config; compile job updates.
+- [ ] Performance: 1e6 tracer-steps/sec floor or an explicit optimized backend;
+      update BENCH.md with measured numbers.
+- [ ] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in
+      exported artifacts; coverage tooling; installers/tags; 5-run workflow
+      evidence; independent A7 verification.
+- [ ] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
+      docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md; push and
+      verify CI.
+
+Read `docs/GATE5_SCHEME.md`, `docs/ADAPTERS.md`, `docs/GATE3_SCHEME.md`, and
+`docs/AI_HANDOFF.md` for the full detail.
 
 ---
 

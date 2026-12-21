@@ -81,9 +81,19 @@ Chronological record of work performed in this session. Times are local (America
 - Verified locally: purity OK (31 files), 140 tests OK, gate1 demo OK (state hash prefix now `931cd3c64776d6e0`), gate4 demo replay identical + snapshot reload/continuation match.
 - Commit `b09a201` "Gate 4: input tape replay, content-addressed snapshots, bounded metric sinks" pushed; GitHub `pr` run 50742363313 success (gate + baselines) and `ci` run 50742363284 success (3 OS x 3 Python matrix).
 
+## 2026-12-21 - Gate 5 (ports + adapters)
+
+- Added `ports/renderer.py` (`Frame`, `Renderer`, `NullRenderer`, `TextRenderer`, `CanvasRenderer`), `input.py` (`InputEvent`, `NullInput`, `ScriptedInput`, `TapeInput`), `clock.py` (`FixedClock`, `SteppingClock`), `content_pack.py` (`StaticContentPack`, `MemoryContentPack`), `storage.py` (`MemoryStorage`, `FileStorage`), `conformance.py` (`check_*` kit), and `ports/__init__.py`.
+- Added `adapters/common.py`, `adapters/__main__.py`, and five adapters: headless (scenario runner, tape, event log, snapshot, exit codes), TUI (ASCII heatmap + metrics/log pane), web (stdlib HTTP dashboard: Re, nu, rendezvous rate, latency histogram, reward, live log, field canvas, replay scrubber, `/api/step`), game (40-gene genomes, bodies, metabolism, six-item market, terrain exploration, player-driven expression drift with plasticity cost proportional to delta), notebook (Markdown renderer, fifth-adapter worked example).
+- Added `docs/ADAPTERS.md`, `docs/GATE5_SCHEME.md`, `docs/GATE_REPORT_GATE5.md`; updated README/ARCHITECTURE/GATE_STATUS/BENCH/CHANGELOG/AI_HANDOFF.
+- Added `tools/gate5_demo.py`; `scripts/ff.py test` and `gate5`, `Makefile gate5`, `pr.yml` gate job run Gate 5 demo.
+- Added tests: `tests/test_ports.py` (6), `tests/test_adapters.py` (7), `tests/test_game.py` (6); total **159 tests OK**.
+- Local verification: purity OK (31 files, zero forbidden imports); `tools/gate5_demo.py` GATE 5 OK; size PASS (~0.67 MB tracked).
+- Gate 5 status: A1/A2/A5 PASS; A7 PARTIAL (independent external verification pending).
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gate 4 complete; Gate 5 next (ports + headless/TUI/web/creature-sim/notebook adapters).
+- Gates 1–5 complete; Gate 6 next (plugins/economy/evolution, full CNS data, performance, release).
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
-- Remote CI green through Gate 4 commit `b09a201`; `main` branch protection enabled.
+- Remote CI green through Gate 4 commit `b09a201`; Gate 5 commit pending push/CI verification.

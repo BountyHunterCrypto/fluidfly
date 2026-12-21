@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current gate: Gate 4 complete (input tape/replay, snapshots, metric sinks).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds Lagrangian tracers, a `NeuralSubstrate` contract with four conforming backends (surrogate, shiu, full-cns, eon-bridge), sparse Kenyon-cell novelty, central-complex heading, TD(lambda) reward, swappable bridges, force assembly, advected command scalars, and four mandatory baselines. Gate 4 adds timestamped input tapes with byte-identical replay, content-addressed versioned snapshots with migration, and bounded non-blocking metric sinks. Gate 5 (ports + headless/TUI/web/creature-sim adapters) is next. See [docs/GATE_REPORT_GATE4.md](docs/GATE_REPORT_GATE4.md).
+> **Current gate: Gate 5 complete (ports + five adapters).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 (plugins, economy/evolution, full CNS data, performance floor) is next. See [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md).
 
 ---
 
@@ -16,12 +16,15 @@ Requirements: Python 3.11+ (tested 3.15), git. No third-party packages are neede
 git clone https://github.com/BountyHunterCrypto/fluidfly.git
 cd fluidfly
 
-# 1. Run every local gate: purity, 140 unit tests, Gate 1/3/4 demos, baselines, params docs, size.
+# 1. Run every local gate: purity, 159 unit tests, Gate 1/3/4/5 demos, baselines, params docs, size.
 python scripts/ff.py test
 #    or: python tools/ci.py && python scripts/size.py
 
 # 1b. Gate 4 replay + snapshot demo.
 python scripts/ff.py gate4
+
+# 1c. Gate 5 ports + adapters demo (headless, TUI, web, creature sim, notebook).
+python scripts/ff.py gate5
 
 # 2. Deterministic rest-grid twin run (seed 42, 1000 ticks, byte-identical logs/state).
 python scripts/ff.py demo
@@ -65,9 +68,11 @@ Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canon
 | Layer | Path | Contract |
 |---|---|---|
 | Core | `core/` | Pure deterministic simulation. Allowed imports are listed in `core/manifest.json`: stdlib + `math` (libm) only. No renderer, HTTP, terminal, plugins, ambient clock, or OS entropy. |
-| Params | `params/fluidfly-1.0.json` | Versioned schema v2. Every simulation constant lives here. Strict validation + forward migration. |
-| Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1 determinism demo. |
-| Tests | `tests/` | Standard-library `unittest` suite: RNG, config/migration, event log, purity, empty-grid determinism, D3Q19 field, invariants, Q-criterion, pressure, degradation, plus data-plane tests. |
+| Params | `params/fluidfly-1.0.json` | Versioned schema v3. Every simulation constant lives here. Strict validation + forward migration. |
+| Ports | `ports/` | Renderer, input, clock, content-pack, storage, and metric-sink protocols; two or more in-repo implementations each; conformance kit. |
+| Adapters | `adapters/` | Headless, TUI, web dashboard, creature sim, and notebook adapters; launched from config with no rebuild. |
+| Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1/3/4/5 demos, four-controller baselines, eon-bridge server. |
+| Tests | `tests/` | Standard-library `unittest` suite (159 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, and data-plane tests. |
 | Data plane | `data/` | `manifest.yaml` single source of truth; `fetch.py` verified resume; `compile.py` deterministic CSR. |
 | Bundle puller | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform, stdlib-only, verified, resumable. |
 | Notebooks | `notebooks/` | `00_compile.ipynb` streams/compiles/prunes in Colab; `10_baseline.ipynb` runs the gate. |
@@ -80,7 +85,7 @@ The one rule, enforced by `tools/check_core_purity.py` (AST scan + `core/manifes
 adapters/*  ->  ports/  ->  core/
 ```
 
-Core never imports adapters, ports, plugins, display, network, wall-clock, or randomness libraries. Ports and the four non-headless adapters are Gate 5; no placeholder crates or fake ports are committed.
+Core never imports adapters, ports, plugins, display, network, wall-clock, or randomness libraries. Gate 5 ports and all five adapters are implemented and conformance-tested.
 
 ---
 
@@ -89,7 +94,7 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 ### Gate 1 — skeleton, config, RNG, determinism
 
 - Pure core package with module contracts in `core/*/README.md`.
-- Versioned config schema v2 (`params/fluidfly-1.0.json`), strict typed errors, v0/v1 -> v2 migration.
+- Versioned config schema v3 (`params/fluidfly-1.0.json`), strict typed errors, v0/v1/v2 -> v3 migration.
 - Partitioned RNG streams (PCG64) derived from the master seed; `math`-based deterministic Gaussian.
 - Canonical event log (`fluidfly-eventlog-v1`) with SHA-256.
 - Empty-grid twin runs produce byte-identical event logs and state hashes.
@@ -122,20 +127,33 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 - **Metric sinks:** `BoundedMetricQueue` + `MetricRecorder` (non-blocking, drops counted, sink never called from a tick); `ports/metric_sinks.py` null/memory/stdout/CSV/JSONL/optional Parquet.
 - **Gate 4 demo:** 3 tape entries, replay identical, reload hash match, continuation match; `tools/gate4_demo.py`.
 
+### Gate 5 - ports and adapters
+
+- **Ports:** `ports/` ships protocols + two or more implementations for Renderer (`NullRenderer`, `TextRenderer`, `CanvasRenderer`), Input (`NullInput`, `ScriptedInput`, `TapeInput`), Clock (`FixedClock`, `SteppingClock`), ContentPack (`StaticContentPack`, `MemoryContentPack`), Storage (`MemoryStorage`, `FileStorage`), and MetricSink (null/memory/stdout/CSV/JSONL/optional Parquet).
+- **Conformance kit:** `ports/conformance.py` `check_*` functions; `tests/test_ports.py` runs them against every in-repo port and `MarkdownRenderer`.
+- **Headless adapter:** `adapters/headless` loads config, optionally replays a tape, writes event log + optional snapshot, prints metrics, exits by status code.
+- **TUI adapter:** `adapters/tui` renders an ASCII density heatmap + metrics/log pane via `TextRenderer`; optional ANSI animation.
+- **Web dashboard:** `adapters/web` stdlib HTTP server + HTML/JS canvas: Re, nu, rendezvous rate, latency histogram, reward signal, live event log, field view, replay scrubber, `/api/step`.
+- **Creature sim:** `adapters/game` 40-gene genomes, bodies, metabolism, six-item market, terrain exploration, player-driven expression drift with plasticity cost proportional to delta. Built entirely in the adapter; core untouched.
+- **Notebook adapter:** `adapters/notebook` Markdown renderer; fifth-adapter worked example for `docs/ADAPTERS.md`.
+- **Launcher:** `python -m adapters <headless|tui|web|game|notebook> ...`; all launch from config with no rebuild.
+- **Gate 5 demo:** ports conformance + all five adapters; `tools/gate5_demo.py`.
+
 ### Test result (this checkout)
 
 ```text
 python tools/check_core_purity.py   -> core purity: OK (31 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 140 tests ... OK
+python -m unittest discover -s tests -> Ran 159 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
 python tools/gate4_demo.py          -> GATE 4 OK: tape replay and snapshots verified
+python tools/gate5_demo.py          -> GATE 5 OK: all adapters launched from config; ports conform
 python scripts/gen_params_doc.py --check -> PARAMETERS.md is up to date
 python scripts/size.py              -> SIZE PASS: all ceilings green
 ```
 
-`docs/GATE_REPORT.md` has the Gate 2 report; `docs/GATE_REPORT_GATE3.md` has the Gate 3 report; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
+`docs/GATE_REPORT.md` has the Gate 2 report; `docs/GATE_REPORT_GATE3.md` and `docs/GATE_REPORT_GATE4.md` have Gates 3-4; `docs/GATE_REPORT_GATE5.md` has Gate 5; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
 
 ---
 
@@ -170,8 +188,11 @@ The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and B
 - [CONTRIBUTING.md](CONTRIBUTING.md) — DCO, local checks, PR rules.
 - [SECURITY.md](SECURITY.md) — disclosure placeholder.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
+- [docs/GATE5_SCHEME.md](docs/GATE5_SCHEME.md) - detailed Gate 5 scheme: ports, adapters, dashboard, creature sim, launch.
+- [docs/ADAPTERS.md](docs/ADAPTERS.md) - how to add a sixth adapter without reading core source.
 - [docs/GATE3_SCHEME.md](docs/GATE3_SCHEME.md) - detailed Gate 3 scheme: data flow, modules, equations, config, baselines, determinism.
 - [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md) - copy-paste reference for other AIs continuing or integrating FLUIDFLY.
+- [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md) - Gate 5 report.
 - [docs/GATE_REPORT_GATE3.md](docs/GATE_REPORT_GATE3.md) - Gate 3 report.
 - [docs/GATE_REPORT.md](docs/GATE_REPORT.md) - Gate 2 report.
 - [docs/WORKLOG.md](docs/WORKLOG.md) - chronological work log.

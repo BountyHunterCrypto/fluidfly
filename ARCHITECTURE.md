@@ -16,8 +16,8 @@ Arrows point inward. `core/` is a pure Python package whose only allowed externa
 | Params | `params/` | — | Contain inline simulation magic numbers |
 | Tools | `tools/` | core public API + stdlib | Be imported by core |
 | Plugins | `plugins/` | core public API | Be required by core; core boots with the directory absent |
-| Ports | `ports/` | core (Gate 5) | Contain simulation rules |
-| Adapters | `adapters/` | ports + core public types (Gate 5) | Require core edits to be added |
+| Ports | `ports/` | core | Contain simulation rules; core never imports ports |
+| Adapters | `adapters/` | ports + core public types | Require core edits to be added; call renderers inside ticks |
 | Data plane | `data/`, `scripts/` | Python stdlib (+ optional `pyarrow`) | Put raw source tables in git, Drive, or Kaggle |
 | Notebooks | `notebooks/` | Colab/Kaggle + repo scripts | Store raw tables persistently; always prune the stream cache |
 
@@ -62,7 +62,7 @@ Gate 1 proof: two seed-42 rest-grid runs produce byte-identical event logs and i
 | 2 | D3Q19 BGK field, Guo forcing, Jacobi pressure, CFL/diffusion/mass invariants, Q-criterion rendezvous events, viscosity-ramp degradation, `f=0` survival | **Complete** |
 | 3 | Tracers, `NeuralSubstrate` backends (surrogate, shiu, full-cns, eon-bridge), coupling, reward, TD/eligibility traces, baselines | **Complete** |
 | 4 | Record/replay, input tape, snapshots, migrations, metric sinks | **Complete** |
-| 5 | Ports + adapters: headless, TUI, web dashboard, creature sim | Next |
+| 5 | Ports + adapters: headless, TUI, web dashboard, creature sim, notebook | **Complete** |
 | 6 | Plugins, four-controller baseline table, full data plane, performance floor, license/provenance | Planned |
 
-Gate 3 is complete: agents, brain, coupling, scalar, baselines, and 60 s closed-loop proof. Gate 4-6 functionality is not faked; see `GATE_STATUS.md` and `docs/GATE_REPORT_GATE3.md`.
+Gates 1-5 are complete: field, agents/brain/coupling/scalar, replay/snapshots/metrics, and ports/adapters (headless, TUI, web dashboard, creature sim, notebook). Gate 6 (plugins/economy/evolution, full CNS data, performance, release) is next; see `GATE_STATUS.md`, `docs/GATE_REPORT_GATE5.md`, and `docs/GATE5_SCHEME.md`.

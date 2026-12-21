@@ -68,7 +68,10 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | S9 nightly completes end to end, no manual step | PASS | GitHub `nightly` run 50729542709 succeeded (7m26s) and uploaded `nightly-report.json` to release `nightly`. |
 | S10 weekly hash re-verification opens issue on drift | PARTIAL | `.github/workflows/verify.yml` authored; weekly schedule not yet observed running on GitHub. |
 | S11 no credential in tree; service account scoped | PARTIAL | No credentials in tree; `.gitignore` excludes keys. No service account exists yet to scope to one folder. |
-| A1-A2, A5-A7 port conformance/adapters | TODO | Gate 5; ports currently ship `ports/metric_sinks.py` only; renderer/input/clock/content/storage and adapters still to build. |
+| A1 port conformance kit passes for every adapter | PASS | `ports/conformance.py` `check_*`; `tests/test_ports.py` covers Null/Text/Canvas/Markdown renderers, Null/Scripted/Tape inputs, Fixed/Stepping clocks, Static/Memory content packs, Memory/File storage, metric sinks; `tools/gate5_demo.py`. |
+| A2 null, text, canvas renderers conform | PASS | `NullRenderer`, `TextRenderer`, `CanvasRenderer` in `ports/renderer.py`; `test_null_text_canvas_and_markdown_renderers_conform`. |
+| A5 all four adapters launch from config, no rebuild | PASS | `python -m adapters <headless\|tui\|web\|game\|notebook>`; `tests/test_adapters.py`; `tools/gate5_demo.py` launches all five from `params/fluidfly-1.0.json`. |
+| A7 fifth adapter addable from docs alone | PARTIAL | `docs/ADAPTERS.md` + worked fifth adapter `adapters/notebook` + conformance test; independent external reader verification not yet performed. |
 | A6 metric sink blocks without stalling sim; drops counted | PASS | `BoundedMetricQueue`/`MetricRecorder` (`core/record/metrics.py`), `tests/test_metrics.py`; sim never calls sink in a tick, drops counted. |
 | A3 core purity grep fails build on UI import | PASS | `tools/check_core_purity.py`, `tests/test_purity.py`, CI `pr.yml`/`ci.yml`. |
 | A4 no renderer call inside a tick | PASS | Engine has no renderer/ports imports (purity); no display call exists in tick path. |
@@ -108,8 +111,25 @@ stdout, CSV, JSONL, optional Parquet). Engine supports `record_inputs=True`,
 replay via `Engine(config, tape=...)`, `queue_input`, and `restore_state_dict`.
 Tests: `test_replay.py`, `test_snapshot.py`, `test_metrics.py`; total 140 tests.
 
-## Immediate next work (Gate 5, pending go-ahead)
+## Gate 5 summary
 
-1. Ports: Renderer, Input, Clock, ContentPack, Storage + conformance kit.
-2. Adapters: headless scenario runner, TUI, web dashboard, creature sim, notebook.
-3. Update `DETERMINISM.md`, `GATE_STATUS.md`, README/ARCHITECTURE/BENCH.
+Gate 5 shipped: `ports/` renderer/input/clock/content_pack/storage/conformance
+plus existing metric sinks; adapters `adapters/headless` (scenario runner,
+tape replay, snapshot, exit codes), `adapters/tui` (ASCII heatmap + log pane),
+`adapters/web` (stdlib HTTP dashboard with Re, nu, rendezvous rate, latency
+histogram, reward signal, live log, field canvas, replay scrubber), `adapters/game`
+(40-gene genomes, bodies, metabolism, market, terrain exploration, plasticity
+cost proportional to delta), and `adapters/notebook` (fifth adapter / Markdown).
+Launcher `python -m adapters <name>` and docs/ADAPTERS.md. Tests:
+`test_ports.py`, `test_adapters.py`, `test_game.py`; total 159 tests.
+
+## Immediate next work (Gate 6, pending go-ahead)
+
+1. Plugins: economy, genetics, reproduction/carrying capacity, power tracks,
+   curiosity exploration, item collection, extinction/refugia (E3-E11).
+2. Full data plane: MaleCNS v1.0, BANC v888, synapse/skeleton manifest entries
+   with verified SHA-256; full-cns artifact path selection in config.
+3. Performance: 1e6 tracer-steps/sec floor or explicit optimized backend.
+4. Release/legal: `--commercial` mode, CC BY attribution in exported artifacts,
+   coverage tooling, installers, tags/changelog.
+5. Independent A7 verification and five-consecutive-run workflow evidence.

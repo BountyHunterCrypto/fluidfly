@@ -2,6 +2,15 @@
 
 Benchmark log. Numbers are measured on the development workstation (Windows, Python 3.15.2, pure Python) unless stated. Re-measure on CI hardware before comparing.
 
+## Gate 5 baseline (2026-12-21)
+
+| Measurement | Result | Notes |
+|---|---|---|
+| Unit suite | 159 tests pass in ~46 s | Includes Gate 5 port/adapters/creature-sim tests. |
+| `tools/gate5_demo.py` | GATE 5 OK | Ports conformance + all five adapters from `params/fluidfly-1.0.json`; headless log 1804 bytes; TUI 2 screens/1675 chars; web html 4076 chars, tick 6, Re=0.324, nu=8.000e-01, 14 events; creature sim population 5, births 7, deaths 8, explored 0.390, trades 5; notebook 662 chars. |
+| Web dashboard latency | per-tick adapter latency recorded in histogram | Wall-clock measured only in the adapter; core has no wall-clock import. |
+| Core purity | OK, 31 files scanned, zero forbidden imports | `tools/check_core_purity.py`. |
+
 ## Gate 2 baseline (2026-12-20)
 
 | Measurement | Result | Notes |

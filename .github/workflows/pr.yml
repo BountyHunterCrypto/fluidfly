@@ -24,6 +24,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Gate 1 determinism demo
         run: python tools/gate1_demo.py
+      - name: Gate 5 ports and adapters demo
+        run: python tools/gate5_demo.py
       - name: Parameter docs are current
         run: python scripts/gen_params_doc.py --check
       - name: Storage ceilings
