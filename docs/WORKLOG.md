@@ -111,7 +111,8 @@ Chronological record of work performed in this session. Times are local (America
 - FlyWire v783 synapse (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) streams were attempted: early partial bytes (70,235,992 bytes; 512 MiB) were discarded and the host network throttled to KB/s, so no unverified hash was recorded; entries remain pending.
 - Config: added optional schema-v3 `brain.full_cns_artifact` (default `""`), validated only with `backend: "full-cns"`; `Engine` loads compiled CSR shard 0 via `load_compiled_artifact` (missing path -> `FileNotFoundError`); `params/fluidfly-1.0.json` and `docs/PARAMETERS.md` updated; tests in `tests/test_brain.py`/`tests/test_config.py`.
 - Docs: new `docs/GATE6_SCHEME.md`; updated README, DATA.md, PROVENANCE.md, GATE_STATUS.md, CHANGELOG.md, docs/GATE_REPORT_GATE6.md, docs/AI_HANDOFF.md.
-- Local verification: purity OK (31 files); 185 tests OK; coverage core 91.95% / overall 88.36%; `tools/gate6_plugins_demo.py` OK.
+- Local verification: purity OK (31 files); 185 tests OK; coverage core 91.95% / overall 88.36%; `tools/gate6_plugins_demo.py` OK; `scripts/ff.py test` passes (size 0.85 MB tracked, largest file 35,959 bytes).
+- Commit `7574411` "Gate 6 items 1-2: plugins, full CNS manifest entries, full_cns_artifact config, docs" pushed to `origin/main`. GitHub Actions: `pr` run 50754045076 **success** (1m22s, gate incl. Gate 6 plugins demo + baselines + coverage floors), `ci` matrix run 50754044927 **success** (1m20s).
 
 ## Current state
 
