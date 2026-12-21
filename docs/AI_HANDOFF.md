@@ -146,9 +146,10 @@ scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
                        clean_local.py, build_binary.py, build_native.py,
                        smoke_native.py, build_fast_tracers.py
 fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.2)
-tests/                 unittest suite (190 tests; test_plugins.py 14, test_native_tracers.py 3)
-docs/                  GATE6_SCHEME.md, GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md,
-                       GATE3_SCHEME.md, GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
+tests/                 unittest suite (190 tests; test_plugins.py 14, test_native_tracers.py 4)
+docs/                  COMPLETE_GUIDE.md, RESEARCH_NOTES.md, GATE6_SCHEME.md,
+                       GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
+                       GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
                        GATE_REPORT_GATE4.md, GATE_REPORT_GATE3.md, GATE_REPORT.md,
                        WORKLOG.md, PARAMETERS.md
 GATES.md, GATE_STATUS.md, DETERMINISM.md  acceptance gates and honest status
@@ -215,11 +216,12 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   single-core runs, initial 5.77M/s under load; Q4 floor PASS; CI `native-kernel`
   job); coverage gate (`tools/coverage_check.py`, measured core 91.96% /
   overall 88.45%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
-  CC BY attribution in README and compiled artifacts; tracer benchmark
-  (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
+  CC BY attribution in README, compiled artifacts, `run_start` event data,
+  snapshot v2 wrappers, and metric sinks (stdout/CSV/JSONL/Parquet; L5 PASS);
+  tracer benchmark (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
 - **Remaining:** FlyWire synapse/skeleton verified manifest entries,
   MSI/PKG/DEB installers/tags, five-consecutive-run CI evidence, independent A7
-  check, attribution header on event logs/snapshots/metric files.
+  check.
 
 ## Config schema v3 (key fields, defaults)
 
@@ -356,11 +358,12 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 - [x] Performance: 1e6 tracer-steps/sec floor met with the bit-identical native
       kernel (13-17.5M/s repeated runs; initial 5.77M/s under load; pure Python
       fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.
-- [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README
-      and compiled artifacts; coverage tooling (core 91.96%, overall 88.45%);
-      offline zipapp; native PyInstaller executable + CI native-binary matrix.
-- [ ] CC BY attribution in event logs/snapshots/metric files; MSI/PKG/DEB
-      installers and tags; 5-run workflow evidence; independent A7 verification.
+- [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README,
+      compiled artifacts, `run_start` events, snapshots, and metric sinks (L5);
+      coverage tooling (core 91.96%, overall 88.45%); offline zipapp; native
+      PyInstaller executable + CI native-binary matrix.
+- [ ] MSI/PKG/DEB installers and tags; 5-run workflow evidence; independent A7
+      verification.
 - [x] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
       docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md/
       docs/GATE6_SCHEME.md; push and verify CI.
