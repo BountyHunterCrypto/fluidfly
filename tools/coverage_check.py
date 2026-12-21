@@ -57,6 +57,8 @@ def main(argv=None) -> int:
                 if resolved not in measured:
                     continue
                 _fn, statements, _excluded, missing, _fmt = cov.analysis2(str(resolved))
+                if not statements:
+                    continue
                 total += len(statements)
                 hit += len(statements) - len(missing)
                 per[str(path.relative_to(ROOT)).replace("\\", "/")] = (len(statements) - len(missing), len(statements))
@@ -71,9 +73,10 @@ def main(argv=None) -> int:
           f"[{'PASS' if overall_pct >= OVERALL_MIN else 'FAIL'}]")
     if args.show_files:
         for name, (h, t) in sorted(core_per.items()):
-            print(f"    core {name}: {100.0 * h / t:.1f}% ({h}/{t})")
+            if t:
+                print(f"    core {name}: {100.0 * h / t:.1f}% ({h}/{t})")
         for name, (h, t) in sorted(overall_per.items()):
-            if not name.startswith("core/"):
+            if not name.startswith("core/") and t:
                 print(f"    overall {name}: {100.0 * h / t:.1f}% ({h}/{t})")
     ok = core_pct >= CORE_MIN and overall_pct >= OVERALL_MIN
     print("coverage: OK" if ok else "coverage: FAILED")

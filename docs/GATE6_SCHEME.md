@@ -303,7 +303,7 @@ yet.
 ## 4. Verification commands
 
 ```bash
-python tools/check_core_purity.py          # core purity: OK (31 files)
+python tools/check_core_purity.py          # core purity: OK (32 files)
 python -m unittest tests.test_plugins -v   # 14 plugin tests
 python tools/gate6_plugins_demo.py         # GATE 6 PLUGINS OK (E1-E11)
 python -m unittest tests.test_manifest -v  # manifest validation incl. new entries

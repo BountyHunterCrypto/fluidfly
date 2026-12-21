@@ -9,7 +9,7 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Unit suite | 159 tests pass in ~46 s | Includes Gate 5 port/adapters/creature-sim tests. |
 | `tools/gate5_demo.py` | GATE 5 OK | Ports conformance + all five adapters from `params/fluidfly-1.0.json`; headless log 1804 bytes; TUI 2 screens/1675 chars; web html 4076 chars, tick 6, Re=0.324, nu=8.000e-01, 14 events; creature sim population 5, births 7, deaths 8, explored 0.390, trades 5; notebook 662 chars. |
 | Web dashboard latency | per-tick adapter latency recorded in histogram | Wall-clock measured only in the adapter; core has no wall-clock import. |
-| Core purity | OK, 31 files scanned, zero forbidden imports | `tools/check_core_purity.py`. |
+| Core purity | OK, 32 files scanned, zero forbidden imports | `tools/check_core_purity.py`. |
 
 ## Gate 2 baseline (2026-12-20)
 
@@ -48,8 +48,8 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 
 | Measurement | Result | Notes |
 |---|---|---|
-| Unit suite | 188 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
-| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.96% (2729/2968), overall 88.42% (4269/4828) | Floors 80% / 60% PASS; CI `coverage` job added. |
+| Unit suite | 190 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.96% (2735/2974), overall 88.45% (4282/4841) | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
 | Tracer throughput, pure Python (`tools/bench_tracers.py`) | ~121,841-134,584 tracer-steps/sec single core (1000 tracers x 50 ticks, Windows 11, Python 3.15.2) | Reference fallback; below 1e6 floor. |

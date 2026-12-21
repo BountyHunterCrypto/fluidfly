@@ -81,21 +81,21 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
   `make all` builds binary first; `tests/test_binary.py` runs `version` and
   `demo --ticks 5`.
 - **Coverage gate:** `tools/coverage_check.py` via coverage.py; measured
-  **core 91.96% (2729/2968) / overall 88.42% (4269/4828)** (floors 80/60);
+  **core 91.96% (2735/2974) / overall 88.45% (4282/4841)** (floors 80/60);
   `pr.yml` coverage job.
 - **Commercial/attribution:** `data.manifest.check_commercial`,
   `data/compile.py --commercial`, README "Data attribution", attribution field
   in `artifact.json` and shard `meta.json`; tests.
 - **Benchmark:** `tools/bench_tracers.py`: pure Python ~122k-135k tracer-steps/sec; optional bit-identical native kernel **13-17.5M tracer-steps/sec** on repeated single-core runs (latest 13,067,113/s; initial 5.77M/s under load; Q4 1e6 floor PASS; recorded in BENCH.md).
 - **CI:** PR gate also runs Gate 6 plugins demo, builds/runs zipapp; coverage
-  job added; 188 tests.
+  job added; 190 tests.
 
 ## Verification
 
 ```text
-python tools/check_core_purity.py -> OK (31 files, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 188 tests ... OK
-python tools/coverage_check.py -> core 91.96% (2729/2968), overall 88.42% (4269/4828), coverage OK
+python tools/check_core_purity.py -> OK (32 files, zero forbidden imports)
+python -m unittest discover -s tests -> Ran 190 tests ... OK
+python tools/coverage_check.py -> core 91.96% (2735/2974), overall 88.45% (4282/4841), coverage OK
 python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
 python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
 python scripts/ff.py binary -> dist/fluidfly.pyz built and runs (version 0.6.1)
