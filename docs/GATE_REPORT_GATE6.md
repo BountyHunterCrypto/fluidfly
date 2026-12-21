@@ -88,13 +88,13 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
   in `artifact.json` and shard `meta.json`; tests.
 - **Benchmark:** `tools/bench_tracers.py`: pure Python ~122k-135k tracer-steps/sec; optional bit-identical native kernel **13-17.5M tracer-steps/sec** on repeated single-core runs (latest 13,067,113/s; initial 5.77M/s under load; Q4 1e6 floor PASS; recorded in BENCH.md).
 - **CI:** PR gate also runs Gate 6 plugins demo, builds/runs zipapp; coverage
-  job added; 196 tests.
+  job added; 198 tests.
 
 ## Verification
 
 ```text
 python tools/check_core_purity.py -> OK (32 files, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 196 tests ... OK
+python -m unittest discover -s tests -> Ran 198 tests ... OK
 python tools/coverage_check.py -> core 91.97% (2737/2976), overall 88.47% (4290/4849), coverage OK
 python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
 python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
@@ -122,12 +122,14 @@ python scripts/smoke_native.py -> native executable runs version 0.6.3 and demo 
   unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed.
 - MaleCNS v1.0 and BANC v888 compile adapters are written (`--input-format
-  arrow-malecns|arrow-banc`). Real BANC meta + edgelist were fetched and
-  SHA-256-verified and a 20,000-neuron shard compiled deterministically
-  (125,750 nnz, 1,247,392 bytes, 334.07x, artifact SHA-256 `6f0c8d8e...`,
-  loads into `full-cns`). MaleCNS annotations were fetched/verified; MaleCNS
-  weights (1.05 GB) and neurotransmitters (43 MB) are still being fetched over
-  a throttled link, so the `full` profile has not been pulled end to end here.
+  arrow-malecns|arrow-banc`). The `full` profile was pulled end to end (all 10
+  manifest files cached + SHA-256-verified; MaleCNS weights fetched via
+  16-thread HTTP Range chunks at ~0.56 MB/s and full-file verified). Real
+  BANC (20,000 neurons, 125,750 nnz, 1,247,392 bytes, 334.07x, artifact SHA-256
+  `6f0c8d8e...`) and MaleCNS (20,000 neurons, 2,549,551 nnz, 20,637,810 bytes,
+  51.64x, artifact SHA-256 `15e0d4da...`) shards compiled deterministically
+  and load/run in `full-cns`. FlyWire v783 synapse/skeleton tables remain
+  unlisted pending complete verified streams (no unverified hash recorded).
 - S10 weekly verify observed run (workflow now opens a drift issue only on
   integrity exit 2, not transport exit 3), S11 service account scoping,
   Q5 5 consecutive runs of all six workflows, Z2 independent fresh-reader

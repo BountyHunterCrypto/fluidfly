@@ -40,6 +40,24 @@ class ToolTests(unittest.TestCase):
         proc = run("scripts/gen_params_doc.py", "--check")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_api_reference_is_current(self) -> None:
+        proc = run("scripts/gen_api_doc.py", "--check")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("API_REFERENCE.md is up to date", proc.stdout)
+
+    def test_workflows_cover_verify_drift_filter_and_release_assets(self) -> None:
+        workflows = ROOT / ".github" / "workflows"
+        names = {path.name for path in workflows.glob("*.yml")}
+        self.assertGreaterEqual(len(names), 6)
+        for required in ("ci.yml", "pr.yml", "nightly.yml", "verify.yml", "docs.yml", "release.yml"):
+            self.assertIn(required, names)
+        verify = (workflows / "verify.yml").read_text(encoding="utf-8")
+        self.assertIn("steps.verify.outputs.rc == '2'", verify)
+        self.assertIn("no drift issue opened", verify)
+        release = (workflows / "release.yml").read_text(encoding="utf-8")
+        self.assertIn('tags: ["v*"]', release)
+        self.assertIn("gh release upload", release)
+
     def test_notebooks_are_valid_json(self) -> None:
         for path in sorted((ROOT / "notebooks").glob("*.ipynb")):
             data = json.loads(path.read_text(encoding="utf-8"))

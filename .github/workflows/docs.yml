@@ -21,6 +21,8 @@ jobs:
           python-version: "3.12"
       - name: Parameter reference is current
         run: python scripts/gen_params_doc.py --check
+      - name: API reference is current
+        run: python scripts/gen_api_doc.py --check
       - name: Public docstring and module README audit
         run: python tools/check_docstrings.py
       - name: Storage ceilings

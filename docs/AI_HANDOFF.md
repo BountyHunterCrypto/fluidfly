@@ -146,7 +146,7 @@ scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
                        clean_local.py, build_binary.py, build_native.py,
                        smoke_native.py, build_fast_tracers.py
 fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.3)
-tests/                 unittest suite (196 tests; test_plugins.py 14, test_native_tracers.py 4)
+tests/                 unittest suite (198 tests; test_plugins.py 14, test_native_tracers.py 4)
 docs/                  COMPLETE_GUIDE.md, RESEARCH_NOTES.md, GATE6_SCHEME.md,
                        GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
                        GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
@@ -187,16 +187,21 @@ metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
 
-**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (196 tests):**
+**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (198 tests):**
 - **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
   reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
   `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
   Adapter `adapters/game/creature_sim.py` keeps its own minimal E3-E11 contracts.
-- **Full CNS data (item 2) - partial:** `full`-profile manifest entries with
+- **Full CNS data (item 2) - partial (MaleCNS/BANC complete, FlyWire synapses/skeleton pending):** `full`-profile manifest entries with
   verified SHA-256, size, CC-BY-4.0, and per-entry `retrieved` date for
   `malecns_v1_0_connectome_weights`, `malecns_v1_0_annotations`,
   `malecns_v1_0_neurotransmitters`, `banc_v888_meta`, `banc_v888_edgelist_v3`.
-  `retrieved` is required for every file/repo entry. FlyWire v783 synapse
+  `retrieved` is required for every file/repo entry. The `full` profile was
+  pulled end to end (all 10 files cached + SHA-256 verified); `data/compile.py`
+  supports `--input-format arrow-malecns|arrow-banc`; real 20k-neuron shards
+  compiled deterministically: BANC 125,750 nnz / 334.07x / artifact `6f0c8d8e...`,
+  MaleCNS 2,549,551 nnz / 51.64x / artifact `15e0d4da...`, both load and run in
+  `full-cns`. FlyWire v783 synapse
   (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet`
   2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) tables are
   NOT yet in the manifest: network throttling stalled their streams, partial
@@ -224,8 +229,10 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   7/8/9/16 ticks to 0.2 m for tau 0.51/0.55/0.62/0.80); tracer benchmark
   (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
 - **Remaining:** FlyWire synapse/skeleton verified manifest entries,
-  MSI/PKG/DEB installers/tags, five-consecutive-run CI evidence, independent A7
-  check.
+  five-consecutive-run CI evidence, observed weekly verify run, service-account
+  scoping, independent A7 check. Release tag `v0.6.3` + assets, Z5 experimental
+  marking, Z6 changelog/tag, Q2 docstring audit + `docs/API_REFERENCE.md`, and
+  `docs.yml`/`release.yml` workflows are done.
 
 ## Config schema v3 (key fields, defaults)
 
@@ -267,7 +274,7 @@ python tools/gate3_baselines.py
 python tools/gate4_demo.py
 python tools/gate5_demo.py
 python tools/gate6_plugins_demo.py # E1-E11 plugin proof -> GATE 6 PLUGINS OK
-python scripts/ff.py test          # purity + 196 tests + all gate demos + size
+python scripts/ff.py test          # purity + 198 tests + all gate demos + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
 python scripts/ff.py gate6         # Gate 6 plugins demo
 python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
@@ -355,10 +362,10 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 - [x] Core boots and runs with plugins absent (E1); no dinosaur/item/gene
       identifiers in core (E2).
 - [ ] Full data manifest: MaleCNS v1.0 and BANC v888 entries are verified and
-      in the manifest with per-entry `retrieved` dates; FlyWire v783
-      synapse/skeleton entries still need complete verified SHA-256 streams;
-      `brain.full_cns_artifact` config path is done; MaleCNS/BANC compile
-      adapters are not written.
+      in the manifest with per-entry `retrieved` dates; compile adapters are
+      written (`arrow-malecns`, `arrow-banc`) and real 20k shards compile
+      deterministically; `full` profile pulled end to end. FlyWire v783
+      synapse/skeleton entries still need complete verified SHA-256 streams.
 - [x] Performance: 1e6 tracer-steps/sec floor met with the bit-identical native
       kernel (13-17.5M/s repeated runs; initial 5.77M/s under load; pure Python
       fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.
@@ -368,8 +375,9 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       PyInstaller executable + CI native-binary matrix.
 - [x] L3 GPL boundary assertion, S6 compile resume, P9 degradation latency
       probe, L5 attribution headers.
-- [ ] MSI/PKG/DEB installers and tags; 5-run workflow evidence; independent A7
-      verification.
+- [ ] 5-run workflow evidence; observed weekly verify; independent A7
+      verification. (Release tag `v0.6.3` + assets, Z5 experimental marking,
+      Z6, and Q2 are done; MSI/PKG/DEB installers remain experimental.)
 - [x] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
       docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md/
       docs/GATE6_SCHEME.md; push and verify CI.

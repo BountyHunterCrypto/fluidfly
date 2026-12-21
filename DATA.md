@@ -110,6 +110,19 @@ artifact.json SHA-256 = 6f0c8d8e57e85b21dbe1a7371e5c96f95099f3672f7201ab3225c937
 
 The shard loads as a `CSRGraph` (state hash prefix `d9fe8b9077482b41`) and runs in the `full-cns` backend. A repeat compile was byte-identical.
 
+Measured real MaleCNS v1.0 run (`--input-format arrow-malecns --subset 20000`, 2026-12-21, after verified fetch of weights 1,051,241,946 bytes, annotations 14,483,314 bytes, neurotransmitters 43,282,834 bytes):
+
+```text
+input_bytes  = 1,065,725,260
+output_bytes =    20,637,810
+ratio        =        51.64x
+neurons      =        20,000
+nnz          =     2,549,551
+artifact.json SHA-256 = 15e0d4dabb6c9805364acdc217cec35f6367e946a46faddbb99275c92036005d
+```
+
+The shard loads as a `CSRGraph` (state hash prefix `e394672240b19b81`) and runs in `full-cns`; a repeat compile was byte-identical. `fetch.py --profile full` now reports every manifest file cached and SHA-256-verified locally, so the `full` profile has been pulled end to end (raw data remains gitignored in `bundle/`). FlyWire v783 synapse/skeleton tables remain unlisted pending complete verified streams.
+
 Measured Gate 2 run (`--subset 20000`):
 
 ```text

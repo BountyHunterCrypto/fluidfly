@@ -118,7 +118,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/` | Manifest, verified fetch, deterministic CSR compiler |
 | `scripts/` | Task runner, bundle puller, size/clean/docs tools, binary/kernel/native builders |
 | `tools/` | Purity gate, CI, demos, baselines, coverage, benchmark, parameter reference |
-| `tests/` | Standard-library `unittest` suite (196 tests) |
+| `tests/` | Standard-library `unittest` suite (198 tests) |
 | `docs/` | Detailed scheme/report/guide documents (see below) |
 | `notebooks/` | Colab/Jupyter notebooks for compile and baseline |
 | `native/` | `fast_tracers.c` optional native tracer kernel source |
@@ -208,6 +208,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `scripts/size.py` | Storage ceilings report (tracked files <= 5 MB, repo <= 200 MB, LFS <= 900 MB, release asset <= 2 GB) |
 | `scripts/clean_local.py` | Removes scratch bundle/cache/artifacts safely |
 | `scripts/gen_params_doc.py` | Generates `docs/PARAMETERS.md` from `params/fluidfly-1.0.json`; `--check` for CI |
+| `scripts/gen_api_doc.py` | Generates `docs/API_REFERENCE.md` from public docstrings/signatures; `--check` for CI |
 | `scripts/build_binary.py` | Offline stdlib zipapp `dist/fluidfly.pyz` with embedded default params |
 | `scripts/build_native.py` | Optional PyInstaller onefile native executable `dist/native/fluidfly(.exe)` |
 | `scripts/smoke_native.py` | Runs `version` and `demo --ticks 5` on the native executable |
@@ -224,7 +225,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `tools/gate4_demo.py` | Tape record/replay + snapshot write/reload/continuation |
 | `tools/gate5_demo.py` | Port conformance + all five adapters smoke launch |
 | `tools/gate6_plugins_demo.py` | E1-E11 plugin/economy/evolution demonstration |
-| `tests/test_*.py` | 196 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
+| `tests/test_*.py` | 198 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
 
 ### `docs/`
 
@@ -233,6 +234,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `docs/COMPLETE_GUIDE.md` | This file |
 | `docs/RESEARCH_NOTES.md` | Similar projects, research findings, and what was adopted |
 | `docs/PARAMETERS.md` | Generated parameter reference from schema/params |
+| `docs/API_REFERENCE.md` | Generated API reference: every public module, class, function, and method with signature + docstring (`scripts/gen_api_doc.py --check` in CI) |
 | `docs/ADAPTERS.md` | Port conformance kit + recipe for adding a sixth adapter |
 | `docs/GATE_REPORT.md` | Gate 2 report |
 | `docs/GATE_REPORT_GATE3.md`, `GATE4`, `GATE5`, `GATE6` | Per-gate reports |
@@ -473,7 +475,7 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 
 ## 7. Testing, CI, and gates
 
-- Local: `python scripts/ff.py test` (196 tests + demos + params + size), or
+- Local: `python scripts/ff.py test` (198 tests + demos + params + size), or
   `python -m unittest discover -s tests -v`.
 - CI workflows in `.github/workflows/`:
   - `ci.yml` — 3 OS x 3 Python matrix (purity, tests, gate1 demo)
@@ -517,12 +519,12 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 2. **Full CNS tables** - MaleCNS v1.0 and BANC v888 meta/edgelist entries are in
    `data/manifest.yaml` with hashes/dates. Compile adapters exist
    (`--input-format arrow-malecns|arrow-banc`); a real 20k-neuron BANC shard
-   was compiled deterministically (334.07x ratio, loads into `full-cns`).
-   MaleCNS annotations were fetched/verified; MaleCNS weights (1.05 GB) and
-   neurotransmitters (43 MB) were still downloading over a throttled link at
-   the time of writing, so the `full` profile was not pulled end to end here.
-   FlyWire v783 synapse/skeleton tables are not in the manifest (downloads
-   throttled, no unverified hash recorded).
+   was compiled deterministically (334.07x ratio, loads into `full-cns`); a
+   real MaleCNS v1.0 20k-neuron shard compiled deterministically (2,549,551
+   nnz, 51.64x, artifact SHA-256 `15e0d4da...`, loads into `full-cns`). The
+   `full` profile was pulled end to end (all 10 manifest files cached and
+   SHA-256-verified). FlyWire v783 synapse/skeleton tables are not in the
+   manifest (downloads throttled, no unverified hash recorded).
 3. **S10 weekly verify observed run; S11 service account scoping; Q5 five
    consecutive runs of six workflows; Z2 independent fresh-reader sign-off.**
    (Clean-clone quickstart was automated and passed on `d2c7171`; S6 compile

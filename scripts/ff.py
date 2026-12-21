@@ -48,6 +48,7 @@ def cmd_test(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate6_plugins_demo.py"])
     run([PY, "tools/bench_degradation.py"])
     run([PY, "scripts/gen_params_doc.py", "--check"])
+    run([PY, "scripts/gen_api_doc.py", "--check"])
     run([PY, "scripts/size.py"])
     return 0
 

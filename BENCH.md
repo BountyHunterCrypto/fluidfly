@@ -48,7 +48,7 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 
 | Measurement | Result | Notes |
 |---|---|---|
-| Unit suite | 196 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Unit suite | 198 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
 | Coverage (`tools/coverage_check.py`, coverage.py) | core 91.97% (2737/2976), overall 88.47% (4290/4849) | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
@@ -58,6 +58,8 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Commercial filter | `--commercial` refuses CC-BY-NC manifest; passes current CC-BY/MIT manifest | `test_commercial_filter...`, `test_commercial_flag...`. |
 | Creature sim E-track | faucets/sinks, anti-idle, item wire format/overlap, 5 power tracks + counters, soft capacity, novelty exploration, genome edits, refugia/extinction | `tests/test_game.py` 13 tests. |
 | Real BANC v888 compile (`arrow-banc`, `--subset 20000`) | 20,000 neurons, 125,750 nnz, output 1,247,392 bytes, input 416,712,388 bytes, ratio **334.07x**, compile 2.99 s (warm page cache), repeat run byte-identical | Artifact SHA-256 `6f0c8d8e57e85b21dbe1a7371e5c96f95099f3672f7201ab3225c937cb7da2a2`; loads as `CSRGraph` (state hash prefix `d9fe8b9077482b41`) and runs in `full-cns` (5 decimated updates in 20 brain steps, 384 spikes). Source files SHA-256-verified against manifest (`banc_v888_meta` 57,550,730 bytes, `banc_v888_edgelist_v3` 359,161,658 bytes). |
+| Real MaleCNS v1.0 compile (`arrow-malecns`, `--subset 20000`) | 20,000 neurons, **2,549,551 nnz**, output 20,637,810 bytes, input 1,065,725,260 bytes, ratio **51.64x** (above 20x gate), compile 15.98 s cold / 26.29 s repeat, repeat run byte-identical | Artifact SHA-256 `15e0d4dabb6c9805364acdc217cec35f6367e946a46faddbb99275c92036005d`; loads as `CSRGraph` (state hash prefix `e394672240b19b81`) and runs in `full-cns` (5 decimated updates in 20 brain steps, 384 spikes). Source files SHA-256-verified against manifest (weights 1,051,241,946 bytes, annotations 14,483,314 bytes, neurotransmitters 43,282,834 bytes). |
+| Full profile fetch | All 10 manifest files cached + SHA-256 verified (`fetch.py --profile full`), plus 2 repo clones | Files: FlyWire v783 (6) + MaleCNS v1.0 (3) + BANC v888 (2). Weights fetched via 16-thread HTTP Range chunks (~0.56 MB/s aggregate vs ~35 KB/s single stream) and full-file SHA-256 verified. |
 | Real MaleCNS/BANC schema probe | HTTP Range reads of remote Arrow IPC footers/batches | MaleCNS weights: `body_pre:int64, body_post:int64, weight:int64`, 2,318 batches x 65,536 rows. MaleCNS annotations: `bodyId:int64` (211,577 rows). BANC meta: 3 batches, 188,508 unique `banc_888_id` strings. BANC edgelist: `pre:string, post:string, count:int32, norm:double, post_count:int32, pre_count:int32`, 208 batches x 65,536 rows. |
 
 ## Gate 6 Q4 target and measurement method

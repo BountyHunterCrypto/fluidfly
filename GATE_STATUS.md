@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 196 tests).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 198 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -86,7 +86,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
 | E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
 | E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 196 tests) -> core 91.97% (2737/2976), overall 88.47% (4290/4849); CI `coverage` job in `pr.yml`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 198 tests) -> core 91.97% (2737/2976), overall 88.47% (4290/4849); CI `coverage` job in `pr.yml`. |
 | Q2 public types documented; module READMEs | PASS | `tools/check_docstrings.py` audits module docstrings, top-level public classes/functions across `core/ports/plugins/adapters`, public methods of public core classes, and README.md contracts for every package directory; wired into `scripts/ff.py test`, PR gate, and `tests/test_tools.py`. All public core/ports/plugins/adapters symbols now documented. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
 | Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
@@ -156,8 +156,13 @@ CC BY attribution in README and compiled artifact headers; core content-identifi
 cleanup/test; MaleCNS v1.0 (`arrow-malecns`) and BANC v888 (`arrow-banc`) compile
 adapters; real BANC v888 compile verified (`--subset 20000`: 20,000 neurons,
 125,750 nnz, 1,247,392 bytes, 334.07x ratio, deterministic artifact SHA-256
-`6f0c8d8e...`, loads into `full-cns`); Q2 docstring/README audit; `docs.yml` +
-`release.yml` workflows; 196 tests (coverage.py: core 91.97%, overall 88.47%).
+`6f0c8d8e...`, loads into `full-cns`); real MaleCNS v1.0 compile verified
+(`--subset 20000`: 20,000 neurons, 2,549,551 nnz, 20,637,810 bytes, 51.64x,
+artifact SHA-256 `15e0d4da...`, loads into `full-cns`); `full` profile pulled
+end to end (all 10 manifest files cached + SHA-256 verified); Q2 docstring/README
+audit + generated `docs/API_REFERENCE.md`; `docs.yml` + `release.yml` workflows;
+tag `v0.6.3` with published release assets; 198 tests (coverage.py: core 91.97%,
+overall 88.47%).
 `docs/GATE6_SCHEME.md` documents items 1-2.
 
 ## Still open / blocked (explicit)
@@ -171,12 +176,10 @@ adapters; real BANC v888 compile verified (`--subset 20000`: 20,000 neurons,
    the network throttled their streams, partial bytes were discarded, and no
    unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
    `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS v1.0
-   and BANC v888 compile adapters are written and tested; BANC meta + edgelist
-   were fetched and SHA-256-verified locally and a real 20k-neuron BANC shard
-   compiled deterministically. MaleCNS annotations were fetched and verified;
-   MaleCNS weights (1.05 GB) and neurotransmitters (43 MB) are still being
-   fetched over a throttled link, so the `full` profile has not been pulled
-   end to end here.
+   and BANC v888 compile adapters are written and tested; the `full` profile
+   was pulled end to end (all 10 manifest files cached and SHA-256-verified),
+   and real 20k-neuron BANC (125,750 nnz, 334.07x) and MaleCNS (2,549,551 nnz,
+   51.64x) shards compiled deterministically and loaded into `full-cns`.
 3. **S10/S11, Q5, Z2, Z6:** partial as described above; independent
    human/CI-history/observed-weekly-run actions remain (Z5 is satisfied by the
    explicit README experimental marking).

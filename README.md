@@ -92,7 +92,7 @@ Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canon
 | Ports | `ports/` | Renderer, input, clock, content-pack, storage, and metric-sink protocols; two or more in-repo implementations each; conformance kit. |
 | Adapters | `adapters/` | Headless, TUI, web dashboard, creature sim, and notebook adapters; launched from config with no rebuild. |
 | Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1/3/4/5 demos, four-controller baselines, eon-bridge server. |
-| Tests | `tests/` | Standard-library `unittest` suite (196 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
+| Tests | `tests/` | Standard-library `unittest` suite (198 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
 | Data plane | `data/` | `manifest.yaml` single source of truth; `fetch.py` verified resume; `compile.py` deterministic CSR. |
 | Bundle puller | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform, stdlib-only, verified, resumable. |
 | Notebooks | `notebooks/` | `00_compile.ipynb` streams/compiles/prunes in Colab; `10_baseline.ipynb` runs the gate. |
@@ -170,7 +170,7 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 
 ```text
 python tools/check_core_purity.py   -> core purity: OK (32 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 196 tests ... OK
+python -m unittest discover -s tests -> Ran 198 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
@@ -230,6 +230,7 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 - [docs/GATE_REPORT.md](docs/GATE_REPORT.md) - Gate 2 report.
 - [docs/WORKLOG.md](docs/WORKLOG.md) - chronological work log.
 - [docs/PARAMETERS.md](docs/PARAMETERS.md) - generated parameter reference.
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md) - generated public API reference (modules, classes, signatures, docstrings).
 - [GATES.md](GATES.md) - acceptance gates (G0, L, P, B, R, X, D, S, A, E, Q, Z).
 - [GATE_STATUS.md](GATE_STATUS.md) - honest pass/partial/todo status against GATES.md.
 - [DETERMINISM.md](DETERMINISM.md) - every nondeterminism source and its pin.
