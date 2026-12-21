@@ -8,7 +8,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 
 | Gate | Status | Evidence / gap |
 | --- | --- | --- |
-| G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 commit `eb9a7bd` and Gate 4 commit `b09a201`: `pr` (both jobs) and `ci` 3x3 matrix all green. |
+| G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 commit `eb9a7bd`, Gate 4 `b09a201`, Gate 5 `6634191`, Gate 6 hardening `9f044b2`: `pr` (gate + baselines + coverage jobs) and `ci` 3x3 matrix all green. |
 | G0.2 `make` clean checkout -> binary, no network | PARTIAL | `make binary` / `scripts/build_binary.py` builds `dist/fluidfly.pyz` offline with stdlib zipapp and it runs (`version`, `demo`); `make all` builds it before tests/demo. It is a portable Python zipapp requiring a Python runtime, **not a native standalone binary** (no compiler/PyInstaller on this host; `make` itself is absent here, CI runs the script directly). |
 | G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
 | G0.4 surrogate backend zero downloads | PASS | `SurrogateSubstrate`/`surrogate_graph` used by all PR tests; no network access in test/CI path. |

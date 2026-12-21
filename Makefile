@@ -2,7 +2,7 @@
 # FLUIDFLY Makefile. On Windows without make, use: python scripts/ff.py <target>
 PY ?= python
 
-.PHONY: all binary test demo gate3 gate4 gate5 purity coverage bench size clean-local docs bundle compile verify nightly
+.PHONY: all binary test demo gate3 gate4 gate5 gate6 purity coverage bench size clean-local docs bundle compile verify nightly
 
 all: binary test demo
 
@@ -23,6 +23,9 @@ gate4:
 
 gate5:
 	$(PY) scripts/ff.py gate5
+
+gate6:
+	$(PY) scripts/ff.py gate6
 
 purity:
 	$(PY) scripts/ff.py purity

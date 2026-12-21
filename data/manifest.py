@@ -19,6 +19,7 @@ REQUIRED_FILE_KEYS = {
     "id",
     "url",
     "license",
+    "retrieved",
     "sha256",
     "size_bytes",
     "minconf",
@@ -26,8 +27,9 @@ REQUIRED_FILE_KEYS = {
     "tier",
     "filename",
 }
-REQUIRED_REPO_KEYS = {"id", "url", "ref", "license", "profiles", "dest"}
+REQUIRED_REPO_KEYS = {"id", "url", "ref", "license", "retrieved", "profiles", "dest"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class ManifestError(ValueError):
@@ -80,6 +82,8 @@ def validate_manifest(data: Any) -> None:
         seen.add(entry["id"])
         if entry["tier"] not in ALLOWED_TIERS:
             raise ManifestError(f"{entry['id']}: invalid tier {entry['tier']!r}")
+        if not ISO_DATE.match(str(entry["retrieved"])):
+            raise ManifestError(f"{entry['id']}: retrieved must be YYYY-MM-DD")
         if not HEX64.match(str(entry["sha256"])):
             raise ManifestError(f"{entry['id']}: sha256 must be 64 lowercase hex chars")
         if not isinstance(entry["size_bytes"], int) or entry["size_bytes"] <= 0:
@@ -98,6 +102,8 @@ def validate_manifest(data: Any) -> None:
         if repo["id"] in seen:
             raise ManifestError(f"duplicate id: {repo['id']}")
         seen.add(repo["id"])
+        if not ISO_DATE.match(str(repo["retrieved"])):
+            raise ManifestError(f"{repo['id']}: retrieved must be YYYY-MM-DD")
         if not isinstance(repo["profiles"], list) or not repo["profiles"]:
             raise ManifestError(f"{repo['id']}: profiles must be a non-empty list")
 

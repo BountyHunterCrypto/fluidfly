@@ -8,6 +8,7 @@ files:
   - id: flywire_v783_eon_connectivity
     url: "https://raw.githubusercontent.com/eonsystemspbc/fly-brain/main/data/2025_Connectivity_783.parquet"
     license: "CC-BY-4.0"
+    retrieved: "2026-12-20"
     sha256: "efeb23fb99098e9c390f6869969b2a121a2ee92c833cfc45ecb2c1d8e1af0347"
     size_bytes: 100804642
     minconf: 0.5
@@ -21,6 +22,7 @@ files:
   - id: flywire_v783_eon_neurons
     url: "https://raw.githubusercontent.com/eonsystemspbc/fly-brain/main/data/2025_Completeness_783.csv"
     license: "CC-BY-4.0"
+    retrieved: "2026-12-20"
     sha256: "52b0ac6094cd32c546f8d4c341e094376f48f4e791f8db9b166de5dff8199ea4"
     size_bytes: 3465987
     minconf: 0.0
@@ -34,6 +36,7 @@ files:
   - id: flywire_v783_shiu_neurons
     url: "https://raw.githubusercontent.com/philshiu/Drosophila_brain_model/main/Completeness_783.csv"
     license: "MIT"
+    retrieved: "2026-12-20"
     sha256: "bbb847a4cc2caaa7a16349722d220c087317b946d148d4d592d94d250617a311"
     size_bytes: 3327347
     minconf: 0.0
@@ -47,6 +50,7 @@ files:
   - id: flywire_v783_proofread_connections
     url: "https://zenodo.org/records/10676866/files/proofread_connections_783.feather?download=1"
     license: "CC-BY-4.0"
+    retrieved: "2026-12-20"
     sha256: "24f960ae3e7d4f8cd30db3b62e99fb5179cc3d1e76d8c155bfb441e9737d3faf"
     size_bytes: 852022274
     minconf: 0.5
@@ -60,6 +64,7 @@ files:
   - id: flywire_v783_root_ids
     url: "https://zenodo.org/records/10676866/files/proofread_root_ids_783.npy?download=1"
     license: "CC-BY-4.0"
+    retrieved: "2026-12-20"
     sha256: "7c7b7e818e9232e5ab64793d52ba20574dbe9da3a6509fbc74193b0f259a01be"
     size_bytes: 1114168
     minconf: 0.0
@@ -73,6 +78,7 @@ files:
   - id: flywire_v783_annotations
     url: "https://raw.githubusercontent.com/flyconnectome/flywire_annotations/main/supplemental_files/Supplemental_file1_neuron_annotations.tsv"
     license: "CC-BY-4.0"
+    retrieved: "2026-12-20"
     sha256: "b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd"
     size_bytes: 31720298
     minconf: 0.0
@@ -83,11 +89,68 @@ files:
     filename: Supplemental_file1_neuron_annotations.tsv
     notes: "FlyWire v783 neuron annotations (cell type, class, hemilineage, neurotransmitter, VFB IDs)."
 
+  - id: malecns_v1_0_connectome_weights
+    url: "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0-minconf-0.5.feather"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-21"
+    sha256: "e35da783d1c686b2b58b3b87cd6a403ae43bfcfba8bff28e08ef752c1a56afc1"
+    size_bytes: 1051241946
+    minconf: 0.5
+    consumers: [full-cns]
+    tier: stream
+    profiles: [full]
+    subdir: malecns
+    filename: connectome-weights-male-cns-v1.0-minconf-0.5.feather
+    notes: "MaleCNS v1.0 (Berg et al. 2026, Cell 189:5504) segment-to-segment connection weights; CC BY 4.0 per male-cns.janelia.org. SHA-256 verified by full stream 2026-12-21."
+
+  - id: malecns_v1_0_annotations
+    url: "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-annotations-male-cns-v1.0-minconf-0.5.feather"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-21"
+    sha256: "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+    size_bytes: 14483314
+    minconf: 0.5
+    consumers: [full-cns]
+    tier: stream
+    profiles: [full]
+    subdir: malecns
+    filename: body-annotations-male-cns-v1.0-minconf-0.5.feather
+    notes: "MaleCNS v1.0 body annotations; CC BY 4.0. SHA-256 verified by full stream 2026-12-21."
+
+  - id: malecns_v1_0_neurotransmitters
+    url: "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-neurotransmitters-male-cns-v1.0.feather"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-21"
+    sha256: "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621"
+    size_bytes: 43282834
+    minconf: 0.0
+    consumers: [full-cns]
+    tier: stream
+    profiles: [full]
+    subdir: malecns
+    filename: body-neurotransmitters-male-cns-v1.0.feather
+    notes: "MaleCNS v1.0 predicted neurotransmitter per body; CC BY 4.0. SHA-256 verified by full stream 2026-12-21."
+
+  - id: banc_v888_meta
+    url: "https://storage.googleapis.com/lee-lab_brain-and-nerve-cord-fly-connectome/compiled_data/banc_888/banc_888_meta.feather"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-21"
+    sha256: "60a7c2252841c9f05aef0803c84bc3be7802b211f6bd2a40cef123ee3ad6265f"
+    size_bytes: 57550730
+    minconf: 0.0
+    consumers: [full-cns]
+    tier: stream
+    profiles: [full]
+    subdir: banc
+    filename: banc_888_meta.feather
+    notes: "BANC v888 per-neuron metadata (Bates et al. 2026, Nature; doi:10.7910/DVN/7WTH1N); CC BY 4.0. SHA-256 verified by full stream 2026-12-21."
+
 repos:
   - id: eon_fly_brain
     url: "https://github.com/eonsystemspbc/fly-brain.git"
     ref: main
     license: "GPL-2.0-or-later"
+    retrieved: "2026-12-20"
     profiles: [core, full, repos]
     dest: repos/eon-fly-brain
     notes: "Whole-brain LIF emulation code and data. GPL-2.0 stays behind a process boundary in FLUIDFLY."
@@ -96,6 +159,7 @@ repos:
     url: "https://github.com/philshiu/Drosophila_brain_model.git"
     ref: main
     license: "MIT"
+    retrieved: "2026-12-20"
     profiles: [core, full, repos]
     dest: repos/shiu-drosophila-brain-model
     notes: "Original Shiu et al. LIF model; vendored reference code is MIT."
@@ -104,6 +168,7 @@ repos:
     url: "https://github.com/NeLy-EPFL/flygym.git"
     ref: main
     license: "Apache-2.0"
+    retrieved: "2026-12-20"
     profiles: [full, repos]
     dest: repos/flygym
     notes: "NeuroMechFly v2 body simulator (MuJoCo)."
@@ -112,6 +177,7 @@ repos:
     url: "https://github.com/TuragaLab/flybody.git"
     ref: main
     license: "Apache-2.0"
+    retrieved: "2026-12-20"
     profiles: [full, repos]
     dest: repos/flybody
     notes: "Whole-body fly model and RL locomotion tasks."
@@ -120,6 +186,7 @@ repos:
     url: "https://github.com/TuragaLab/flyvis.git"
     ref: main
     license: "MIT"
+    retrieved: "2026-12-20"
     profiles: [full, repos]
     dest: repos/flyvis
     notes: "Connectome-constrained visual system model."
@@ -128,6 +195,7 @@ repos:
     url: "https://github.com/THU-NeuroML/FlyControl.git"
     ref: main
     license: "Apache-2.0"
+    retrieved: "2026-12-20"
     profiles: [full, repos]
     dest: repos/flycontrol
     notes: "Fixed connectome plus learned interfaces for embodied control."

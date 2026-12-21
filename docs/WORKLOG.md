@@ -109,4 +109,4 @@ Chronological record of work performed in this session. Times are local (America
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
 - Gates 1-5 complete; Gate 6 hardening done with explicit blockers: native standalone binary (zipapp requires Python), Q4 1e6 tracer-steps/sec (pure Python 134,584/s), A7 independent sign-off, L5 attribution on every export, full CNS manifest entries, CI-history/installer/release-tag items.
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
-- Remote CI green through Gate 5 commit `6634191`; Gate 6 hardening commit pending push/CI.
+- Commit `9f044b2` "Gate 6 hardening: E3-E11 plugins/contracts, coverage, zipapp, commercial filter, bench" pushed; GitHub `pr` run 50748979537 success (gate + baselines + coverage floors) and `ci` run 50748979430 success (3 OS x 3 Python matrix). `tools/gate6_plugins_demo.py` added to `scripts/ff.py test` and `make gate6`.

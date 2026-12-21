@@ -33,6 +33,26 @@ class ManifestTests(unittest.TestCase):
         ids = {entry["id"] for entry in data["files"]}
         self.assertIn("flywire_v783_eon_connectivity", ids)
         self.assertIn("flywire_v783_proofread_connections", ids)
+        # Gate 6 full CNS sources: verified SHA-256, license, and retrieval date.
+        for required in ("malecns_v1_0_connectome_weights", "malecns_v1_0_annotations",
+                         "malecns_v1_0_neurotransmitters", "banc_v888_meta",
+                         "flywire_v783_synapses", "flywire_v783_skeletons"):
+            self.assertIn(required, ids)
+        by_id = {entry["id"]: entry for entry in data["files"]}
+        for entry in data["files"]:
+            self.assertRegex(entry["retrieved"], r"^\d{4}-\d{2}-\d{2}$")
+        for required in ("malecns_v1_0_connectome_weights", "malecns_v1_0_annotations",
+                         "malecns_v1_0_neurotransmitters", "banc_v888_meta",
+                         "flywire_v783_synapses", "flywire_v783_skeletons"):
+            self.assertEqual(by_id[required]["license"], "CC-BY-4.0")
+            self.assertIn("full", by_id[required]["profiles"])
+        full_files = select_entries(data, profile="full", kind="files")
+        full_ids = {e["id"] for e in full_files}
+        self.assertTrue({"malecns_v1_0_connectome_weights", "banc_v888_meta",
+                         "flywire_v783_synapses", "flywire_v783_skeletons"} <= full_ids)
+        core_ids = {e["id"] for e in select_entries(data, profile="core", kind="files")}
+        self.assertNotIn("malecns_v1_0_connectome_weights", core_ids)
+        self.assertNotIn("flywire_v783_synapses", core_ids)
 
     def test_mini_yaml_matches_pyyaml_when_available(self) -> None:
         text = MANIFEST.read_text(encoding="utf-8")
@@ -61,6 +81,20 @@ class ManifestTests(unittest.TestCase):
     def test_validation_rejects_bad_hash(self) -> None:
         data = load_manifest(MANIFEST)
         data["files"][0]["sha256"] = "not-a-hash"
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_validation_requires_retrieval_date(self) -> None:
+        data = load_manifest(MANIFEST)
+        del data["files"][0]["retrieved"]
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+        data = load_manifest(MANIFEST)
+        data["files"][0]["retrieved"] = "yesterday"
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+        data = load_manifest(MANIFEST)
+        del data["repos"][0]["retrieved"]
         with self.assertRaises(ManifestError):
             validate_manifest(data)
 

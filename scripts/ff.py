@@ -44,6 +44,7 @@ def cmd_test(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate3_baselines.py"])
     run([PY, "tools/gate4_demo.py"])
     run([PY, "tools/gate5_demo.py"])
+    run([PY, "tools/gate6_plugins_demo.py"])
     run([PY, "scripts/gen_params_doc.py", "--check"])
     run([PY, "scripts/size.py"])
     return 0
@@ -66,6 +67,7 @@ def cmd_demo(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate3_demo.py"])
     run([PY, "tools/gate4_demo.py"])
     run([PY, "tools/gate5_demo.py"])
+    run([PY, "tools/gate6_plugins_demo.py"])
     return 0
 
 
@@ -81,6 +83,10 @@ def cmd_gate4(_args: argparse.Namespace) -> int:
 
 def cmd_gate5(_args: argparse.Namespace) -> int:
     return run([PY, "tools/gate5_demo.py"]).returncode
+
+
+def cmd_gate6(_args: argparse.Namespace) -> int:
+    return run([PY, "tools/gate6_plugins_demo.py"]).returncode
 
 
 def cmd_purity(_args: argparse.Namespace) -> int:
@@ -171,6 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("gate3", cmd_gate3, False),
         ("gate4", cmd_gate4, False),
         ("gate5", cmd_gate5, False),
+        ("gate6", cmd_gate6, False),
         ("purity", cmd_purity, False),
         ("size", cmd_size, True),
         ("clean-local", cmd_clean_local, True),
