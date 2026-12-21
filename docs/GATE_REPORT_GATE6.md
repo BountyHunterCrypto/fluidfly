@@ -81,32 +81,32 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
   `make all` builds binary first; `tests/test_binary.py` runs `version` and
   `demo --ticks 5`.
 - **Coverage gate:** `tools/coverage_check.py` via coverage.py; measured
-  **core 91.95% (2729/2968) / overall 88.37% (4238/4796)** (floors 80/60);
+  **core 91.95% (2729/2968) / overall 88.42% (4269/4828)** (floors 80/60);
   `pr.yml` coverage job.
 - **Commercial/attribution:** `data.manifest.check_commercial`,
   `data/compile.py --commercial`, README "Data attribution", attribution field
   in `artifact.json` and shard `meta.json`; tests.
-- **Benchmark:** `tools/bench_tracers.py`: pure Python ~122k-135k tracer-steps/sec; optional bit-identical native kernel **16.3-17.5M tracer-steps/sec** on repeated single-core runs (latest 17,505,991/s; initial 5.77M/s under load; Q4 1e6 floor PASS; recorded in BENCH.md).
+- **Benchmark:** `tools/bench_tracers.py`: pure Python ~122k-135k tracer-steps/sec; optional bit-identical native kernel **13-17.5M tracer-steps/sec** on repeated single-core runs (latest 13,067,113/s; initial 5.77M/s under load; Q4 1e6 floor PASS; recorded in BENCH.md).
 - **CI:** PR gate also runs Gate 6 plugins demo, builds/runs zipapp; coverage
-  job added; 187 tests.
+  job added; 188 tests.
 
 ## Verification
 
 ```text
 python tools/check_core_purity.py -> OK (31 files, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 187 tests ... OK
-python tools/coverage_check.py -> core 91.95% (2729/2968), overall 88.37% (4238/4796), coverage OK
+python -m unittest discover -s tests -> Ran 188 tests ... OK
+python tools/coverage_check.py -> core 91.95% (2729/2968), overall 88.42% (4269/4828), coverage OK
 python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
 python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
-python scripts/ff.py binary -> dist/fluidfly.pyz built and runs (version 0.6.0)
-python tools/bench_tracers.py -> pure Python ~122k/s; native kernel 16.3-17.5M/s; Q4 floor PASS (exit 0)
-python scripts/smoke_native.py -> native executable runs version 0.6.0 and demo --ticks 5
+python scripts/ff.py binary -> dist/fluidfly.pyz built and runs (version 0.6.1)
+python tools/bench_tracers.py -> pure Python ~122k/s; native kernel 13-17.5M/s; Q4 floor PASS (exit 0)
+python scripts/smoke_native.py -> native executable runs version 0.6.1 and demo --ticks 5
 ```
 
 ## Resolved in follow-up (native workarounds)
 
 - **Native standalone executable:** `scripts/build_native.py` (PyInstaller 6.22.3, supports Python 3.15) built and smoke-tested `dist/native/fluidfly.exe` (~161 MB onefile latest build, 161,355,548 bytes; earlier 159,203,072 bytes) locally on Windows; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS. `make native` / `scripts/ff.py native`.
-- **Q4 throughput floor:** optional native kernel `native/fast_tracers.c` built with ziglang/gcc/clang (`scripts/build_fast_tracers.py`), loaded via `plugins/native_tracers.py` ctypes. Bit-identical positions and RNG state vs pure Python; **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial 5.77M/s under load) vs 1e6 floor. CI `native-kernel` job builds, tests, and runs the floor; `tools/bench_tracers.py` exits 0.
+- **Q4 throughput floor:** optional native kernel `native/fast_tracers.c` built with ziglang/gcc/clang (`scripts/build_fast_tracers.py`), loaded via `plugins/native_tracers.py` ctypes. Bit-identical positions and RNG state vs pure Python; **13-17.5M tracer-steps/sec** on repeated single-core runs (initial 5.77M/s under load) vs 1e6 floor. CI `native-kernel` job builds, tests, and runs the floor; `tools/bench_tracers.py` exits 0.
 
 ## Explicitly not done / blocked
 

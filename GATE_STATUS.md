@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 187 tests).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 188 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
 
 | Gate | Status | Evidence / gap |
 | --- | --- | --- |
-| G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 `eb9a7bd`, Gate 4 `b09a201`, Gate 5 `6634191`, Gate 6 hardening `9f044b2`, manifest fix `49c8abf`, native workarounds `1c2ac28`: `pr` (gate + baselines + coverage + native-binary matrix + native-kernel Q4 job) and `ci` 3x3 matrix all green. |
-| G0.2 `make` clean checkout -> binary, no network | PASS (with build-tool note) | `make binary` builds `dist/fluidfly.pyz` offline with stdlib zipapp; `make native` / `scripts/build_native.py` builds a native standalone executable with PyInstaller (optional build tool: `pip install pyinstaller`; verified Windows local `fluidfly.exe` ~161 MB latest build (161,355,548 bytes) runs `version` 0.6.0 + `demo`; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS). On a machine without PyInstaller, offline `make` produces the zipapp, which requires a Python runtime. |
-| G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
+| G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with strict required checks: `surrogate-only gate`, `coverage floors`, `native tracer kernel (Q4 floor)`, `native binary (ubuntu-latest)`, `native binary (windows-latest)`, `native binary (macos-latest)`, `shuffled-wiring A/B (surrogate-only)`, plus linear history and no force pushes/deletions (`gh api .../protection` verified). Vulnerability alerts and Dependabot automated security fixes are enabled. Admin direct pushes still bypass required checks (`enforce_admins=false`). Gate 3 `eb9a7bd`, Gate 4 `b09a201`, Gate 5 `6634191`, Gate 6 hardening `9f044b2`, manifest fix `49c8abf`, native workarounds `1c2ac28`: `pr` (all 7 jobs) and `ci` 3x3 matrix green. |
+| G0.2 `make` clean checkout -> binary, no network | PASS (with build-tool note) | `make binary` builds `dist/fluidfly.pyz` offline with stdlib zipapp; `make native` / `scripts/build_native.py` builds a native standalone executable with PyInstaller (optional build tool: `pip install pyinstaller`; verified Windows local `fluidfly.exe` ~161 MB latest build (161,355,548 bytes) runs `version` 0.6.1 + `demo`; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS). On a machine without PyInstaller, offline `make` produces the zipapp, which requires a Python runtime. |
+| G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~0.9 MB, largest ~36 KB, no LFS. |
 | G0.4 surrogate backend zero downloads | PASS | `SurrogateSubstrate`/`surrogate_graph` used by all PR tests; no network access in test/CI path. |
 | G0.5 LICENSE, NOTICE, PROVENANCE, CONTRIBUTING, SECURITY | PASS | All present at repo root (`test_docs.py`). |
 | L1 every manifest entry has url, license, sha256, retrieval date | PASS | `data/manifest.yaml`: every file/repo entry has `url`, `license`, `sha256` (files), per-entry `retrieved` (YYYY-MM-DD) enforced by `tests/test_manifest.py::test_validation_requires_retrieval_date`. |
@@ -86,10 +86,10 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
 | E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
 | E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 187 tests) -> core 91.95% (2729/2968), overall 88.37% (4238/4796); CI `coverage` job in `pr.yml`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 188 tests) -> core 91.95% (2729/2968), overall 88.42% (4269/4828); CI `coverage` job in `pr.yml`. |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
-| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
+| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
 | Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
 | Z1 `make demo` headless metrics table | PASS | `make demo` / `scripts/ff.py demo` runs Gate 1, 3, 4, 5 headless demos and prints metrics tables; verified locally via `scripts/ff.py demo`. |
 | Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally and via zipapp; not yet independently verified by a fresh reader on a clean machine. |
@@ -147,13 +147,13 @@ native standalone executable via PyInstaller (`scripts/build_native.py`,
 `make native`, `scripts/smoke_native.py`; Windows onefile verified locally and
 CI `native-binary` matrix Ubuntu/Windows/macOS); native tracer kernel
 (`native/fast_tracers.c`, `scripts/build_fast_tracers.py`, `plugins/native_tracers.py`,
-bit-identical to pure Python, **16.3-17.5M tracer-steps/sec** latest repeated
+bit-identical to pure Python, **13-17.5M tracer-steps/sec** latest repeated
 runs vs pure-Python ~122k/s; CI `native-kernel` job + `tools/bench_tracers.py`
 Q4 floor PASS);
 coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
 CC BY attribution in README and compiled artifact headers; core content-identifier
-cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 187 tests
+cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 188 tests
 (coverage.py: core 91.95%, overall ~88.3%).
 
 ## Still open / blocked (explicit)

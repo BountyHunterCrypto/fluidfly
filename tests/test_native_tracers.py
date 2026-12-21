@@ -24,7 +24,7 @@ def _ensure_library():
         from scripts.build_fast_tracers import build
         build()
         return native_available()
-    except BaseException:
+    except Exception:
         return False
 
 
@@ -52,6 +52,37 @@ class NativeTracerTests(unittest.TestCase):
         self.assertEqual(ref.state_dict(), nat.state_dict())
         self.assertEqual(rra.state, rrb.state)
         self.assertEqual(rra.inc, rrb.inc)
+        # Diagnostics and restore mirror the reference contract.
+        self.assertEqual(ref.centroid_m(), nat.centroid_m())
+        self.assertAlmostEqual(ref.spread_m(), nat.spread_m(), places=12)
+        saved = nat.state_dict()
+        nat.restore([[0.0, 0.0, 0.0]] * n)
+        self.assertEqual(nat.state_dict(), [[0.0, 0.0, 0.0]] * n)
+        nat.restore(saved)
+        self.assertEqual(nat.state_dict(), saved)
+        with self.assertRaises(ValueError):
+            nat.restore(saved[:-1])
+        with self.assertRaises(ValueError):
+            nat.restore([[0.0, 0.0]] * n)
+
+    def test_native_step_validates_inputs(self):
+        from plugins.native_tracers import NativeTracerSystem
+        field = LBMField(6, 6, 6, 1.0, 0.05, 0.62)
+        field.initialize_equilibrium(1.0, 0.05, 0.0, 0.0)
+        nat = NativeTracerSystem(4, (6.0, 6.0, 6.0), RngStreams(42).get("agents"))
+        rng = RngStreams(43).get("bench")
+        with self.assertRaises(ValueError):
+            nat.step(field, 0.0, 0.01, rng)
+        with self.assertRaises(ValueError):
+            nat.step(field, float("nan"), 0.01, rng)
+        with self.assertRaises(ValueError):
+            nat.step(field, 0.05, -0.01, rng)
+        with self.assertRaises(ValueError):
+            nat.step(field, 0.05, float("inf"), rng)
+        with self.assertRaises(TypeError):
+            nat.step(field, 0.05, 0.01, object())  # type: ignore[arg-type]
+        with self.assertRaises(TypeError):
+            nat.step(object(), 0.05, 0.01, rng)  # type: ignore[arg-type]
 
     def test_native_throughput_above_python(self):
         from plugins.native_tracers import NativeTracerSystem

@@ -17,7 +17,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 ### Added
 
 - `scripts/build_native.py` (PyInstaller 6.22.3, Python 3.8-3.15): builds standalone native `dist/native/fluidfly(.exe)`; `scripts/smoke_native.py`; `make native` / `scripts/ff.py native`; CI `native-binary` matrix Ubuntu/Windows/macOS.
-- `native/fast_tracers.c` + `scripts/build_fast_tracers.py` (ziglang/gcc/clang) + `plugins/native_tracers.py` (ctypes): bit-identical PCG64/Acklam tracer kernel; measured **16.3-17.5M tracer-steps/sec** on repeated single-core runs (initial 5,770,835/s under load; Q4 1e6 floor PASS; pure-Python fallback ~122k/s). CI `native-kernel` job builds, runs `tests/test_native_tracers.py`, and runs `tools/bench_tracers.py`.
+- `native/fast_tracers.c` + `scripts/build_fast_tracers.py` (ziglang/gcc/clang) + `plugins/native_tracers.py` (ctypes): bit-identical PCG64/Acklam tracer kernel; measured **13-17.5M tracer-steps/sec** on repeated single-core runs (initial 5,770,835/s under load; Q4 1e6 floor PASS; pure-Python fallback ~122k/s). CI `native-kernel` job builds, runs `tests/test_native_tracers.py`, and runs `tools/bench_tracers.py`.
 - `tools/bench_tracers.py` reports both pure-Python and native rates and exits 0 when the floor is met.
 
 ## [0.6.0] - 2026-12-21 - Gate 6 hardening
@@ -25,7 +25,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 ### Added
 
 - **Offline executable:** `scripts/build_binary.py` builds `dist/fluidfly.pyz` (stdlib zipapp, embedded default params), `fluidfly_cli.py`, `make binary`, `make all` builds binary before tests/demo; `tests/test_binary.py`.
-- **Coverage gate:** `tools/coverage_check.py` (coverage.py) enforces core >= 80%, overall >= 60% (measured core 91.95%, overall 88.37% with 187 tests); `pr.yml` `coverage` job; `make coverage`.
+- **Coverage gate:** `tools/coverage_check.py` (coverage.py) enforces core >= 80%, overall >= 60% (measured core 91.95%, overall 88.42% with 188 tests); `pr.yml` `coverage` job; `make coverage`.
 - **Economy/evolution contracts (E3-E11):** named faucets/sinks + anti-idle rule, item wire format + overlap rules, five power tracks with counters, soft carrying capacity (no hard cap), novelty-driven exploration via `SparseKC`, genome-editing market items (no inventory), extinction/refugia/reseed behavior; `tests/test_game.py` expanded.
 - **Optional plugins (`plugins/`):** `genetics.py` (40 genes, ranges, mutation kernel, pleiotropy, delta-scaled plasticity), `items.py` (40 force-term items, `fluidfly-item-v1` wire format, additive/max/replace overlap, genome-editing pickup), `economy.py` (named faucets/sinks, anti-idle-farm, 40-item market), `power.py` (five tracks + hard counters), `reproduction.py` (soft carrying capacity, refugia, extinction manager), `exploration.py` (novelty-driven choice). Core never imports plugins. `tests/test_plugins.py` (14 tests), `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, and a PR gate step.
 - **Full CNS manifest (`full` profile):** verified SHA-256 + size + CC-BY-4.0 + per-entry `retrieved` date for MaleCNS v1.0 weights/annotations/neurotransmitters and BANC v888 meta and v3 edgelist; `retrieved` is now a required validated field for every file and repo entry. FlyWire v783 synapse and skeleton tables are not listed yet: network throttling stalled their streams, partial bytes were discarded, and no unverified hash was recorded.
@@ -33,7 +33,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - **Docs:** `docs/GATE6_SCHEME.md` covering plugins, full CNS data, and artifact config.
 - **Commercial/attribution:** `data.manifest.check_commercial`, `data/compile.py --commercial`, CC BY attribution header in compiled artifacts + README "Data attribution"; tests.
 - **Native executable:** optional PyInstaller build (`scripts/build_native.py`, `scripts/smoke_native.py`, `make native`, `scripts/ff.py native`) produces `dist/native/fluidfly(.exe)`; verified Windows onefile and built/smoke-tested on Ubuntu/Windows/macOS in CI.
-- **Native tracer kernel (Q4):** optional `native/fast_tracers.c` + `scripts/build_fast_tracers.py` + `plugins/native_tracers.py` (ctypes), bit-identical to pure Python; 16.3-17.5M tracer-steps/sec on repeated single-core runs (pure Python fallback ~122k/s). `tools/bench_tracers.py` exits 0 on the 1e6/s floor; CI `native-kernel` job builds, tests, and gates it. Build outputs are gitignored.
+- **Native tracer kernel (Q4):** optional `native/fast_tracers.c` + `scripts/build_fast_tracers.py` + `plugins/native_tracers.py` (ctypes), bit-identical to pure Python; 13-17.5M tracer-steps/sec on repeated single-core runs (pure Python fallback ~122k/s). `tools/bench_tracers.py` exits 0 on the 1e6/s floor; CI `native-kernel` job builds, tests, and gates it. Build outputs are gitignored.
 - **Benchmark:** `tools/bench_tracers.py` measures pure Python (~122k-135k/s) and the native kernel; Q4 1e6/s floor PASS with native kernel.
 - **CI:** PR gate builds/runs zipapp; coverage, `native-binary` (Ubuntu/Windows/macOS), and `native-kernel` jobs added; core content/plugin identifier test.
 

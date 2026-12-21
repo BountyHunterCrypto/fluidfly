@@ -29,7 +29,7 @@ FLOOR = 1_000_000.0
 def bench_python(count: int = 1000, ticks: int = 50):
     field = LBMField(6, 6, 6, 1.0, 0.05, 0.62)
     field.initialize_equilibrium(1.0, 0.05, 0.0, 0.0)
-    tracers = TracerSystem(count, (1000.0, 1000.0, 1000.0), derive_stream(42, "agents"))
+    tracers = TracerSystem(count, (6.0, 6.0, 6.0), derive_stream(42, "agents"))
     rng = derive_stream(42, "bench")
     t0 = time.perf_counter()
     for _ in range(ticks):

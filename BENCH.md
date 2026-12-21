@@ -48,13 +48,13 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 
 | Measurement | Result | Notes |
 |---|---|---|
-| Unit suite | 187 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
-| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95% (2729/2968), overall 88.37% (4238/4796) | Floors 80% / 60% PASS; CI `coverage` job added. |
+| Unit suite | 188 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95% (2729/2968), overall 88.42% (4269/4828) | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
 | Tracer throughput, pure Python (`tools/bench_tracers.py`) | ~121,841-134,584 tracer-steps/sec single core (1000 tracers x 50 ticks, Windows 11, Python 3.15.2) | Reference fallback; below 1e6 floor. |
-| Tracer throughput, native kernel (`native/fast_tracers.c` via ctypes) | **16.3-17.5M tracer-steps/sec** on repeated single-core runs (latest 17,505,991/s; 10,000 tracers x 200 ticks in 0.114 s; initial run 5,770,835/s under load) | Bit-identical to pure Python reference; Q4 floor 1,000,000 **PASS**. Built with zig cc (`pip install ziglang`) or gcc/clang. |
-| Native executable (PyInstaller 6.22.3) | `dist/native/fluidfly.exe` ~161 MB latest build (161,355,548 bytes; earlier 159,203,072 bytes); runs `version` 0.6.0 and `demo --ticks 5` | Verified locally on Windows; CI `native-binary` builds on Ubuntu/Windows/macOS. |
+| Tracer throughput, native kernel (`native/fast_tracers.c` via ctypes) | **13-17.5M tracer-steps/sec** on repeated single-core runs (latest 13,067,113/s; 10,000 tracers x 200 ticks in 0.114 s; initial run 5,770,835/s under load) | Bit-identical to pure Python reference; Q4 floor 1,000,000 **PASS**. Built with zig cc (`pip install ziglang`) or gcc/clang. |
+| Native executable (PyInstaller 6.22.3) | `dist/native/fluidfly.exe` ~161 MB latest build (161,355,548 bytes; earlier 159,203,072 bytes); runs `version` 0.6.1 and `demo --ticks 5` | Verified locally on Windows; CI `native-binary` builds on Ubuntu/Windows/macOS. |
 | Commercial filter | `--commercial` refuses CC-BY-NC manifest; passes current CC-BY/MIT manifest | `test_commercial_filter...`, `test_commercial_flag...`. |
 | Creature sim E-track | faucets/sinks, anti-idle, item wire format/overlap, 5 power tracks + counters, soft capacity, novelty exploration, genome edits, refugia/extinction | `tests/test_game.py` 13 tests. |
 

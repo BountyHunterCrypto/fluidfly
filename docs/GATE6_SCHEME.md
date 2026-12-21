@@ -331,7 +331,7 @@ python scripts/ff.py test                  # full local gate
   creature-sim adapter or a dedicated evolution host is left to adapters.
 - Q4 (1e6 tracer-steps/sec) is met by the optional bit-identical native kernel
   (`native/fast_tracers.c`, `plugins/native_tracers.py`, `scripts/build_fast_tracers.py`;
-  16.3-17.5M/s on repeated single-core runs, pure Python ~122k/s fallback), and
+  13-17.5M/s on repeated single-core runs, pure Python ~122k/s fallback), and
   the native PyInstaller executable (`scripts/build_native.py`) is wired into
   CI. MSI/PKG/DEB installers/tags, five consecutive CI runs, and independent A7
   verification remain open in `GATE_STATUS.md`. Native build outputs are

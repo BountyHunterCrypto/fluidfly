@@ -10,6 +10,7 @@ reference TracerSystem. Build with `python scripts/build_fast_tracers.py`.
 from __future__ import annotations
 
 import ctypes
+import math
 import sys
 from pathlib import Path
 from typing import List, Sequence, Tuple
@@ -66,6 +67,14 @@ class NativeTracerSystem:
     def step(self, field: LBMField, dt_s: float, diffusion_m2_s: float, rng: PCG64) -> None:
         if not isinstance(field, LBMField):
             raise TypeError("field must be an LBMField")
+        if not isinstance(dt_s, (int, float)) or isinstance(dt_s, bool) \
+                or not math.isfinite(float(dt_s)) or dt_s <= 0.0:
+            raise ValueError("dt_s must be finite and > 0")
+        if not isinstance(diffusion_m2_s, (int, float)) or isinstance(diffusion_m2_s, bool) \
+                or not math.isfinite(float(diffusion_m2_s)) or diffusion_m2_s < 0.0:
+            raise ValueError("diffusion_m2_s must be finite and >= 0")
+        if not isinstance(rng, PCG64):
+            raise TypeError("rng must be a core.math.PCG64")
         nfield = field.n
         ux = (ctypes.c_double * nfield)(*field.ux)
         uy = (ctypes.c_double * nfield)(*field.uy)
@@ -85,3 +94,36 @@ class NativeTracerSystem:
 
     def state_dict(self) -> List[List[float]]:
         return [[self._xs[i], self._ys[i], self._zs[i]] for i in range(self.count)]
+
+    def restore(self, positions: Sequence[Sequence[float]]) -> None:
+        """Restore positions from :meth:`state_dict` output."""
+        if len(positions) != self.count:
+            raise ValueError("position count does not match tracer population")
+        for i, pos in enumerate(positions):
+            if len(pos) != 3:
+                raise ValueError("each tracer position must have three coordinates")
+            self._xs[i] = float(pos[0])
+            self._ys[i] = float(pos[1])
+            self._zs[i] = float(pos[2])
+
+    def centroid_m(self) -> Tuple[float, float, float]:
+        """Arithmetic mean position in metres (non-periodic mean, diagnostic)."""
+        if self.count == 0:
+            return (0.0, 0.0, 0.0)
+        n = float(self.count)
+        return (sum(self._xs[i] for i in range(self.count)) / n,
+                sum(self._ys[i] for i in range(self.count)) / n,
+                sum(self._zs[i] for i in range(self.count)) / n)
+
+    def spread_m(self) -> float:
+        """RMS distance from the centroid in metres."""
+        if self.count == 0:
+            return 0.0
+        cx, cy, cz = self.centroid_m()
+        total = 0.0
+        for i in range(self.count):
+            dx = self._xs[i] - cx
+            dy = self._ys[i] - cy
+            dz = self._zs[i] - cz
+            total += dx * dx + dy * dy + dz * dz
+        return math.sqrt(total / self.count)
