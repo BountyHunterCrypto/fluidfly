@@ -62,8 +62,10 @@ python tools/bench_tracers.py -> 134,584 tracer-steps/sec (below 1e6 floor, exit
 - A7 independent fifth-adapter sign-off.
 - CC BY attribution header in event logs/snapshots/metric files (README and
   compiled data artifacts have it).
-- Full CNS manifest entries not fetched/hashed (MaleCNS v1.0, BANC v888, synapse
-  and skeleton tables); no license invented.
+- Full CNS manifest: MaleCNS v1.0 (weights/annotations/neurotransmitters) and
+  BANC v888 meta are recorded with SHA-256/license/retrieval date; FlyWire v783
+  synapses/skeleton tables remain pending hash verification, and the full
+  profile has not been pulled end to end here.
 - S6 mid-compile kill/resume test, S10 weekly verify observed run, S11 service
   account scoping, Q5 5 consecutive runs of six workflows, Z2 fresh-reader
   quickstart, Z5 native installers, Z6 release tags.

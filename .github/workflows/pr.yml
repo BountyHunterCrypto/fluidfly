@@ -26,6 +26,8 @@ jobs:
         run: python tools/gate1_demo.py
       - name: Gate 5 ports and adapters demo
         run: python tools/gate5_demo.py
+      - name: Gate 6 plugins demo (E1-E11)
+        run: python tools/gate6_plugins_demo.py
       - name: Offline zipapp binary build
         run: |
           python scripts/build_binary.py

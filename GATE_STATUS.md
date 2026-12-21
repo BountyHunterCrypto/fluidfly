@@ -13,8 +13,8 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
 | G0.4 surrogate backend zero downloads | PASS | `SurrogateSubstrate`/`surrogate_graph` used by all PR tests; no network access in test/CI path. |
 | G0.5 LICENSE, NOTICE, PROVENANCE, CONTRIBUTING, SECURITY | PASS | All present at repo root (`test_docs.py`). |
-| L1 every manifest entry has url, license, sha256, retrieval date | PARTIAL | `data/manifest.yaml` has url/license/sha256/size for all 6 files; retrieval date is recorded once at manifest top (`generated: 2026-12-20`) and in `PROVENANCE.md`, not per entry. |
-| L2 v630/v783 license verified as fetched, recorded true one | PARTIAL | FlyWire v783 files are recorded CC-BY-4.0 with URLs and SHA-256 (verified in bundle pull); no v630 entry exists in the manifest. No license is invented. |
+| L1 every manifest entry has url, license, sha256, retrieval date | PASS | `data/manifest.yaml`: every file/repo entry has `url`, `license`, `sha256` (files), per-entry `retrieved` (YYYY-MM-DD) enforced by `tests/test_manifest.py::test_validation_requires_retrieval_date`. |
+| L2 v630/v783 license verified as fetched, recorded true one | PARTIAL | FlyWire v783 files are recorded CC-BY-4.0 with URLs and SHA-256; no v630 entry exists in the manifest. No license is invented. |
 | L3 no GPL source compiled; CI asserts boundary | PARTIAL | Eon `fly-brain` (GPL-2.0-or-later) is cloned only into gitignored `bundle/` for optional subprocess use, never linked into core; purity gate asserts core imports. No dedicated GPL-boundary CI assertion yet. |
 | L4 `--commercial` refuses CC BY-NC entries | PASS | `data.manifest.check_commercial` + `data/compile.py --commercial`; `tests/test_manifest.py::test_commercial_filter_refuses_noncommercial_entries`, `tests/test_compile.py::test_commercial_flag_refuses_noncommercial_manifest`. |
 | L5 CC BY attribution in README and exported artifact headers | PARTIAL | README has a "Data attribution" section (CC BY 4.0 FlyWire citations); compiled `artifact.json` and shard `meta.json` carry the attribution header. Event logs, snapshots, and metric files do not yet carry the attribution header. |
@@ -152,8 +152,7 @@ cleanup/test. Total suite: 183 tests.
    read core source to follow `docs/ADAPTERS.md` and sign off.
 4. **L5 attribution on every export:** event logs/snapshots/metric files do not
    yet carry a CC BY header (compiled artifacts and README do).
-5. **Full CNS data entries (MaleCNS v1.0, BANC v888, synapse/skeleton tables):**
-   not in manifest because hashes not computed/verified; no invented licenses.
+5. **Full CNS data entries:** MaleCNS v1.0 (weights, annotations, neurotransmitters) and BANC v888 meta are now in `data/manifest.yaml` with recorded SHA-256/license/retrieval date; FlyWire v783 synapses and skeleton tables remain out of the manifest (hashes not verified here), and the full profile has not been pulled end to end in this session.
 6. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
    human/CI-history/release-tag actions remain.
 7. **P9 latency metric:** adapter web measures latency; core degradation latency
