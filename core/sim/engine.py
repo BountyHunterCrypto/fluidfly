@@ -35,7 +35,7 @@ from core.field import (
     check_tau,
 )
 from core.math import RngStreams
-from core.record import EventLog, InputTape, TapeError
+from core.record import ATTRIBUTION_TEXT, EventLog, InputTape, TapeError
 from core.scalar import ScalarField
 from .bus import EventBus
 
@@ -75,6 +75,7 @@ class Engine:
         self.last_cores: List[Dict[str, object]] = []
         self.diagnostics: Dict[str, Any] = self._make_diagnostics(0.0, 0.0, 0.0)
         self.bus.publish(0, "run_start", {
+            "attribution": ATTRIBUTION_TEXT,
             "seed": config.seed,
             "schema_version": config.schema_version,
             "grid": [config.grid.nx, config.grid.ny, config.grid.nz],

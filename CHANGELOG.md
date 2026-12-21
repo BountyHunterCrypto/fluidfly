@@ -12,6 +12,18 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - **Docs/tools/tests**: `docs/ADAPTERS.md`, `docs/GATE5_SCHEME.md`, `docs/GATE_REPORT_GATE5.md`; `tools/gate5_demo.py`; `tests/test_ports.py` (6), `tests/test_adapters.py` (7), `tests/test_game.py` (6); total suite **159 tests**. `scripts/ff.py gate5`, `Makefile gate5`, `pr.yml` runs Gate 5 demo.
 - **A-track**: A1/A2/A5 PASS; A7 PARTIAL (docs + fifth adapter + conformance test; independent external verification pending).
 
+## [0.6.2] - 2026-12-21 - Attribution headers on every export (L5)
+
+### Added
+
+- `core/record/attribution.py` `ATTRIBUTION_TEXT`; included in `run_start` event data, snapshot v2 wrappers, and metric sink headers/comments/metadata (stdout, CSV, JSONL, Parquet).
+- Tests: `test_attribution_header_on_event_log_snapshot_metrics`, snapshot attribution, metric header assertions.
+- Updated `adapters/game/README.md` to match the current E3-E11 implementation (soft capacity, novelty exploration, force-term items, no inventory, refugia/extinction).
+
+### Changed
+
+- Gate 1 event log SHA-256 updated to `20039a37...` (162,471 event bytes) due to attribution in `run_start`; twin determinism still byte-identical.
+
 ## [0.6.1] - 2026-12-21 - Native executable + native tracer kernel
 
 ### Added

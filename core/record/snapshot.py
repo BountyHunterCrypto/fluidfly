@@ -20,6 +20,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+from .attribution import ATTRIBUTION_TEXT
+
 __all__ = [
     "SNAPSHOT_FORMAT_VERSION",
     "SnapshotError",
@@ -85,8 +87,9 @@ def migrate_snapshot(wrapper: Any) -> Tuple[Dict[str, Any], List[str]]:
             raise SnapshotError("snapshot v1 requires a state object")
         data["state_hash"] = state_sha256(state)
         data["hash_algorithm"] = "sha256"
+        data["attribution"] = ATTRIBUTION_TEXT
         data["format_version"] = 2
-        steps.append("v1->v2: added state_hash and hash_algorithm fields")
+        steps.append("v1->v2: added state_hash, hash_algorithm, and attribution fields")
         version = 2
 
     if version == 2:
@@ -106,6 +109,7 @@ def make_snapshot(engine) -> Dict[str, Any]:
     return {
         "format_version": SNAPSHOT_FORMAT_VERSION,
         "hash_algorithm": "sha256",
+        "attribution": ATTRIBUTION_TEXT,
         "state_hash": state_sha256(state),
         "state": state,
     }

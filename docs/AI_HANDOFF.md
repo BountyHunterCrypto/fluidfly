@@ -12,7 +12,7 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
 **Current state:** Gates 1-5 are complete; Gate 6 hardening is complete except
 pending FlyWire verified manifest entries and external/release sign-offs
-(188 unit tests; coverage core 91.95% / overall 88.42%).
+(188 unit tests; coverage core 91.96% / overall 88.42%).
 Gate 6 implemented: optional `plugins/` (economy, genetics, items, power,
 reproduction, exploration, plus native tracer accelerator; E1-E11), verified
 `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire v783
@@ -213,7 +213,7 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   `plugins/native_tracers.py`, `tests/test_native_tracers.py`, `make native-kernel`;
   bit-identical to Python reference, **13-17.5M tracer-steps/sec** on repeated
   single-core runs, initial 5.77M/s under load; Q4 floor PASS; CI `native-kernel`
-  job); coverage gate (`tools/coverage_check.py`, measured core 91.95% /
+  job); coverage gate (`tools/coverage_check.py`, measured core 91.96% /
   overall 88.42%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
   CC BY attribution in README and compiled artifacts; tracer benchmark
   (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
@@ -357,7 +357,7 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       kernel (13-17.5M/s repeated runs; initial 5.77M/s under load; pure Python
       fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.
 - [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README
-      and compiled artifacts; coverage tooling (core 91.95%, overall 88.42%);
+      and compiled artifacts; coverage tooling (core 91.96%, overall 88.42%);
       offline zipapp; native PyInstaller executable + CI native-binary matrix.
 - [ ] CC BY attribution in event logs/snapshots/metric files; MSI/PKG/DEB
       installers and tags; 5-run workflow evidence; independent A7 verification.

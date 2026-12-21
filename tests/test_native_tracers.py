@@ -6,6 +6,7 @@ import sys
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -24,8 +25,18 @@ def _ensure_library():
         from scripts.build_fast_tracers import build
         build()
         return native_available()
-    except Exception:
+    except (Exception, SystemExit):
+        # build() raises SystemExit when no compiler is available; skip cleanly.
         return False
+
+
+class NativeSkipTests(unittest.TestCase):
+    def test_missing_library_and_missing_compiler_skips_cleanly(self):
+        # build() raises SystemExit when no compiler is available; this must
+        # become a clean skip, not an error in the 3x3 CI matrix.
+        with mock.patch("plugins.native_tracers.native_available", return_value=False), \
+                mock.patch("scripts.build_fast_tracers.build", side_effect=SystemExit("no compiler")):
+            self.assertFalse(_ensure_library())
 
 
 class NativeTracerTests(unittest.TestCase):

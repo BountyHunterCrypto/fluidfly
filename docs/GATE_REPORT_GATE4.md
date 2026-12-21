@@ -55,7 +55,7 @@ Previous reports: `docs/GATE_REPORT.md` (Gate 2), `docs/GATE_REPORT_GATE3.md` (G
 ```text
 python tools/check_core_purity.py -> core purity: OK (31 files scanned, zero forbidden imports)
 python -m unittest discover -s tests -> Ran 140 tests ... OK
-python tools/gate1_demo.py -> GATE 1 OK (log sha256 250a6458..., state sha256 931cd3c64776d6e0...)
+python tools/gate1_demo.py -> GATE 1 OK (log sha256 20039a37..., state sha256 931cd3c64776d6e0...)
 python tools/gate3_demo.py -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py -> R-track baselines: OK (parity 0.9906)
 python tools/gate4_demo.py -> GATE 4 OK: tape replay and snapshots verified

@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, TextIO
 
+from core.record import ATTRIBUTION_TEXT
 from core.record.metrics import MetricSample
 
 __all__ = [
@@ -54,6 +55,7 @@ class StdoutMetricSink:
     def __init__(self, stream: Optional[TextIO] = None) -> None:
         self.stream = stream if stream is not None else sys.stdout
         self.written = 0
+        self.stream.write(f"# attribution: {ATTRIBUTION_TEXT}\n")
 
     def write(self, samples: Sequence[MetricSample]) -> None:
         for s in samples:
@@ -71,6 +73,7 @@ class CsvMetricSink:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._fh = self.path.open("w", newline="", encoding="utf-8")
+        self._fh.write(f"# attribution: {ATTRIBUTION_TEXT}\n")
         self._writer = csv.writer(self._fh, lineterminator="\n")
         self._writer.writerow(["tick", "name", "value"])
         self.written = 0
@@ -95,6 +98,8 @@ class JsonlMetricSink:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._fh = self.path.open("w", encoding="utf-8", newline="\n")
         self.written = 0
+        header = {"attribution": ATTRIBUTION_TEXT, "kind": "header"}
+        self._fh.write(json.dumps(header, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n")
 
     def write(self, samples: Sequence[MetricSample]) -> None:
         for s in samples:
@@ -129,8 +134,7 @@ class ParquetMetricSink:
         except ModuleNotFoundError as exc:
             raise RuntimeError("ParquetMetricSink requires optional dependency pyarrow") from exc
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        table = pa.Table.from_pylist(
-            self.rows,
-            schema=pa.schema([("tick", pa.int64()), ("name", pa.string()), ("value", pa.float64())]),
-        )
+        schema = pa.schema([("tick", pa.int64()), ("name", pa.string()), ("value", pa.float64())])
+        schema = schema.with_metadata({b"attribution": ATTRIBUTION_TEXT.encode("utf-8")})
+        table = pa.Table.from_pylist(self.rows, schema=schema)
         pq.write_table(table, str(self.path))

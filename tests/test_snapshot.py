@@ -53,6 +53,7 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(path.name, ref["address"] + ".json")
             blob = path.read_bytes()
             self.assertNotIn(b"timestamp", blob)
+            self.assertIn(b"attribution", blob)
             # Content-addressed: writing the same state twice yields the same file.
             ref2 = store.write(eng)
             self.assertEqual(ref["address"], ref2["address"])

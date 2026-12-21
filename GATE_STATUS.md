@@ -17,7 +17,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | L2 v630/v783 license verified as fetched, recorded true one | PARTIAL | FlyWire v783 files are recorded CC-BY-4.0 with URLs and SHA-256; no v630 entry exists in the manifest. No license is invented. |
 | L3 no GPL source compiled; CI asserts boundary | PARTIAL | Eon `fly-brain` (GPL-2.0-or-later) is cloned only into gitignored `bundle/` for optional subprocess use, never linked into core; purity gate asserts core imports. No dedicated GPL-boundary CI assertion yet. |
 | L4 `--commercial` refuses CC BY-NC entries | PASS | `data.manifest.check_commercial` + `data/compile.py --commercial`; `tests/test_manifest.py::test_commercial_filter_refuses_noncommercial_entries`, `tests/test_compile.py::test_commercial_flag_refuses_noncommercial_manifest`. |
-| L5 CC BY attribution in README and exported artifact headers | PARTIAL | README has a "Data attribution" section (CC BY 4.0 FlyWire citations); compiled `artifact.json` and shard `meta.json` carry the attribution header. Event logs, snapshots, and metric files do not yet carry the attribution header. |
+| L5 CC BY attribution in README and exported artifact headers | PASS | README "Data attribution" section; `run_start` event includes `attribution`; snapshot v2 wrapper includes `attribution`; metric sinks emit attribution header/comment/metadata (stdout, CSV, JSONL, Parquet); compiled `artifact.json` and shard `meta.json` include attribution. `tests/test_docs.py::test_attribution_header_on_event_log_snapshot_metrics`, `test_metrics.py`, `test_snapshot.py`. |
 | L6 no franchise name in identifiers | PASS | No franchise identifiers in repo; generic terms only. |
 | L7 no decompiled binary / scraped art or audio | PASS | Repo contains original source/text only; no binaries or art assets. |
 | L8 no telemetry, no key required, no phone-home | PASS | Core forbids network imports; no telemetry or keys in tree; data scripts fetch only manifest URLs. |
@@ -86,7 +86,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
 | E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
 | E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 188 tests) -> core 91.95% (2729/2968), overall 88.42% (4269/4828); CI `coverage` job in `pr.yml`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 188 tests) -> core 91.96% (2729/2968), overall 88.42% (4269/4828); CI `coverage` job in `pr.yml`. |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
 | Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
@@ -154,15 +154,13 @@ coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
 CC BY attribution in README and compiled artifact headers; core content-identifier
 cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 188 tests
-(coverage.py: core 91.95%, overall ~88.3%).
+(coverage.py: core 91.96%, overall ~88.3%).
 
 ## Still open / blocked (explicit)
 
 1. **A7 independent fifth-adapter verification:** needs a person who has not
    read core source to follow `docs/ADAPTERS.md` and sign off.
-2. **L5 attribution on every export:** event logs/snapshots/metric files do not
-   yet carry a CC BY header (compiled artifacts and README do).
-3. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
+2. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
    `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab
    `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
    (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest yet:
@@ -171,11 +169,11 @@ cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 188 tests
    `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS/BANC
    compile adapters are not written (`compile.py` reads FlyWire v783 columns),
    and the `full` profile has not been pulled end to end here.
-4. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
+3. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
    human/CI-history/release-tag actions remain.
-5. **P9 latency metric:** adapter web measures latency; core degradation latency
+4. **P9 latency metric:** adapter web measures latency; core degradation latency
    curve not formalized.
-6. **Native build tools are optional dependencies:** PyInstaller for native exe
+5. **Native build tools are optional dependencies:** PyInstaller for native exe
    and ziglang/gcc/clang for the native tracer kernel; both are wired into CI
    jobs, never core dependencies. On a machine without them, offline `make`
    still builds the zipapp and pure-Python core runs at ~122k tracer-steps/s.

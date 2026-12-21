@@ -120,8 +120,9 @@ class SinkTests(unittest.TestCase):
         out.write(self.samples)
         out.flush()
         lines = buf.getvalue().splitlines()
-        self.assertEqual(len(lines), 3)
-        self.assertEqual(lines[0], "1,cfl,0.25")
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(lines[0].startswith("# attribution:"))
+        self.assertEqual(lines[1], "1,cfl,0.25")
 
     def test_csv_and_jsonl_sinks(self):
         with tempfile.TemporaryDirectory() as td:
@@ -132,9 +133,10 @@ class SinkTests(unittest.TestCase):
             sink.close()
             with csv_path.open(newline="", encoding="utf-8") as fh:
                 rows = list(csv.reader(fh))
-            self.assertEqual(rows[0], ["tick", "name", "value"])
-            self.assertEqual(len(rows), 4)
-            self.assertEqual(rows[1][1], "cfl")
+            self.assertTrue(rows[0][0].startswith("# attribution:"))
+            self.assertEqual(rows[1], ["tick", "name", "value"])
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(rows[2][1], "cfl")
 
             jsonl_path = Path(td) / "metrics.jsonl"
             jsink = JsonlMetricSink(jsonl_path)
@@ -142,8 +144,11 @@ class SinkTests(unittest.TestCase):
             jsink.flush()
             jsink.close()
             lines = jsonl_path.read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(lines), 3)
-            obj = json.loads(lines[0])
+            self.assertEqual(len(lines), 4)
+            header = json.loads(lines[0])
+            self.assertEqual(header["kind"], "header")
+            self.assertIn("attribution", header)
+            obj = json.loads(lines[1])
             self.assertEqual(obj, {"name": "cfl", "tick": 1, "value": 0.25})
 
     def test_parquet_sink_when_pyarrow_available(self):
@@ -160,6 +165,7 @@ class SinkTests(unittest.TestCase):
             table = pq.read_table(path)
             self.assertEqual(table.num_rows, 3)
             self.assertEqual(table.column("name").to_pylist(), ["cfl", "pressure_residual", "cfl"])
+            self.assertIn(b"attribution", table.schema.metadata or {})
             del table
 
 
