@@ -49,24 +49,24 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Measurement | Result | Notes |
 |---|---|---|
 | Unit suite | 187 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
-| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95%, overall 88.37% | Floors 80% / 60% PASS; CI `coverage` job added. |
+| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95% (2729/2968), overall 88.37% (4238/4796) | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
-| Tracer throughput, pure Python (`tools/bench_tracers.py`) | ~121,841–134,584 tracer-steps/sec single core (1000 tracers x 50 ticks, Windows 11, Python 3.15.2) | Reference fallback; below 1e6 floor. |
-| Tracer throughput, native kernel (`native/fast_tracers.c` via ctypes) | **5,770,835 tracer-steps/sec** single core (10,000 tracers x 200 ticks in 0.347 s) | Bit-identical to pure Python reference; Q4 floor 1,000,000 **PASS**. Built with zig cc (`pip install ziglang`) or gcc/clang. |
+| Tracer throughput, pure Python (`tools/bench_tracers.py`) | ~121,841-134,584 tracer-steps/sec single core (1000 tracers x 50 ticks, Windows 11, Python 3.15.2) | Reference fallback; below 1e6 floor. |
+| Tracer throughput, native kernel (`native/fast_tracers.c` via ctypes) | **16.3-17.5M tracer-steps/sec** on repeated single-core runs (latest 17,505,991/s; 10,000 tracers x 200 ticks in 0.114 s; initial run 5,770,835/s under load) | Bit-identical to pure Python reference; Q4 floor 1,000,000 **PASS**. Built with zig cc (`pip install ziglang`) or gcc/clang. |
 | Native executable (PyInstaller 6.22.3) | `dist/native/fluidfly.exe` 159,203,072 bytes; runs `version` and `demo --ticks 5` | Verified locally on Windows; CI `native-binary` builds on Ubuntu/Windows/macOS. |
 | Commercial filter | `--commercial` refuses CC-BY-NC manifest; passes current CC-BY/MIT manifest | `test_commercial_filter...`, `test_commercial_flag...`. |
 | Creature sim E-track | faucets/sinks, anti-idle, item wire format/overlap, 5 power tracks + counters, soft capacity, novelty exploration, genome edits, refugia/extinction | `tests/test_game.py` 13 tests. |
 
-## Gate 6 target (not yet measured)
+## Gate 6 Q4 target and measurement method
 
-The project brief sets a performance floor of **1,000,000 tracer-steps per second on a single core**, recorded here and not regressed. Gate 2 does not implement tracer advection, so no tracer-step number is claimed yet. When Gate 3 lands, add:
+The project brief sets a performance floor of **1,000,000 tracer-steps per second on a single core**, recorded here and not regressed. Measured with:
 
 ```text
 tracer_steps_per_second = (n_agents * n_ticks) / elapsed_seconds
 ```
 
-with Python version, hardware, and whether an optimized extension is used recorded. Pure Python is not expected to reach the floor without an optimized backend; that is a known Gate 6 risk, not a hidden claim.
+Status: **PASS with the optional native kernel** (`native/fast_tracers.c`, loaded via `plugins/native_tracers.py` ctypes; 10,000 tracers x 200 ticks, Windows 11, Python 3.15.2, zig cc). Pure Python remains the reference fallback at ~122k-135k tracer-steps/sec and is below the floor by design; the native kernel is bit-identical to the pure-Python reference (`tests/test_native_tracers.py`) and is regression-gated in the CI `native-kernel` job (`tools/bench_tracers.py` exits non-zero below 1e6/s).
 
 ## Benchmark hygiene
 
