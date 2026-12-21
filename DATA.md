@@ -38,6 +38,7 @@ Each `files` entry:
 | `id` | Stable key used by `--id` and logs |
 | `url` | Direct download URL |
 | `license` | SPDX-style identifier or short form |
+| `retrieved` | ISO date (`YYYY-MM-DD`) the bytes were fetched and hashed (required per entry) |
 | `sha256` | 64 lowercase hex characters; verified before use |
 | `size_bytes` | Expected byte count |
 | `minconf` | Minimum confidence threshold used by the compiler (0.0 if not applicable) |
@@ -47,7 +48,7 @@ Each `files` entry:
 | `subdir`, `filename` | Destination path under the bundle root |
 | `notes` | Human context |
 
-Each `repos` entry: `id`, `url`, `ref`, `license`, `profiles`, `dest`, `notes`. Repos are cloned with git when available, otherwise fetched as GitHub tarballs.
+Each `repos` entry: `id`, `url`, `ref`, `license`, `retrieved`, `profiles`, `dest`, `notes`. Repos are cloned with git available, otherwise fetched as GitHub tarballs.
 
 ## Profiles
 
@@ -55,8 +56,8 @@ Each `repos` entry: `id`, `url`, `ref`, `license`, `profiles`, `dest`, `notes`. 
 |---|---|---|---:|
 | `minimal` | Eon connectivity Parquet + neuron CSV | none | 104 MB |
 | `core` | `minimal` + Shiu neuron list + FlyWire proofread connections + root IDs + annotations | Eon `fly-brain`, Shiu `Drosophila_brain_model` | 1.77 GB including repos (992.5 MB raw files) |
-| `full` | `core` (Phase 6 adds synapse/skeleton/CNS entries) | `core` + FlyGym, FlyBody, Flyvis, FlyControl | Phase 6 |
-| `repos` | none | all six repos | Phase 6 |
+| `full` | `core` + MaleCNS v1.0 weights/annotations/neurotransmitters + BANC v888 meta/edgelist | `core` + FlyGym, FlyBody, Flyvis, FlyControl | ~2.52 GB raw files (scratch only); FlyWire synapse/skeleton pending |
+| `repos` | none | all six repos | scratch only |
 
 ## Fetch behavior
 
@@ -92,7 +93,14 @@ artifact.json SHA-256 = 1f7053dcb0ee33b9043747150c98d4b024fa1bdfee651157f0ad79d4
 
 ## Why the core bundle is only ~1 GB of raw data
 
-The 9.5 GB FlyWire synapse table, 5.4 GB skeleton parquet, MaleCNS v1.0 (brain + VNC), and BANC v888 (brain + VNC) are the Phase 6 sources for the `full-cns` backend and full compile. They are not needed to establish Gate 1/2 determinism and are deliberately not pulled into the current core profile. When added to the manifest, they get the same treatment: stream, hash, compile, prune.
+The full CNS sources are now listed in `data/manifest.yaml` under the `full` profile with verified SHA-256 hashes, licenses, and per-entry retrieval dates:
+
+- MaleCNS v1.0 (CC BY 4.0): `connectome-weights-male-cns-v1.0-minconf-0.5.feather` (1.05 GB), body annotations (14.5 MB), predicted neurotransmitters (43.3 MB).
+- BANC v888 (CC BY 4.0): `banc_888_meta.feather` (57.6 MB) and `banc_888_edgelist_simple_v3.feather` (359 MB).
+
+They are not needed to establish Gate 1/2 determinism and are deliberately excluded from the `minimal`/`core` profiles. Pull the `full` profile only on scratch or cloud disk, then stream, verify, compile, and prune. The FlyWire v783 synapse tables (canonical Zenodo `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab `fafb_783_synapses.parquet` 2.04 GB), the FlyWire skeleton table (`sk_lod1_783_healed_ds2.parquet` 5.36 GB), the 13.06 GB MaleCNS synapse-point table, and the 19.73 GB BANC v888 per-synapse table are **not** in the manifest yet: network throttling prevented a complete verified SHA-256 stream, so no unverified hash was recorded. See `docs/GATE6_SCHEME.md`.
+
+`brain.full_cns_artifact` in the config selects a compiled CSR artifact directory for the `full-cns` backend; `data/compile.py` currently reads the FlyWire v783 Parquet schema.
 
 ## Licenses and attribution
 

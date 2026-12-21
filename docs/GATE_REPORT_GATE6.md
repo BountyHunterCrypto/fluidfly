@@ -19,7 +19,52 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
 - `docs/ADAPTERS.md`, `tools/gate5_demo.py`, `tests/test_ports.py`,
   `tests/test_adapters.py`, `tests/test_game.py`.
 
-### Gate 6 hardening (this pass)
+### Gate 6 items 1-2 (plugins and full CNS data)
+
+- **Optional plugins (`plugins/`, never imported by core):**
+  - `genetics.py`: 40-gene `Genome` with explicit ranges, `random`, `mutate`,
+    `with_gene`, `to_dict`/`from_dict`; `PleiotropyTable` (many-to-many,
+    10 traits); `plasticity_cost = coeff * sum(|delta|)` and `plasticity_step`
+    returning `(genome, cost)` (E5, E10).
+  - `items.py`: 40-item `ITEM_CATALOG`, every item a force term with
+    `fluidfly-item-v1` wire format and `additive`/`max`/`replace` overlap;
+    `apply_item_to_genome` edits one gene, no inventory (E4, E9).
+  - `economy.py`: named faucets (`forage`, `delivery`, `market_sale`,
+    `refugia_grant`) and sinks (`metabolism`, `market_purchase`, `plasticity`,
+    `upkeep`); `AntiIdleFarm` diminishing returns; `Market.buy` spends and edits
+    genome (E3).
+  - `power.py`: five tracks (`locomotion`, `foraging`, `defense`, `social`,
+    `cognition`) each with a named hard counter (`entanglement`, `starvation`,
+    `predation`, `isolation`, `overload`); countered track has effective level 0
+    (E7).
+  - `reproduction.py`: soft logistic `CarryingCapacity` with positive floor (no
+    hard cap), bounded `Refugia`, `ExtinctionManager` with explicit
+    clade-at-zero extinction and refugia-only reseed (E6, E11).
+  - `exploration.py`: `NoveltyExplorer` visit-count novelty with weighted
+    neighbor choice and no hardcoded waypoints (E8).
+  - Tests: `tests/test_plugins.py` (14 tests). Demo:
+    `tools/gate6_plugins_demo.py` (AST-scans core for plugin imports and prints
+    `GATE 6 PLUGINS OK`); wired into `scripts/ff.py test/demo/gate6`,
+    `Makefile gate6`, and the `pr.yml` gate job.
+- **Full CNS manifest (`full` profile):** verified full-stream SHA-256,
+  `Content-Length`-checked size, CC-BY-4.0 license, and per-entry `retrieved`
+  date for `malecns_v1_0_connectome_weights` (1,051,241,946 bytes),
+  `malecns_v1_0_annotations` (14,483,314), `malecns_v1_0_neurotransmitters`
+  (43,282,834), `banc_v888_meta` (57,550,730), and `banc_v888_edgelist_v3`
+  (359,161,658). `data/manifest.py` now requires and validates `retrieved` for
+  every file and repo entry; `tests/test_manifest.py` covers the new entries and
+  profile isolation.
+- **`brain.full_cns_artifact`:** optional schema-v3 string (default `""`), only
+  valid with `brain.backend == "full-cns"`; `Engine` loads a compiled CSR
+  artifact directory via `load_compiled_artifact` (shard 0); missing path raises
+  `FileNotFoundError`; non-`full-cns` backend with a path raises `ConfigError`.
+  `params/fluidfly-1.0.json` and `docs/PARAMETERS.md` updated;
+  `tests/test_brain.py::test_engine_full_cns_loads_artifact_from_config`,
+  `tests/test_config.py`.
+- **Docs:** `docs/GATE6_SCHEME.md` documents both items; README, DATA.md,
+  PROVENANCE.md, GATE_STATUS.md, CHANGELOG.md, AI_HANDOFF.md updated.
+
+### Gate 6 hardening
 
 - **E3-E11 contracts** in `adapters/game/creature_sim.py`:
   - named faucets/sinks + anti-idle-farm diminishing returns;
@@ -36,21 +81,24 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
   `make all` builds binary first; `tests/test_binary.py` runs `version` and
   `demo --ticks 5`.
 - **Coverage gate:** `tools/coverage_check.py` via coverage.py; measured
-  **core 91.95% / overall 88.34%** (floors 80/60); `pr.yml` coverage job.
+  **core 91.95% (2729/2968) / overall 88.36% (4197/4750)** (floors 80/60);
+  `pr.yml` coverage job.
 - **Commercial/attribution:** `data.manifest.check_commercial`,
   `data/compile.py --commercial`, README "Data attribution", attribution field
   in `artifact.json` and shard `meta.json`; tests.
 - **Benchmark:** `tools/bench_tracers.py`: **134,584 tracer-steps/sec** single
   core pure Python; Q4 1e6 floor **not met** (recorded in BENCH.md).
-- **CI:** PR gate now also builds/runs zipapp; coverage job added; 183 tests.
+- **CI:** PR gate also runs Gate 6 plugins demo, builds/runs zipapp; coverage
+  job added; 185 tests.
 
 ## Verification
 
 ```text
 python tools/check_core_purity.py -> OK (31 files, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 183 tests ... OK
-python tools/coverage_check.py -> core 91.95%, overall 88.34%, coverage OK
-python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, baselines, params docs, size all pass
+python -m unittest discover -s tests -> Ran 185 tests ... OK
+python tools/coverage_check.py -> core 91.95% (2729/2968), overall 88.36% (4197/4750), coverage OK
+python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
+python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
 python scripts/ff.py binary -> dist/fluidfly.pyz built and runs
 python tools/bench_tracers.py -> 134,584 tracer-steps/sec (below 1e6 floor, exit 1 by design)
 ```
@@ -63,9 +111,15 @@ python tools/bench_tracers.py -> 134,584 tracer-steps/sec (below 1e6 floor, exit
 - CC BY attribution header in event logs/snapshots/metric files (README and
   compiled data artifacts have it).
 - Full CNS manifest: MaleCNS v1.0 (weights/annotations/neurotransmitters) and
-  BANC v888 meta are recorded with SHA-256/license/retrieval date; FlyWire v783
-  synapses/skeleton tables remain pending hash verification, and the full
-  profile has not been pulled end to end here.
+  BANC v888 (meta, v3 edgelist) are recorded with verified SHA-256, license, and
+  per-entry retrieval date. FlyWire v783 synapse tables (`flywire_synapses_783.feather`
+  9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
+  (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest: network
+  throttling stalled their streams, partial bytes were discarded, and no
+  unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
+  `synapses_v3_enriched.parquet` (19.73 GB) are also not listed.
+- MaleCNS/BANC compile adapters are not written (`data/compile.py` reads FlyWire
+  v783 columns); the `full` profile has not been pulled end to end here.
 - S6 mid-compile kill/resume test, S10 weekly verify observed run, S11 service
   account scoping, Q5 5 consecutive runs of six workflows, Z2 fresh-reader
   quickstart, Z5 native installers, Z6 release tags.

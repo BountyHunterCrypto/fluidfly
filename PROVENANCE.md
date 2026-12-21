@@ -35,13 +35,30 @@ Dataset citations:
 | `flyvis` | https://github.com/TuragaLab/flyvis.git | MIT | Optional visual system model. |
 | `flycontrol` | https://github.com/THU-NeuroML/FlyControl.git | Apache-2.0 | Optional connectome-plus-interface reference. |
 
-## Planned Gate 6 sources (not in the current manifest yet)
+## Gate 6 full-profile sources (verified 2026-12-21)
 
-These are documented now so nobody assumes they are already verified or pulled. Each will be added to `data/manifest.yaml` only after its SHA-256 is computed and verified.
+These entries live in `data/manifest.yaml` under `profiles: [full]` with a verified full-file SHA-256, `Content-Length`-checked size, license, and per-entry `retrieved` date. They are streamed to scratch, never committed.
 
-- MaleCNS v1.0 (CC BY 4.0), https://male-cns.janelia.org/download/ — weights, annotations, neurotransmitters, synapse points, skeletons, Neo4j.
-- BANC v888 (CC BY 4.0), https://doi.org/10.7910/DVN/7WTH1N — edgelists, meta, synapse tables, skeletons, meshes.
-- FlyWire v783 `flywire_synapses_783.feather` (9.5 GB, CC BY 4.0) and `sk_lod1_783_healed_ds2.parquet` (5.4 GB, CC BY 4.0).
+| ID | Source URL | License | Bytes | SHA-256 | Handling |
+|---|---|---|---:|---|---|
+| `malecns_v1_0_connectome_weights` | https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0-minconf-0.5.feather | CC BY 4.0 | 1,051,241,946 | `e35da783d1c686b2b58b3b87cd6a403ae43bfcfba8bff28e08ef752c1a56afc1` | Streamed and hashed; MaleCNS v1.0 connection weights (minconf 0.5). |
+| `malecns_v1_0_annotations` | https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-annotations-male-cns-v1.0-minconf-0.5.feather | CC BY 4.0 | 14,483,314 | `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2` | Streamed and hashed; MaleCNS v1.0 body annotations. |
+| `malecns_v1_0_neurotransmitters` | https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-neurotransmitters-male-cns-v1.0.feather | CC BY 4.0 | 43,282,834 | `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621` | Streamed and hashed; MaleCNS v1.0 predicted transmitters. |
+| `banc_v888_meta` | https://storage.googleapis.com/lee-lab_brain-and-nerve-cord-fly-connectome/compiled_data/banc_888/banc_888_meta.feather | CC BY 4.0 | 57,550,730 | `60a7c2252841c9f05aef0803c84bc3be7802b211f6bd2a40cef123ee3ad6265f` | Streamed and hashed; BANC v888 per-neuron metadata. |
+| `banc_v888_edgelist_v3` | https://storage.googleapis.com/lee-lab_brain-and-nerve-cord-fly-connectome/compiled_data/banc_888/banc_888_edgelist_simple_v3.feather | CC BY 4.0 | 359,161,658 | `8c296e946f3c69a8c7222f30ad75fa8a98eeb189124fec6df829c9125f4be64b` | Streamed and hashed; BANC v888 v3 neuron-to-neuron edgelist. |
+
+Dataset citations:
+
+- MaleCNS v1.0: Berg S. et al. (2026) *Sexual dimorphism in the complete Drosophila male central nervous system connectome.* Cell 189(18):5504-5526.e15. doi:10.1016/j.cell.2026.08.015. CC BY 4.0 per https://male-cns.janelia.org/download/.
+- BANC v888: Bates A.S. et al. (2026) *Distributed control circuits across a brain-and-cord connectome.* Nature. doi:10.1038/s41586-026-10735-w. Data CC BY 4.0 via Harvard Dataverse doi:10.7910/DVN/7WTH1N and the Lee Lab GCS bucket. The GCS bucket is mutable; the manifest SHA-256 pins the retrieved bytes.
+
+## Still unverified / not in the manifest
+
+These were considered but no unverified hash was recorded:
+
+- Zenodo 10676866 `flywire_synapses_783.feather` (9,492,998,242 bytes, CC BY 4.0) and the harmonized Lee Lab `compiled_data/fafb_783/fafb_783_synapses.parquet` (2,043,922,885 bytes, CC BY 4.0): network throttling stalled the streams; an early partial attempt at 70,235,992 bytes was discarded and no unverified hash was recorded.
+- Zenodo 10877326 `sk_lod1_783_healed_ds2.parquet` (5,355,543,468 bytes, CC BY 4.0): a partial Range download reached 512 MiB before throttling stalled it; the scratch file was deleted and no unverified hash was recorded.
+- MaleCNS `syn-points-male-cns-v1.0-minconf-0.5.feather` (13.06 GB, CC BY 4.0) and BANC v888 `banc_888_synapses_v3_enriched.parquet` (19.73 GB, CC BY 4.0).
 - Shiu et al. raw simulation outputs, Edmond doi:10.17617/3.CZODIW (4.2 GB).
 - FlyBody Figshare datasets, doi:10.25378/janelia.25309105.
 

@@ -162,8 +162,21 @@ verified, compiled, and pruned.
 | `malecns_v1_0_neurotransmitters` | MaleCNS v1.0 predicted transmitters | 43,282,834 | CC-BY-4.0 | 2026-12-21 |
 | `banc_v888_meta` | BANC v888 per-neuron metadata | 57,550,730 | CC-BY-4.0 | 2026-12-21 |
 | `banc_v888_edgelist_v3` | BANC v888 neuron-to-neuron edgelist (v3) | 359,161,658 | CC-BY-4.0 | 2026-12-21 |
-| `flywire_v783_synapses` | FlyWire v783 per-synapse table (Zenodo 10676866) | 9,492,998,242 | CC-BY-4.0 | 2026-12-21 |
-| `flywire_v783_skeletons` | FlyWire v783 healed LOD1 skeletons (Zenodo 10877326) | 5,355,543,468 | CC-BY-4.0 | 2026-12-21 |
+
+**Still pending (not in manifest, no unverified hash recorded):**
+
+- FlyWire v783 synapse tables: canonical Zenodo 10676866
+  `flywire_synapses_783.feather` (9,492,998,242 bytes, CC BY 4.0) and the
+  harmonized Lee Lab `compiled_data/fafb_783/fafb_783_synapses.parquet`
+  (2,043,922,885 bytes, CC BY 4.0). An early partial stream of the Zenodo file
+  (70,235,992 bytes) was discarded; the network throttled both streams before a
+  complete SHA-256 could be verified.
+- FlyWire v783 skeleton table: Zenodo 10877326
+  `sk_lod1_783_healed_ds2.parquet` (5,355,543,468 bytes, CC BY 4.0). A partial
+  Range download reached 512 MiB before the throttled stream stalled; it was
+  deleted and not recorded.
+- MaleCNS `syn-points-male-cns-v1.0-minconf-0.5.feather` (13.06 GB) and BANC
+  v888 `banc_888_synapses_v3_enriched.parquet` (19.73 GB).
 
 Exact SHA-256 values and URLs are in `data/manifest.yaml` and `PROVENANCE.md`.
 `tests/test_manifest.py` asserts the entries exist, are `CC-BY-4.0`, live only
@@ -179,11 +192,14 @@ in the `full` profile, and that every file/repo entry has a `retrieved` date.
   doi:10.1038/s41586-026-10735-w; CC BY 4.0 per the Harvard Dataverse deposit
   doi:10.7910/DVN/7WTH1N and the Lee Lab GCS bucket. The GCS bucket is mutable;
   the SHA-256 in the manifest pins the exact bytes retrieved on 2026-12-21.
-- **FlyWire v783 synapses** — Zenodo record 10676866, license CC BY 4.0 per the
-  Zenodo API; Dorkenwald S. et al. (2024) *Nature* 634:124–138.
-- **FlyWire v783 skeletons** — Zenodo record 10877326 ("Supplemental Files for
-  Schlegel et al., Nature (2024)"), license CC BY 4.0 per the Zenodo API;
-  Schlegel P. et al. (2024) *Nature* 634:139–152.
+- **FlyWire v783 synapses** (pending verification) — Zenodo record 10676866,
+  license CC BY 4.0 per the Zenodo API; Dorkenwald S. et al. (2024) *Nature*
+  634:124–138. The Lee Lab `compiled_data/fafb_783/fafb_783_synapses.parquet`
+  is a harmonized Parquet form under the same CC BY 4.0 terms. Both remain out
+  of the manifest until a complete SHA-256 can be verified.
+- **FlyWire v783 skeletons** (pending verification) — Zenodo record 10877326
+  ("Supplemental Files for Schlegel et al., Nature (2024)"), license CC BY 4.0
+  per the Zenodo API; Schlegel P. et al. (2024) *Nature* 634:139–152.
 - The FlyWire portal/Codex data is generally CC BY-NC 4.0; `data/compile.py
   --commercial` refuses any manifest entry whose license contains a
   non-commercial marker, and all current manifest entries pass that check.
@@ -192,17 +208,21 @@ in the `full` profile, and that every file/repo entry has a `retrieved` date.
 
 The hashes were computed on 2026-12-21 by streaming each file completely over
 HTTPS with SHA-256 and checking the byte count against the upstream
-`Content-Length` (for example `flywire_synapses_783.feather` is
-9,492,998,242 bytes; the first partial attempt at 70,235,992 bytes was
-discarded, not recorded). `data/fetch.py --verify-all --id <id>` re-runs the
-same check and fails on size or hash drift. A fetch can be forced onto IPv4
-(`curl -4` or an IPv4-only resolver) when a host's IPv6 route is throttled.
+`Content-Length`. An early partial attempt at the canonical Zenodo
+`flywire_synapses_783.feather` (70,235,992 bytes) and a partial Range download
+of the Zenodo skeleton (512 MiB) were discarded, not recorded; the host network
+throttled those streams to kilobytes per second before completion. Fetches were
+forced onto IPv4 (`curl -4` or an IPv4-only resolver) because the IPv6 route
+here was slower. `data/fetch.py --verify-all --id <id>` re-runs the same check
+and fails on size or hash drift once an entry is added.
 
 ### 2.4 Profiles and storage
 
 - `minimal` and `core` profiles are unchanged (2 and 6 files respectively).
-- `full` adds the seven entries above; pulling the whole `full` profile is
-  ~16.4 GB of raw files and is intended for scratch/cloud disk only.
+- `full` adds the five verified entries above (~1.53 GB raw files); once the
+  pending FlyWire synapse/skeleton tables are verified, `full` would grow to
+  roughly 9.9–16.4 GB depending on which synapse table is used. Pull `full` only
+  on scratch/cloud disk.
 - No raw table is ever committed; `scripts/size.py` ceilings remain green.
 
 ---
@@ -295,10 +315,11 @@ python scripts/ff.py test                  # full local gate
 
 ## 5. Honest limits
 
-- The huge per-synapse point tables for MaleCNS
+- FlyWire v783 synapse and skeleton tables are **not** in the manifest yet
+  (network throttling prevented complete verified streams), nor are the huge
+  per-synapse point tables for MaleCNS
   (`syn-points-male-cns-v1.0-minconf-0.5.feather`, 13.06 GB) and BANC v888
-  (`banc_888_synapses_v3_enriched.parquet`, 19.73 GB) are **not** in the
-  manifest in this pass; only their connectivity/metadata tables are listed.
+  (`banc_888_synapses_v3_enriched.parquet`, 19.73 GB).
 - MaleCNS and BANC connectivity tables do not yet have a compiler adapter;
   `data/compile.py` reads FlyWire v783 columns.
 - `brain.subsample` remains a declared config field; the artifact loader uses

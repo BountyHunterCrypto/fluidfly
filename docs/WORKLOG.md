@@ -104,10 +104,19 @@ Chronological record of work performed in this session. Times are local (America
 - Core cleanup: renamed generic `item(s)` locals/params; `test_docs` asserts no content/plugin identifiers in core AST.
 - Docs/status: `docs/GATE_REPORT_GATE6.md`, `GATE_STATUS.md`, `BENCH.md`, `CHANGELOG.md` (0.5.0/0.6.0), README platform/binary notes updated with explicit blockers.
 
+## 2026-12-21 - Gate 6 items 1-2 (plugins, full CNS manifest, full-cns artifact config)
+
+- Added optional `plugins/` package (never imported by core): `genetics.py` (40 genes, ranges, mutation kernel, pleiotropy, delta-scaled plasticity), `items.py` (40 force-term items, `fluidfly-item-v1` wire format, additive/max/replace overlap, genome-editing pickup with no inventory), `economy.py` (named faucets/sinks, anti-idle-farm, market), `power.py` (five tracks + hard counters), `reproduction.py` (soft carrying capacity, refugia, extinction manager), `exploration.py` (novelty-driven choice). `tests/test_plugins.py` (14 tests), `tools/gate6_plugins_demo.py` (E1-E11, `GATE 6 PLUGINS OK`), `scripts/ff.py gate6`, `make gate6`, PR gate step.
+- Manifest: added per-entry required `retrieved` ISO date (validated by `data/manifest.py`, tested) for every file and repo; added verified `full`-profile entries for MaleCNS v1.0 (`malecns_v1_0_connectome_weights` 1,051,241,946 bytes, `malecns_v1_0_annotations` 14,483,314, `malecns_v1_0_neurotransmitters` 43,282,834) and BANC v888 (`banc_v888_meta` 57,550,730, `banc_v888_edgelist_v3` 359,161,658), all CC-BY-4.0.
+- FlyWire v783 synapse (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) streams were attempted: early partial bytes (70,235,992 bytes; 512 MiB) were discarded and the host network throttled to KB/s, so no unverified hash was recorded; entries remain pending.
+- Config: added optional schema-v3 `brain.full_cns_artifact` (default `""`), validated only with `backend: "full-cns"`; `Engine` loads compiled CSR shard 0 via `load_compiled_artifact` (missing path -> `FileNotFoundError`); `params/fluidfly-1.0.json` and `docs/PARAMETERS.md` updated; tests in `tests/test_brain.py`/`tests/test_config.py`.
+- Docs: new `docs/GATE6_SCHEME.md`; updated README, DATA.md, PROVENANCE.md, GATE_STATUS.md, CHANGELOG.md, docs/GATE_REPORT_GATE6.md, docs/AI_HANDOFF.md.
+- Local verification: purity OK (31 files); 185 tests OK; coverage core 91.95% / overall 88.36%; `tools/gate6_plugins_demo.py` OK.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gates 1-5 complete; Gate 6 hardening done with explicit blockers: native standalone binary (zipapp requires Python), Q4 1e6 tracer-steps/sec (pure Python 134,584/s), A7 independent sign-off, L5 attribution on every export, full CNS manifest entries, CI-history/installer/release-tag items.
+- Gates 1-5 complete; Gate 6 in progress: plugins (E1-E11) and MaleCNS/BANC manifest entries + `brain.full_cns_artifact` shipped; remaining blockers: FlyWire synapse/skeleton verified manifest entries, native standalone binary (zipapp requires Python), Q4 1e6 tracer-steps/sec (pure Python 134,584/s), A7 independent sign-off, L5 attribution on every export, CI-history/installer/release-tag items.
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
 - Commit `9f044b2` "Gate 6 hardening: E3-E11 plugins/contracts, coverage, zipapp, commercial filter, bench" pushed; GitHub `pr` run 50748979537 success (gate + baselines + coverage floors) and `ci` run 50748979430 success (3 OS x 3 Python matrix). `tools/gate6_plugins_demo.py` added to `scripts/ff.py test` and `make gate6`.
 - Concurrent manifest expansion added per-entry `retrieved` dates and MaleCNS v1.0/BANC v888 meta entries; commit `c99b66d` briefly broke `test_manifest` by expecting two FlyWire synapse/skeleton entries not yet in the manifest; fixed in `49c8abf` (kept only verified entries; FlyWire synapses/skeletons remain pending). CI on `49c8abf`: `pr` run 50750899159 success (gate + baselines + coverage), `ci` run 50750899100 success.

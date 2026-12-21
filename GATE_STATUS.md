@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6 hardening: ports/adapters, economy/evolution, coverage, binary, commercial filter).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, binary, commercial filter).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -36,7 +36,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | B4 caveat list verbatim in every backend README | PASS | `test_caveat_list_verbatim_in_every_backend_readme`. |
 | B5 no document calls output an upload | PASS | `test_no_document_calls_output_an_upload`. |
 | B6 tiered deployment full/subsampled/surrogate, cross-tier consistency | PASS | `test_cross_tier_consistency` (shiu vs full-cns rate correlation > 0.8; surrogate active). |
-| B7 full-cns 10-20k subsample, 15 ms decimation | PASS | `test_full_cns_decimation_and_20k_subsample` (20k neurons, 2 updates in 10 brain steps); artifact loader test when bundle present. |
+| B7 full-cns 10-20k subsample, 15 ms decimation | PASS | `test_full_cns_decimation_and_20k_subsample` (20k neurons, 2 updates in 10 brain steps); `brain.full_cns_artifact` loads a compiled CSR artifact from config (`test_engine_full_cns_loads_artifact_from_config`); artifact loader test when bundle present. |
 | B8 plasticity off by default, marked non-biological | PASS | `test_plasticity_off_by_default_and_non_biological`; params default false; README says non-biological. |
 | B9 brain clock decoupled, 240 Hz under jitter | PASS | `test_240_hz_uniform_and_jittered`; closed-loop demo 14,400 brain steps in 60 s. |
 | R1 four controllers: connectome, shuffle, random, equal-param MLP | PASS | `core/brain/baselines.py`, `test_four_controllers_and_equal_parameter_mlp`. |
@@ -75,18 +75,18 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | A6 metric sink blocks without stalling sim; drops counted | PASS | `BoundedMetricQueue`/`MetricRecorder` (`core/record/metrics.py`), `tests/test_metrics.py`; sim never calls sink in a tick, drops counted. |
 | A3 core purity grep fails build on UI import | PASS | `tools/check_core_purity.py`, `tests/test_purity.py`, CI `pr.yml`/`ci.yml`. |
 | A4 no renderer call inside a tick | PASS | Engine has no renderer/ports imports (purity); no display call exists in tick path. |
-| E1 core boots with plugins absent | PASS | `plugins/` is empty; all Engine tests boot without plugins. |
-| E2 no dinosaur/item/gene identifier in core | PASS | Core contains no content identifiers. |
-| E3 named faucets/sinks and anti-idle-farm rules | PASS | `ECONOMY_FAUCETS`/`ECONOMY_SINKS`, `anti_idle_factor`; `test_economy_faucets_sinks_and_anti_idle_rule`. |
-| E4 every item is a force term with wire format and overlap rule | PASS | `MarketItem.wire_format`, `apply_overlap`, `Market.apply_item_force`; `test_items_are_force_terms_with_wire_format_and_overlap`. |
-| E5 plasticity cost scales with delta, not level | PASS | `apply_plasticity`; `test_plasticity_cost_scales_with_delta_not_level`. |
-| E6 carrying capacity enforced without hard cap | PASS | soft `birth_probability(n)` with floor 0.02; `test_soft_carrying_capacity_has_no_hard_cap`. |
-| E7 five power tracks each with hard counter | PASS | `POWER_TRACKS`, `counter_pressure`; `test_five_power_tracks_have_hard_counters`. |
-| E8 exploration driven by novelty signal | PASS | `SparseKC`-based `_candidate_novelty`, no waypoints; `test_novelty_driven_exploration`. |
-| E9 item pickup edits genome, not inventory count | PASS | `Market.buy` edits `Genome`; no inventory field; `test_market_buy_edits_gene_and_charges_currency`. |
-| E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds; `test_random_genome_roundtrips_and_mutation_stays_in_bounds`. |
-| E11 extinction/refugia/clade-at-zero defined | PASS | `refugia`, `extinct`, `reseed_from_refugia`; `test_extinction_refugia_and_clade_at_zero`. |
-| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py) -> core 91.95%, overall 88.34%; CI `coverage` job added to `pr.yml`. |
+| E1 core boots with plugins absent | PASS | `plugins/` is optional; core AST has no plugin/content imports (`tests/test_docs.py`), `tools/gate6_plugins_demo.py` scans core imports, and all Engine tests boot without importing plugins. |
+| E2 no dinosaur/item/gene identifier in core | PASS | Core AST content-identifier scan in `tests/test_docs.py`; core contains no content identifiers. |
+| E3 named faucets/sinks and anti-idle-farm rules | PASS | `plugins/economy.py` (`FAUCETS`, `SINKS`, `AntiIdleFarm`, `CurrencyLedger`) and adapter `ECONOMY_FAUCETS`/`anti_idle_factor`; `tests/test_plugins.py::EconomyTests`, `test_economy_faucets_sinks_and_anti_idle_rule`. |
+| E4 every item is a force term with wire format and overlap rule | PASS | `plugins/items.py` 40-item `ITEM_CATALOG`, `fluidfly-item-v1` `to_wire`, `overlap_force_terms` (`additive`/`max`/`replace`); `ItemTests`; adapter `MarketItem.wire_format`/`apply_overlap`. |
+| E5 plasticity cost scales with delta, not level | PASS | `plugins/genetics.py::plasticity_cost`/`plasticity_step`; `GeneticsTests::test_plasticity_cost_scales_with_delta_not_level`; adapter `apply_plasticity`. |
+| E6 carrying capacity enforced without hard cap | PASS | `plugins/reproduction.py::CarryingCapacity` logistic + positive floor; `ReproductionExtinctionTests`; adapter `birth_probability(n)`. |
+| E7 five power tracks each with hard counter | PASS | `plugins/power.py` `POWER_TRACKS`/`HARD_COUNTERS`/`PowerSystem`; `PowerTests`; adapter `POWER_TRACKS`/`counter_pressure`. |
+| E8 exploration driven by novelty signal | PASS | `plugins/exploration.py::NoveltyExplorer` visit-count novelty + weighted neighbor choice, no waypoints; `ExplorationTests`; adapter `SparseKC`-based `_candidate_novelty`. |
+| E9 item pickup edits genome, not inventory count | PASS | `plugins/items.py::apply_item_to_genome` and `Market.buy` edit one gene; no inventory field; `ItemTests::test_item_pickup_edits_genome_no_inventory`; adapter `Market.buy`. |
+| E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds + 10 pleiotropic traits in `GeneticsTests`; adapter genome round-trip test. |
+| E11 extinction/refugia/clade-at-zero defined | PASS | `plugins/reproduction.py::Refugia`/`ExtinctionManager` (zero marks extinct; only refugia reseed; no resurrection); `ReproductionExtinctionTests`; adapter `reseed_from_refugia`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py, 185 tests) -> core 91.95% (2729/2968), overall 88.36% (4197/4750); CI `coverage` job in `pr.yml`. |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
 | Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PARTIAL (blocked on runtime) | `tools/bench_tracers.py`: 134,584 tracer-steps/sec single core pure Python; 1e6 floor **not met** (needs compiled kernel or revised floor). `BENCH.md` records measurement and gap. |
@@ -131,16 +131,24 @@ cost proportional to delta), and `adapters/notebook` (fifth adapter / Markdown).
 Launcher `python -m adapters <name>` and docs/ADAPTERS.md. Tests:
 `test_ports.py`, `test_adapters.py`, `test_game.py`; total 159 tests.
 
-## Gate 6 hardening summary
+## Gate 6 summary
 
-Shipped: E3-E11 economy/evolution contracts in `adapters/game/creature_sim.py`
-+ 13 game tests; offline zipapp binary (`scripts/build_binary.py`,
-`fluidfly_cli.py`, `make binary`, `make all`); coverage gate
-(`tools/coverage_check.py`, core 91.95%, overall 88.34%, CI `coverage` job);
+Shipped: optional `plugins/` layer (genetics, items, economy, power,
+reproduction, exploration) with 14 plugin tests and `tools/gate6_plugins_demo.py`
+(E1-E11); adapter-side E3-E11 contracts in `adapters/game/creature_sim.py` + 13
+game tests; `full`-profile manifest entries with verified SHA-256/size/
+CC-BY-4.0/per-entry retrieval dates for MaleCNS v1.0 (weights, annotations,
+neurotransmitters) and BANC v888 (meta, v3 edgelist) — FlyWire v783
+synapse/skeleton tables remain pending verified hashes (network throttled);
+`brain.full_cns_artifact` config loading of compiled CSR artifacts
+(`test_engine_full_cns_loads_artifact_from_config`); offline zipapp binary
+(`scripts/build_binary.py`, `fluidfly_cli.py`, `make binary`, `make all`);
+coverage gate (`tools/coverage_check.py`, CI `coverage` job);
 `--commercial` license filter (`data/manifest.py`, `data/compile.py`);
 CC BY attribution in README and compiled artifact headers; tracer benchmark
 (`tools/bench_tracers.py`, 134,584 tracer-steps/sec); core content-identifier
-cleanup/test. Total suite: 183 tests.
+cleanup/test. `docs/GATE6_SCHEME.md` documents items 1-2. Total suite: 185 tests
+(coverage.py: core 91.95%, overall 88.36%).
 
 ## Still open / blocked (explicit)
 
@@ -152,7 +160,15 @@ cleanup/test. Total suite: 183 tests.
    read core source to follow `docs/ADAPTERS.md` and sign off.
 4. **L5 attribution on every export:** event logs/snapshots/metric files do not
    yet carry a CC BY header (compiled artifacts and README do).
-5. **Full CNS data entries:** MaleCNS v1.0 (weights, annotations, neurotransmitters) and BANC v888 meta are now in `data/manifest.yaml` with recorded SHA-256/license/retrieval date; FlyWire v783 synapses and skeleton tables remain out of the manifest (hashes not verified here), and the full profile has not been pulled end to end in this session.
+5. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
+   `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab
+   `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
+   (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest yet:
+   the network throttled their streams, partial bytes were discarded, and no
+   unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
+   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS/BANC
+   compile adapters are not written (`compile.py` reads FlyWire v783 columns),
+   and the `full` profile has not been pulled end to end here.
 6. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
    human/CI-history/release-tag actions remain.
 7. **P9 latency metric:** adapter web measures latency; core degradation latency

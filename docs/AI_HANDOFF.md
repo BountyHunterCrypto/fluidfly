@@ -10,8 +10,16 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Repository:** https://github.com/BountyHunterCrypto/fluidfly
 **Local checkout used for development:** `C:\Users\ryanm\OneDrive\Documents\Default Project\fluidfly`
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
-**Current state:** Gates 1–5 are implemented and tested (159 unit tests).
-**Gate 6 is next** (plugins/economy/evolution, full CNS data, performance, release).
+**Current state:** Gates 1-5 are complete; Gate 6 is in progress (185 unit tests).
+Gate 6 items 1-2 are implemented: optional `plugins/` (economy, genetics, items,
+power, reproduction, exploration; E1-E11), verified `full`-profile manifest
+entries for MaleCNS v1.0 and BANC v888 (FlyWire v783 synapse/skeleton entries
+remain pending verified hashes because the network throttled their streams),
+and `brain.full_cns_artifact` config loading of compiled CSR artifacts. Gate 6
+also has the offline zipapp, coverage gate, `--commercial` filter, attribution
+headers, and tracer benchmark. Remaining: FlyWire synapse/skeleton manifest
+entries, 1e6 tracer-steps/sec performance floor, native installers/tags,
+five-run CI evidence, independent A7 verification.
 
 ## What FLUIDFLY is
 
@@ -102,6 +110,15 @@ adapters/
   game/                creature sim: 40-gene genomes, bodies, metabolism, market,
                        terrain exploration, player-driven plasticity cost
   notebook/            Markdown renderer; fifth-adapter worked example
+plugins/               OPTIONAL (never imported by core); core boots without it
+  genetics.py          40-gene Genome (ranges, mutation, round-trip), PleiotropyTable,
+                       plasticity_cost = coeff*sum(|delta|), plasticity_step
+  items.py             40 force-term ItemSpecs, fluidfly-item-v1 wire format,
+                       overlap_force_terms (additive/max/replace), apply_item_to_genome
+  economy.py           CurrencyLedger (named faucets/sinks), AntiIdleFarm, Market
+  power.py             5 POWER_TRACKS each with named HARD_COUNTERS, PowerSystem
+  reproduction.py      CarryingCapacity (soft logistic + floor), Refugia, ExtinctionManager
+  exploration.py       NoveltyExplorer (visit-count novelty, weighted neighbor choice)
 tools/
   check_core_purity.py AST + manifest purity gate
   ci.py                local CI
@@ -110,14 +127,22 @@ tools/
   gate3_baselines.py   four-controller table + eon/shiu parity
   gate4_demo.py        tape replay + snapshot reload/continuation proof
   gate5_demo.py        port conformance + all five adapters from config
+  gate6_plugins_demo.py E1-E11 plugin proof (prints GATE 6 PLUGINS OK)
+  coverage_check.py    coverage.py floors: core >= 80%, overall >= 60%
+  bench_tracers.py     tracer throughput benchmark (Q4 floor 1e6/s)
   eon_bridge_server.py reference JSON-lines brain server
-params/fluidfly-1.0.json  schema v3, all Gate 3 features disabled by default
-data/                  manifest.yaml, fetch.py (verified resume), compile.py (CSR)
-scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py, clean_local.py
-tests/                 unittest suite (159 tests at Gate 5)
-docs/                  GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
-                       GATE_REPORT_GATE5.md, GATE_REPORT_GATE4.md, GATE_REPORT_GATE3.md,
-                       GATE_REPORT.md, WORKLOG.md, PARAMETERS.md
+params/fluidfly-1.0.json  schema v3, Gate 3 features disabled by default,
+                          brain.full_cns_artifact="" (optional)
+data/                  manifest.yaml (11 files, 6 repos, per-entry retrieved),
+                       fetch.py (verified resume), compile.py (CSR), manifest.py
+scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
+                       clean_local.py, build_binary.py
+fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz)
+tests/                 unittest suite (185 tests; test_plugins.py 14 tests)
+docs/                  GATE6_SCHEME.md, GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md,
+                       GATE3_SCHEME.md, GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
+                       GATE_REPORT_GATE4.md, GATE_REPORT_GATE3.md, GATE_REPORT.md,
+                       WORKLOG.md, PARAMETERS.md
 GATES.md, GATE_STATUS.md, DETERMINISM.md  acceptance gates and honest status
 ```
 
@@ -148,19 +173,39 @@ v0/v1 migration, reload hash verification, exact continuation; `core/record/metr
 bounded non-blocking queue with drop counter; `ports/metric_sinks.py`; engine
 supports `record_inputs=True`, `tape=...`, `queue_input`, `restore_state_dict`.
 
-**Gate 5 — complete:** ports (renderer, input, clock, content pack, storage,
+**Gate 5 - complete:** ports (renderer, input, clock, content pack, storage,
 metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
-Current test suite: **159 tests**.
 
-**Gate 6 — next:** plugins (economy, genetics, reproduction/carrying capacity,
-five power tracks, curiosity exploration, item collection, extinction/refugia;
-E3–E11), full CNS manifest entries (MaleCNS v1.0, BANC v888, synapse/skeleton
-tables) with verified SHA-256, full-cns artifact selection in config,
-performance floor (1e6 tracer-steps/sec or explicit optimized backend),
-`--commercial` mode, CC BY attribution in exported artifacts, coverage tooling,
-installers/tags, five-consecutive-run workflow evidence, independent A7 check.
+**Gate 6 - in progress (185 tests):**
+- **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
+  reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
+  `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
+  Adapter `adapters/game/creature_sim.py` keeps its own minimal E3-E11 contracts.
+- **Full CNS data (item 2) - partial:** `full`-profile manifest entries with
+  verified SHA-256, size, CC-BY-4.0, and per-entry `retrieved` date for
+  `malecns_v1_0_connectome_weights`, `malecns_v1_0_annotations`,
+  `malecns_v1_0_neurotransmitters`, `banc_v888_meta`, `banc_v888_edgelist_v3`.
+  `retrieved` is required for every file/repo entry. FlyWire v783 synapse
+  (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet`
+  2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) tables are
+  NOT yet in the manifest: network throttling stalled their streams, partial
+  bytes were discarded, no unverified hash recorded.
+- **`brain.full_cns_artifact` - done:** optional schema-v3 string (default "");
+  only valid with `backend: "full-cns"`; `Engine` loads compiled CSR shard 0 via
+  `load_compiled_artifact`; missing path raises `FileNotFoundError`.
+  `tests/test_brain.py::test_engine_full_cns_loads_artifact_from_config`,
+  `tests/test_config.py`.
+- **Also shipped:** offline zipapp (`scripts/build_binary.py`, `dist/fluidfly.pyz`,
+  `fluidfly_cli.py`, `make binary`), coverage gate (`tools/coverage_check.py`,
+  measured core 91.95% / overall 88.36%), `--commercial` filter in
+  `data/manifest.py`/`data/compile.py`, CC BY attribution in README and compiled
+  artifacts, tracer benchmark (`tools/bench_tracers.py`, 134,584/s pure Python).
+- **Remaining:** FlyWire synapse/skeleton verified manifest entries, Q4 1e6
+  tracer-steps/sec floor or optimized backend, native standalone binary and
+  installers/tags, five-consecutive-run CI evidence, independent A7 check,
+  attribution header on event logs/snapshots/metric files.
 
 ## Config schema v3 (key fields, defaults)
 
@@ -175,9 +220,9 @@ installers/tags, five-consecutive-run workflow evidence, independent A7 check.
   "invariants": {"enabled": true, "mass_drift_tolerance": 1e-9},
   "agents": {"enabled": false, "count": 8, "sense_radius_m": 2.0},
   "brain": {"enabled": false, "backend": "surrogate", "n_neurons": 64, "subsample": 0,
-            "kc_cells": 64, "kc_k": 6, "clock_hz": 240.0, "decimation_ms": 15.0,
-            "fan_in_normalization": "per_neuron", "plasticity_enabled": false,
-            "drive_gain": 2000.0},
+            "full_cns_artifact": "", "kc_cells": 64, "kc_k": 6, "clock_hz": 240.0,
+            "decimation_ms": 15.0, "fan_in_normalization": "per_neuron",
+            "plasticity_enabled": false, "drive_gain": 2000.0},
   "coupling": {"enabled": false, "bridge": "linear", "alpha": 0.6, "beta": 0.35,
                "gamma": 0.25, "sensory_gain": 1.0, "readout_gain": 1.0,
                "force_scale": 0.0001, "max_force": 0.00025,
@@ -201,10 +246,15 @@ python tools/gate3_demo.py
 python tools/gate3_baselines.py
 python tools/gate4_demo.py
 python tools/gate5_demo.py
+python tools/gate6_plugins_demo.py # E1-E11 plugin proof -> GATE 6 PLUGINS OK
+python tools/bench_tracers.py      # Q4 benchmark (exit 1 below 1e6/s by design)
 python scripts/gen_params_doc.py --check
 python scripts/size.py
 python scripts/ff.py test          # all of the above + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
+python scripts/ff.py gate6         # Gate 6 plugins demo
+python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
+python scripts/ff.py binary        # build dist/fluidfly.pyz offline
 
 # adapters (all launch from config, no rebuild)
 python -m adapters headless --config params/fluidfly-1.0.json --ticks 200 --out artifacts/run.jsonl
@@ -231,9 +281,27 @@ python scripts/ff.py clean-local -- --keep-bundle
 - Repos: Eon `72b04ce` (GPL-2.0-or-later, never linked into core), Shiu
   `91bdd1e` (MIT).
 
-Licenses: FlyWire v783 Zenodo records CC BY 4.0; FlyWire portal generally
-CC BY-NC 4.0; MaleCNS v1.0 and BANC v888 CC BY 4.0; Eon GPL-2.0-or-later;
-Shiu MIT; FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
+Full profile additions in `data/manifest.yaml` (verified 2026-12-21, all
+CC-BY-4.0, per-entry `retrieved: "2026-12-21"`, `tier: stream`,
+`profiles: [full]`):
+- `malecns_v1_0_connectome_weights` (1,051,241,946 bytes, SHA-256
+  `e35da783...a56afc1`), `malecns_v1_0_annotations` (14,483,314 bytes,
+  `2177e246...a9a3b2`), `malecns_v1_0_neurotransmitters` (43,282,834 bytes,
+  `95c92892...879621`).
+- `banc_v888_meta` (57,550,730 bytes, `60a7c225...d6265f`),
+  `banc_v888_edgelist_v3` (359,161,658 bytes, `8c296e94...4be64b`).
+- Pending (not in manifest; network throttled the streams, partial bytes
+  discarded, no unverified hash): FlyWire v783 `flywire_synapses_783.feather`
+  (9.49 GB, Zenodo 10676866), harmonized `fafb_783_synapses.parquet`
+  (2.04 GB, Lee Lab `compiled_data/fafb_783/`), and
+  `sk_lod1_783_healed_ds2.parquet` (5.36 GB, Zenodo 10877326); also MaleCNS
+  `syn-points` (13.06 GB) and BANC v888 `synapses_v3_enriched.parquet`
+  (19.73 GB).
+
+Licenses: FlyWire v783 Zenodo records 10676866/10877326 CC BY 4.0; FlyWire
+portal generally CC BY-NC 4.0 (refused by `--commercial`); MaleCNS v1.0 and
+BANC v888 CC BY 4.0; Eon GPL-2.0-or-later; Shiu MIT;
+FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 
 ## How to continue safely
 
@@ -243,8 +311,9 @@ Shiu MIT; FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 3. Keep Gate 1/2 defaults unchanged: with `agents.enabled=false`,
    `brain.enabled=false`, `coupling.enabled=false`, `scalar.enabled=false`, the
    engine must behave as Gate 2.
-4. Add new tunables to `core/config/schema.py` (bump schema version + migration)
-   and `params/fluidfly-1.0.json`; regenerate `docs/PARAMETERS.md`.
+4. Add new tunables to `core/config/schema.py` (bump schema version + migration,
+   or add an optional key with a default) and `params/fluidfly-1.0.json`;
+   regenerate `docs/PARAMETERS.md`.
 5. Write tests first for each gate criterion in `GATES.md`; report honest
    losses/ties in baseline tables.
 6. Never describe the system as an upload, a mind, or a validated biological
@@ -255,27 +324,32 @@ Shiu MIT; FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
 
 ## Immediate Gate 6 checklist
 
-- [ ] Plugins under `plugins/`: economy (currency, faucets, sinks, 40-item
-      force-term catalog, market), genetics (40 genes, ranges, mutation kernel,
-      pleiotropy, plasticity cost scaling with delta), reproduction/carrying
-      capacity, five power tracks with counters, curiosity exploration wired to
-      novelty, item collection editing genome, extinction/refugia (E3–E11).
-- [ ] Core boots and runs with plugins absent (E1); no dinosaur/item/gene
+- [x] Plugins under `plugins/`: economy (named faucets/sinks, anti-idle-farm,
+      40-item force-term market), genetics (40 genes, ranges, mutation kernel,
+      pleiotropy, delta-scaled plasticity), items (wire format + overlap rule,
+      genome-editing pickup, no inventory), power (five tracks + hard counters),
+      reproduction (soft carrying capacity + refugia + extinction), exploration
+      (novelty signal, no waypoints) (E3-E11).
+- [x] Core boots and runs with plugins absent (E1); no dinosaur/item/gene
       identifiers in core (E2).
-- [ ] Full data manifest: MaleCNS v1.0, BANC v888, FlyWire synapse/skeleton
-      entries with verified SHA-256 and licenses; full-cns artifact path in
-      config; compile job updates.
+- [ ] Full data manifest: MaleCNS v1.0 and BANC v888 entries are verified and
+      in the manifest with per-entry `retrieved` dates; FlyWire v783
+      synapse/skeleton entries still need complete verified SHA-256 streams;
+      `brain.full_cns_artifact` config path is done; MaleCNS/BANC compile
+      adapters are not written.
 - [ ] Performance: 1e6 tracer-steps/sec floor or an explicit optimized backend;
-      update BENCH.md with measured numbers.
-- [ ] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in
-      exported artifacts; coverage tooling; installers/tags; 5-run workflow
-      evidence; independent A7 verification.
-- [ ] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
-      docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md; push and
-      verify CI.
+      measured 134,584/s pure Python, recorded in BENCH.md.
+- [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README
+      and compiled artifacts; coverage tooling (core 91.95%, overall 88.36%);
+      offline zipapp.
+- [ ] CC BY attribution in event logs/snapshots/metric files; native installers
+      and tags; 5-run workflow evidence; independent A7 verification.
+- [x] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
+      docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md/
+      docs/GATE6_SCHEME.md; push and verify CI.
 
-Read `docs/GATE5_SCHEME.md`, `docs/ADAPTERS.md`, `docs/GATE3_SCHEME.md`, and
-`docs/AI_HANDOFF.md` for the full detail.
+Read `docs/GATE6_SCHEME.md`, `docs/GATE5_SCHEME.md`, `docs/ADAPTERS.md`,
+`docs/GATE3_SCHEME.md`, and `docs/AI_HANDOFF.md` for the full detail.
 
 ---
 

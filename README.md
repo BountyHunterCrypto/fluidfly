@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current status: Gates 1-5 complete; Gate 6 hardening in progress.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 hardening adds the economy/evolution contracts (E3-E11), offline zipapp executable, stdlib/coverage.py coverage gate, `--commercial` license filter, CC BY attribution headers, and the tracer throughput benchmark. Remaining blockers are explicit in [GATE_STATUS.md](GATE_STATUS.md): native standalone binary, 1e6 tracer-steps/sec floor (pure Python measured 134,584/s), and external sign-offs. See [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md) and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
+> **Current status: Gates 1-5 complete; Gate 6 in progress (plugins and full CNS data shipped).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 now adds the optional `plugins/` layer (economy, 40-gene genetics, items as force terms, power tracks, reproduction, novelty exploration, extinction/refugia; E1-E11), verified `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire synapse/skeleton entries remain pending verified hashes), `brain.full_cns_artifact` config loading for compiled CSR artifacts, an offline zipapp executable, coverage gate, `--commercial` license filter, CC BY attribution headers, and the tracer throughput benchmark. Remaining blockers are explicit in [GATE_STATUS.md](GATE_STATUS.md): native standalone binary, 1e6 tracer-steps/sec floor (pure Python measured 134,584/s), and external sign-offs. See [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md), [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md), and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
 
 ---
 
@@ -37,6 +37,9 @@ python scripts/ff.py gate4
 
 # 1c. Gate 5 ports + adapters demo (headless, TUI, web, creature sim, notebook).
 python scripts/ff.py gate5
+
+# 1d. Gate 6 plugin proof (E1-E11 economy, genetics, evolution, exploration).
+python scripts/ff.py gate6
 
 # 2. Deterministic rest-grid twin run (seed 42, 1000 ticks, byte-identical logs/state).
 python scripts/ff.py demo
@@ -151,21 +154,30 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 - **Launcher:** `python -m adapters <headless|tui|web|game|notebook> ...`; all launch from config with no rebuild.
 - **Gate 5 demo:** ports conformance + all five adapters; `tools/gate5_demo.py`.
 
+### Gate 6 (in progress) - plugins and full CNS data
+
+- **Optional plugins (`plugins/`, never imported by core):** `genetics.py` (40 genes with explicit ranges, mutation kernel, many-to-many pleiotropy, `plasticity_cost = coeff * sum(|delta|)`), `items.py` (40 force-term items with `fluidfly-item-v1` wire format and `additive`/`max`/`replace` overlap rules; pickup edits one gene, no inventory), `economy.py` (named faucets/sinks, anti-idle-farm diminishing returns, market), `power.py` (five tracks each with a named hard counter), `reproduction.py` (soft carrying capacity with a positive floor, bounded refugia, explicit extinction/reseed), `exploration.py` (visit-count novelty with no hardcoded waypoints). Covers E1-E11; `tests/test_plugins.py` (14 tests) and `tools/gate6_plugins_demo.py`.
+- **Full CNS manifest (`full` profile):** verified SHA-256, license, size, and per-entry `retrieved` date for MaleCNS v1.0 weights/annotations/neurotransmitters (1.05 GB, 14.5 MB, 43.3 MB) and BANC v888 meta + v3 edgelist (57.6 MB, 359 MB). All are CC BY 4.0 and streamed only (never committed). FlyWire v783 synapse (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) tables are **not** in the manifest yet: network throttling stalled their streams, partial bytes were discarded, and no unverified hash is recorded.
+- **`brain.full_cns_artifact` config:** optional string (default `""`); when `brain.backend == "full-cns"`, `Engine` loads a compiled CSR artifact directory (shard 0) via `load_compiled_artifact`; missing path raises `FileNotFoundError`; non-`full-cns` backends with a path raise `ConfigError`. See `docs/GATE6_SCHEME.md`.
+- **Gate 6 hardening also includes:** offline zipapp (`dist/fluidfly.pyz`), coverage floor gate (`tools/coverage_check.py`), `--commercial` license filter, CC BY attribution headers in compiled artifacts, and the tracer throughput benchmark.
+
 ### Test result (this checkout)
 
 ```text
 python tools/check_core_purity.py   -> core purity: OK (31 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 159 tests ... OK
+python -m unittest discover -s tests -> Ran 185 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
 python tools/gate4_demo.py          -> GATE 4 OK: tape replay and snapshots verified
 python tools/gate5_demo.py          -> GATE 5 OK: all adapters launched from config; ports conform
+python tools/gate6_plugins_demo.py  -> GATE 6 PLUGINS OK (E1-E11)
+python tools/coverage_check.py      -> core 91.95% / overall 88.36% (floors 80/60)
 python scripts/gen_params_doc.py --check -> PARAMETERS.md is up to date
 python scripts/size.py              -> SIZE PASS: all ceilings green
 ```
 
-`docs/GATE_REPORT.md` has the Gate 2 report; `docs/GATE_REPORT_GATE3.md` and `docs/GATE_REPORT_GATE4.md` have Gates 3-4; `docs/GATE_REPORT_GATE5.md` has Gate 5; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
+`docs/GATE_REPORT.md` has the Gate 2 report; `docs/GATE_REPORT_GATE3.md` and `docs/GATE_REPORT_GATE4.md` have Gates 3-4; `docs/GATE_REPORT_GATE5.md` has Gate 5; `docs/GATE_REPORT_GATE6.md` has Gate 6; `docs/WORKLOG.md` has the chronological work log; `docs/PARAMETERS.md` is generated from the JSON parameter file.
 
 ---
 
@@ -186,7 +198,7 @@ python scripts/size.py              -> SIZE PASS: all ceilings green
 
 Total core bundle: **1,765,616,707 bytes (1.77 GB)** including repo git metadata; raw file payload is **992,454,716 bytes (992.5 MB)**. `bundle/BUNDLE_MANIFEST.json` records every file, hash, repo commit, and the manifest hash. `bundle/` is scratch: `python scripts/clean_local.py` removes it; `--keep-bundle` preserves it.
 
-The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and BANC v888 are **not** in the Gate 2 core profile. They are planned Gate 6 sources and are never committed. See [DATA.md](DATA.md).
+MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashes, licenses, and retrieval dates and are never committed; they are **not** in the `minimal`/`core` profiles. FlyWire v783 synapse/skeleton tables (2.04–9.49 GB and 5.36 GB) are pending verified hashes because the network throttled their streams. Pull `full` only on scratch/cloud disk. See [DATA.md](DATA.md) and [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md).
 
 ---
 
@@ -200,6 +212,7 @@ The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and B
 - [CONTRIBUTING.md](CONTRIBUTING.md) — DCO, local checks, PR rules.
 - [SECURITY.md](SECURITY.md) — disclosure placeholder.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
+- [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md) - Gate 6 items 1-2: optional plugins (E1-E11), full CNS manifest entries, `brain.full_cns_artifact`.
 - [docs/GATE5_SCHEME.md](docs/GATE5_SCHEME.md) - detailed Gate 5 scheme: ports, adapters, dashboard, creature sim, launch.
 - [docs/ADAPTERS.md](docs/ADAPTERS.md) - how to add a sixth adapter without reading core source.
 - [docs/GATE3_SCHEME.md](docs/GATE3_SCHEME.md) - detailed Gate 3 scheme: data flow, modules, equations, config, baselines, determinism.
@@ -222,13 +235,20 @@ The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and B
 
 ## Data attribution
 
-FlyWire v783 connectome and annotation data are by the FlyWire Consortium and
-are used under **CC BY 4.0** (Dorkenwald et al., *Nature* 634:124-138, 2024;
-Schlegel et al., *Nature* 634:139-152, 2024; Eckstein et al., *Cell*
-187:2574-2594, 2024). Shiu et al. `Drosophila_brain_model` code is MIT; Eon
-Systems `fly-brain` is GPL-2.0-or-later and is never linked into core. Raw data
-is not redistributed here; compiled artifacts carry this attribution header.
-See [NOTICE](NOTICE), [PROVENANCE.md](PROVENANCE.md), and [DATA.md](DATA.md).
+FlyWire v783 connectome, annotation, synapse, and skeleton data are by the
+FlyWire Consortium and are used under **CC BY 4.0** (Dorkenwald et al.,
+*Nature* 634:124-138, 2024; Schlegel et al., *Nature* 634:139-152, 2024;
+Eckstein et al., *Cell* 187:2574-2594, 2024). FlyWire synapse and skeleton
+tables (Zenodo 10676866 / 10877326) are pending manifest verification. MaleCNS v1.0 is by the FlyEM
+project at HHMI Janelia with the University of Cambridge, MRC LMB, and Google
+Research, used under **CC BY 4.0** (Berg et al., *Cell* 189(18):5504-5526,
+2026, doi:10.1016/j.cell.2026.08.015). BANC v888 is by Bates et al., *Nature*
+(2026), doi:10.1038/s41586-026-10735-w, used under **CC BY 4.0** via Harvard
+Dataverse doi:10.7910/DVN/7WTH1N and the Lee Lab GCS bucket. Shiu et al.
+`Drosophila_brain_model` code is MIT; Eon Systems `fly-brain` is
+GPL-2.0-or-later and is never linked into core. Raw data is not redistributed
+here; compiled artifacts carry this attribution header. See [NOTICE](NOTICE),
+[PROVENANCE.md](PROVENANCE.md), and [DATA.md](DATA.md).
 
 ## What this is not
 
