@@ -490,10 +490,10 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
   - `verify.yml` — weekly manifest hash drift check (opens an issue only on
     integrity mismatch, exit 2; network failures annotate a warning)
   - `docs.yml` — parameter docs check, public docstring/README audit, storage ceilings
-  - `release.yml` — on `main` pushes, `v*` tags, or manual dispatch: builds the
-    offline zipapp and native executables on Ubuntu/Windows/macOS and
-    smoke-tests them; on `v*` tags it also publishes them as GitHub release
-    assets
+  - `release.yml` — on `main` pushes or manual dispatch: builds the offline
+    zipapp and native executables on Ubuntu/Windows and smoke-tests them; on
+    `v*` tags it also builds macOS (scarce hosted runners), smoke-tests it,
+    and publishes all assets as a GitHub release
 - Branch protection on `main` requires all seven PR jobs, strict checks, linear
   history, no force pushes/deletions (admins can bypass).
 - Gate definitions: `GATES.md`; live status: `GATE_STATUS.md`.

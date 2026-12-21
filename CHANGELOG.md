@@ -10,7 +10,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - `docs/FULL_PROFILE_RUN.md`: verified `full`-profile fetch log (all 10 manifest files cached + SHA-256 verified), 16-thread HTTP Range workaround for the throttled 1.05 GB MaleCNS weights file, and real deterministic compiles: BANC v888 20k (125,750 nnz, 334.07x, artifact `6f0c8d8e...`) and MaleCNS v1.0 20k (2,549,551 nnz, 51.64x, artifact `15e0d4da...`), both loading/running in `full-cns`.
 - `docs/SIGN_OFFS.md`: exact steps and evidence for pending external items (A7, S10, S11, Q5, Z2).
 - `tools/workflow_audit.py`: Q5 audit over `gh run list --branch main` (or `--from-json`), reporting the last 5 completed runs per workflow; exits 0 only when all six have 5 consecutive green runs. Unit-tested in `tests/test_tools.py`.
-- `release.yml` also builds the zipapp + native executables on `main` pushes (publishing only on `v*` tags), so the native-binary build is continuously exercised on main as well as at release time.
+- `release.yml` also builds the zipapp + Linux/Windows native executables on `main` pushes and manual dispatches (publishing and macOS build happen on `v*` tags), so routine main runs avoid scarce macOS hosted runners that were being cancelled.
 - Workflow regression test (`tests/test_tools.py`) asserting six workflows, drift-only verify issue logic, and release asset publishing.
 - 199 tests total (coverage core 91.97%, overall 88.47%).
 
