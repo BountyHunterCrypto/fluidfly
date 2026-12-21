@@ -218,6 +218,8 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 - [CONTRIBUTING.md](CONTRIBUTING.md) — DCO, local checks, PR rules.
 - [SECURITY.md](SECURITY.md) — disclosure placeholder.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
+- [docs/COMPLETE_GUIDE.md](docs/COMPLETE_GUIDE.md) - single end-to-end manual: every file/module, architecture, install, usage, config, outputs, troubleshooting.
+- [docs/RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md) - comparable projects (Palabos, waLBerla, FluidX3D, Lettuce, Shiu, Eon, FlyScore, FlyBench, Creatures, Black & White) and adopted decisions.
 - [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md) - Gate 6 items 1-2: optional plugins (E1-E11), full CNS manifest entries, `brain.full_cns_artifact`.
 - [docs/GATE5_SCHEME.md](docs/GATE5_SCHEME.md) - detailed Gate 5 scheme: ports, adapters, dashboard, creature sim, launch.
 - [docs/ADAPTERS.md](docs/ADAPTERS.md) - how to add a sixth adapter without reading core source.
