@@ -114,10 +114,14 @@ Chronological record of work performed in this session. Times are local (America
 - Local verification: purity OK (31 files); 185 tests OK; coverage core 91.95% / overall 88.36%; `tools/gate6_plugins_demo.py` OK; `scripts/ff.py test` passes (size 0.85 MB tracked, largest file 35,959 bytes).
 - Commit `7574411` "Gate 6 items 1-2: plugins, full CNS manifest entries, full_cns_artifact config, docs" pushed to `origin/main`. GitHub Actions: `pr` run 50754045076 **success** (1m22s, gate incl. Gate 6 plugins demo + baselines + coverage floors), `ci` matrix run 50754044927 **success** (1m20s).
 
+## 2026-12-21 - Native CI verification
+
+- Commit `1c2ac28` (PyInstaller native exe + bit-identical C tracer kernel) pushed; GitHub `pr` run 50756723845 **success** with all jobs green: surrogate-only gate, coverage floors, native tracer kernel (Q4 floor), shuffled-wiring A/B, native binary (ubuntu-latest), native binary (windows-latest), native binary (macos-latest). `ci` matrix run 50756723735 **success** (3 OS x 3 Python). Native kernel benchmark recorded at 16.3-17.5M tracer-steps/sec on repeated runs (`d53bd44` docs update).
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gates 1-5 complete; Gate 6 in progress: plugins (E1-E11) and MaleCNS/BANC manifest entries + `brain.full_cns_artifact` shipped; remaining blockers: FlyWire synapse/skeleton verified manifest entries, native standalone binary (zipapp requires Python), Q4 1e6 tracer-steps/sec (pure Python 134,584/s), A7 independent sign-off, L5 attribution on every export, CI-history/installer/release-tag items.
+- Gates 1-5 complete; Gate 6 in progress: plugins (E1-E11), MaleCNS/BANC manifest entries + `brain.full_cns_artifact`, native PyInstaller exe, and bit-identical native tracer kernel (Q4 PASS) shipped. Remaining explicit blockers: FlyWire synapse/skeleton verified manifest entries (network throttled), A7 independent sign-off, L5 attribution on every export type, S6/S10/S11/Q5/Z2/Z5/Z6 checklist items.
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
 - Commit `9f044b2` "Gate 6 hardening: E3-E11 plugins/contracts, coverage, zipapp, commercial filter, bench" pushed; GitHub `pr` run 50748979537 success (gate + baselines + coverage floors) and `ci` run 50748979430 success (3 OS x 3 Python matrix). `tools/gate6_plugins_demo.py` added to `scripts/ff.py test` and `make gate6`.
 - Concurrent manifest expansion added per-entry `retrieved` dates and MaleCNS v1.0/BANC v888 meta entries; commit `c99b66d` briefly broke `test_manifest` by expecting two FlyWire synapse/skeleton entries not yet in the manifest; fixed in `49c8abf` (kept only verified entries; FlyWire synapses/skeletons remain pending). CI on `49c8abf`: `pr` run 50750899159 success (gate + baselines + coverage), `ci` run 50750899100 success.

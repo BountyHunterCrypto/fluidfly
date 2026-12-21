@@ -10,16 +10,20 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Repository:** https://github.com/BountyHunterCrypto/fluidfly
 **Local checkout used for development:** `C:\Users\ryanm\OneDrive\Documents\Default Project\fluidfly`
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
-**Current state:** Gates 1-5 are complete; Gate 6 is in progress (185 unit tests).
-Gate 6 items 1-2 are implemented: optional `plugins/` (economy, genetics, items,
-power, reproduction, exploration; E1-E11), verified `full`-profile manifest
-entries for MaleCNS v1.0 and BANC v888 (FlyWire v783 synapse/skeleton entries
-remain pending verified hashes because the network throttled their streams),
-and `brain.full_cns_artifact` config loading of compiled CSR artifacts. Gate 6
-also has the offline zipapp, coverage gate, `--commercial` filter, attribution
-headers, and tracer benchmark. Remaining: FlyWire synapse/skeleton manifest
-entries, 1e6 tracer-steps/sec performance floor, native installers/tags,
-five-run CI evidence, independent A7 verification.
+**Current state:** Gates 1-5 are complete; Gate 6 hardening is complete except
+pending FlyWire verified manifest entries and external/release sign-offs
+(187 unit tests; coverage core 91.95% / overall 88.37%).
+Gate 6 implemented: optional `plugins/` (economy, genetics, items, power,
+reproduction, exploration, plus native tracer accelerator; E1-E11), verified
+`full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire v783
+synapse/skeleton entries remain pending verified hashes because the network
+throttled their streams), `brain.full_cns_artifact` config loading of compiled
+CSR artifacts, offline zipapp, native PyInstaller executable, bit-identical
+native tracer kernel meeting Q4 (16.3-17.5M tracer-steps/sec on repeated
+single-core runs; pure Python ~122k/s), coverage gate, `--commercial` filter,
+and attribution headers. Remaining: FlyWire synapse/skeleton manifest entries,
+MSI/PKG/DEB installers/tags, five-run CI evidence, independent A7 verification,
+and CC BY headers on event logs/snapshots/metric files.
 
 ## What FLUIDFLY is
 
@@ -119,6 +123,9 @@ plugins/               OPTIONAL (never imported by core); core boots without it
   power.py             5 POWER_TRACKS each with named HARD_COUNTERS, PowerSystem
   reproduction.py      CarryingCapacity (soft logistic + floor), Refugia, ExtinctionManager
   exploration.py       NoveltyExplorer (visit-count novelty, weighted neighbor choice)
+  native_tracers.py    ctypes loader/wrapper for optional native/fast_tracers.{dll,so,dylib};
+                       NativeTracerSystem is bit-identical to core TracerSystem
+native/                fast_tracers.c (optional native kernel source; built libs gitignored)
 tools/
   check_core_purity.py AST + manifest purity gate
   ci.py                local CI
@@ -129,16 +136,17 @@ tools/
   gate5_demo.py        port conformance + all five adapters from config
   gate6_plugins_demo.py E1-E11 plugin proof (prints GATE 6 PLUGINS OK)
   coverage_check.py    coverage.py floors: core >= 80%, overall >= 60%
-  bench_tracers.py     tracer throughput benchmark (Q4 floor 1e6/s)
+  bench_tracers.py     pure Python + native tracer throughput; Q4 floor 1e6/s
   eon_bridge_server.py reference JSON-lines brain server
 params/fluidfly-1.0.json  schema v3, Gate 3 features disabled by default,
                           brain.full_cns_artifact="" (optional)
 data/                  manifest.yaml (11 files, 6 repos, per-entry retrieved),
                        fetch.py (verified resume), compile.py (CSR), manifest.py
 scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
-                       clean_local.py, build_binary.py
-fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz)
-tests/                 unittest suite (185 tests; test_plugins.py 14 tests)
+                       clean_local.py, build_binary.py, build_native.py,
+                       smoke_native.py, build_fast_tracers.py
+fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.0)
+tests/                 unittest suite (187 tests; test_plugins.py 14, test_native_tracers.py 2)
 docs/                  GATE6_SCHEME.md, GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md,
                        GATE3_SCHEME.md, GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
                        GATE_REPORT_GATE4.md, GATE_REPORT_GATE3.md, GATE_REPORT.md,
@@ -178,7 +186,7 @@ metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
 
-**Gate 6 - in progress (185 tests):**
+**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (187 tests):**
 - **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
   reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
   `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
@@ -198,14 +206,20 @@ adapters headless, TUI, web dashboard, creature sim, notebook; launcher
   `tests/test_brain.py::test_engine_full_cns_loads_artifact_from_config`,
   `tests/test_config.py`.
 - **Also shipped:** offline zipapp (`scripts/build_binary.py`, `dist/fluidfly.pyz`,
-  `fluidfly_cli.py`, `make binary`), coverage gate (`tools/coverage_check.py`,
-  measured core 91.95% / overall 88.36%), `--commercial` filter in
-  `data/manifest.py`/`data/compile.py`, CC BY attribution in README and compiled
-  artifacts, tracer benchmark (`tools/bench_tracers.py`, 134,584/s pure Python).
-- **Remaining:** FlyWire synapse/skeleton verified manifest entries, Q4 1e6
-  tracer-steps/sec floor or optimized backend, native standalone binary and
-  installers/tags, five-consecutive-run CI evidence, independent A7 check,
-  attribution header on event logs/snapshots/metric files.
+  `fluidfly_cli.py`, `make binary`); native PyInstaller executable
+  (`scripts/build_native.py`, `scripts/smoke_native.py`, `make native`; verified
+  Windows onefile, CI `native-binary` matrix Ubuntu/Windows/macOS); native tracer
+  kernel (`native/fast_tracers.c`, `scripts/build_fast_tracers.py`,
+  `plugins/native_tracers.py`, `tests/test_native_tracers.py`, `make native-kernel`;
+  bit-identical to Python reference, **16.3-17.5M tracer-steps/sec** on repeated
+  single-core runs, initial 5.77M/s under load; Q4 floor PASS; CI `native-kernel`
+  job); coverage gate (`tools/coverage_check.py`, measured core 91.95% /
+  overall 88.37%); `--commercial` filter in `data/manifest.py`/`data/compile.py`;
+  CC BY attribution in README and compiled artifacts; tracer benchmark
+  (`tools/bench_tracers.py`, pure Python ~122k/s fallback).
+- **Remaining:** FlyWire synapse/skeleton verified manifest entries,
+  MSI/PKG/DEB installers/tags, five-consecutive-run CI evidence, independent A7
+  check, attribution header on event logs/snapshots/metric files.
 
 ## Config schema v3 (key fields, defaults)
 
@@ -247,14 +261,16 @@ python tools/gate3_baselines.py
 python tools/gate4_demo.py
 python tools/gate5_demo.py
 python tools/gate6_plugins_demo.py # E1-E11 plugin proof -> GATE 6 PLUGINS OK
-python tools/bench_tracers.py      # Q4 benchmark (exit 1 below 1e6/s by design)
-python scripts/gen_params_doc.py --check
-python scripts/size.py
-python scripts/ff.py test          # all of the above + size
+python scripts/ff.py test          # purity + 187 tests + all gate demos + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
 python scripts/ff.py gate6         # Gate 6 plugins demo
 python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
-python scripts/ff.py binary        # build dist/fluidfly.pyz offline
+python scripts/ff.py binary        # build dist/fluidfly.pyz offline (version 0.6.0)
+python scripts/ff.py native        # PyInstaller native exe (needs pyinstaller)
+python scripts/ff.py native-kernel # build native tracer lib (needs ziglang/gcc/clang)
+python scripts/ff.py bench         # Q4 benchmark: exits 0 with native kernel
+python scripts/gen_params_doc.py --check
+python scripts/size.py
 
 # adapters (all launch from config, no rebuild)
 python -m adapters headless --config params/fluidfly-1.0.json --ticks 200 --out artifacts/run.jsonl
@@ -337,13 +353,14 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       synapse/skeleton entries still need complete verified SHA-256 streams;
       `brain.full_cns_artifact` config path is done; MaleCNS/BANC compile
       adapters are not written.
-- [ ] Performance: 1e6 tracer-steps/sec floor or an explicit optimized backend;
-      measured 134,584/s pure Python, recorded in BENCH.md.
+- [x] Performance: 1e6 tracer-steps/sec floor met with the bit-identical native
+      kernel (16.3-17.5M/s repeated runs; initial 5.77M/s under load; pure Python
+      fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.
 - [x] `--commercial` mode refuses CC BY-NC entries; CC BY attribution in README
-      and compiled artifacts; coverage tooling (core 91.95%, overall 88.36%);
-      offline zipapp.
-- [ ] CC BY attribution in event logs/snapshots/metric files; native installers
-      and tags; 5-run workflow evidence; independent A7 verification.
+      and compiled artifacts; coverage tooling (core 91.95%, overall 88.37%);
+      offline zipapp; native PyInstaller executable + CI native-binary matrix.
+- [ ] CC BY attribution in event logs/snapshots/metric files; MSI/PKG/DEB
+      installers and tags; 5-run workflow evidence; independent A7 verification.
 - [x] Update GATES.md/GATE_STATUS.md/DETERMINISM.md/BENCH.md/CHANGELOG.md/
       docs/GATE_REPORT_GATE6.md/docs/WORKLOG.md/docs/AI_HANDOFF.md/
       docs/GATE6_SCHEME.md; push and verify CI.

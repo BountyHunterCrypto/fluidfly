@@ -310,6 +310,8 @@ python -m unittest tests.test_manifest -v  # manifest validation incl. new entri
 python -m unittest tests.test_config tests.test_brain -v
 python scripts/gen_params_doc.py --check
 python scripts/size.py
+python scripts/ff.py native-kernel         # optional C kernel (ziglang/gcc/clang)
+python scripts/ff.py bench                 # Q4 floor: PASS with native kernel
 python scripts/ff.py test                  # full local gate
 ```
 
@@ -327,6 +329,10 @@ python scripts/ff.py test                  # full local gate
   `subsample`.
 - `plugins/` is optional and not imported by the engine; wiring it into the
   creature-sim adapter or a dedicated evolution host is left to adapters.
-- Q4 (1e6 tracer-steps/sec), native standalone binary, installers/tags, five
-  consecutive CI runs, and independent A7 verification remain open in
-  `GATE_STATUS.md`.
+- Q4 (1e6 tracer-steps/sec) is met by the optional bit-identical native kernel
+  (`native/fast_tracers.c`, `plugins/native_tracers.py`, `scripts/build_fast_tracers.py`;
+  16.3-17.5M/s on repeated single-core runs, pure Python ~122k/s fallback), and
+  the native PyInstaller executable (`scripts/build_native.py`) is wired into
+  CI. MSI/PKG/DEB installers/tags, five consecutive CI runs, and independent A7
+  verification remain open in `GATE_STATUS.md`. Native build outputs are
+  gitignored; build tools (PyInstaller, ziglang/gcc/clang) are optional.

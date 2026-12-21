@@ -15,10 +15,11 @@ Arrows point inward. `core/` is a pure Python package whose only allowed externa
 | Core | `core/` | allowed stdlib + `math` + `core.*` | Know about display, input devices, HTTP, plugins, wall-clock time, or global mutable state |
 | Params | `params/` | — | Contain inline simulation magic numbers |
 | Tools | `tools/` | core public API + stdlib | Be imported by core |
-| Plugins | `plugins/` | core public API | Be required by core; core boots with the directory absent |
+| Plugins | `plugins/` | core public API + optional `ctypes` native kernel | Be required by core; core boots with the directory absent |
+| Native kernel | `native/` | C source only; built libs loaded by `plugins/native_tracers.py` | Be imported or linked by core; commit built binaries |
 | Ports | `ports/` | core | Contain simulation rules; core never imports ports |
 | Adapters | `adapters/` | ports + core public types | Require core edits to be added; call renderers inside ticks |
-| Data plane | `data/`, `scripts/` | Python stdlib (+ optional `pyarrow`) | Put raw source tables in git, Drive, or Kaggle |
+| Data plane | `data/`, `scripts/` | Python stdlib (+ optional `pyarrow`, optional PyInstaller/ziglang for builds) | Put raw source tables in git, Drive, or Kaggle |
 | Notebooks | `notebooks/` | Colab/Kaggle + repo scripts | Store raw tables persistently; always prune the stream cache |
 
 ## Core modules (Gate 2)
@@ -63,6 +64,6 @@ Gate 1 proof: two seed-42 rest-grid runs produce byte-identical event logs and i
 | 3 | Tracers, `NeuralSubstrate` backends (surrogate, shiu, full-cns, eon-bridge), coupling, reward, TD/eligibility traces, baselines | **Complete** |
 | 4 | Record/replay, input tape, snapshots, migrations, metric sinks | **Complete** |
 | 5 | Ports + adapters: headless, TUI, web dashboard, creature sim, notebook | **Complete** |
-| 6 | Plugins, four-controller baseline table, full data plane, performance floor, license/provenance | Planned |
+| 6 | Plugins, four-controller baseline table, full data plane, performance floor, license/provenance | **Hardening complete; pending FlyWire entries + external/release sign-offs** |
 
-Gates 1-5 are complete: field, agents/brain/coupling/scalar, replay/snapshots/metrics, and ports/adapters (headless, TUI, web dashboard, creature sim, notebook). Gate 6 (plugins/economy/evolution, full CNS data, performance, release) is next; see `GATE_STATUS.md`, `docs/GATE_REPORT_GATE5.md`, and `docs/GATE5_SCHEME.md`.
+Gates 1-5 are complete: field, agents/brain/coupling/scalar, replay/snapshots/metrics, and ports/adapters (headless, TUI, web dashboard, creature sim, notebook). Gate 6 hardening is complete: optional `plugins/` (economy, genetics, items, power, reproduction, exploration, native tracer accelerator; E1-E11), verified MaleCNS v1.0 and BANC v888 `full`-profile manifest entries, `brain.full_cns_artifact`, zipapp + native PyInstaller executable, bit-identical native tracer kernel meeting Q4 (16.3-17.5M/s vs 1e6/s floor), coverage gate, `--commercial` filter, and attribution headers. FlyWire v783 synapse/skeleton entries and external/release sign-offs remain pending; see `GATE_STATUS.md`, `docs/GATE6_SCHEME.md`, and `docs/GATE_REPORT_GATE6.md`.
