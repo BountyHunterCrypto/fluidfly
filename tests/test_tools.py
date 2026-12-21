@@ -58,6 +58,27 @@ class ToolTests(unittest.TestCase):
         self.assertIn('tags: ["v*"]', release)
         self.assertIn("gh release upload", release)
 
+    def test_workflow_audit_evaluates_five_run_streaks(self) -> None:
+        from tools.workflow_audit import REQUIRED_WORKFLOWS, evaluate
+        runs = []
+        for i in range(5):
+            for name in REQUIRED_WORKFLOWS:
+                runs.append({"name": name, "status": "completed", "conclusion": "success",
+                             "headBranch": "main", "createdAt": f"2026-12-2{i}T00:00:00Z",
+                             "url": f"https://example.invalid/{name}/{i}"})
+        ok, report = evaluate(runs)
+        self.assertTrue(ok)
+        self.assertTrue(all(entry["passed"] for entry in report.values()))
+        # A failure inside the last five breaks the streak; a failure outside does not.
+        runs_broken = [dict(run) for run in runs]
+        runs_broken[-1]["conclusion"] = "failure"
+        ok, _ = evaluate(runs_broken)
+        self.assertFalse(ok)
+        runs_old_failure = [{"name": "ci", "status": "completed", "conclusion": "failure",
+                             "headBranch": "main", "createdAt": "2026-12-01T00:00:00Z"}] + runs
+        ok, _ = evaluate(runs_old_failure)
+        self.assertTrue(ok)
+
     def test_notebooks_are_valid_json(self) -> None:
         for path in sorted((ROOT / "notebooks").glob("*.ipynb")):
             data = json.loads(path.read_text(encoding="utf-8"))

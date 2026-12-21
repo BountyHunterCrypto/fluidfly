@@ -45,7 +45,9 @@ exact evidence to record in `GATE_STATUS.md` and the gate it closes.
 - **Do:** the six workflows now are `ci`, `pr`, `nightly`, `verify`, `docs`,
   `release`. Push five consecutive commits to `main` and dispatch
   `nightly`/`verify` (or wait for schedules) for each; record the 5 run ids per
-  workflow. `release` runs on `v*` tags or manual dispatch.
+  workflow. `release` runs on `v*` tags or manual dispatch. Check progress with
+  `python tools/workflow_audit.py` (exit 0 only when all six have 5 consecutive
+  green completed main runs).
 - **Current status:** `ci` (3x3 matrix), `pr` (all jobs), `docs`, and
   `release` (tag `v0.6.3`) observed green; `nightly` observed green earlier;
   `verify` not yet observed; five consecutive runs of all six not yet

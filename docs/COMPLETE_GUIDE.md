@@ -118,7 +118,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/` | Manifest, verified fetch, deterministic CSR compiler |
 | `scripts/` | Task runner, bundle puller, size/clean/docs tools, binary/kernel/native builders |
 | `tools/` | Purity gate, CI, demos, baselines, coverage, benchmark, parameter reference |
-| `tests/` | Standard-library `unittest` suite (198 tests) |
+| `tests/` | Standard-library `unittest` suite (199 tests) |
 | `docs/` | Detailed scheme/report/guide documents (see below) |
 | `notebooks/` | Colab/Jupyter notebooks for compile and baseline |
 | `native/` | `fast_tracers.c` optional native tracer kernel source |
@@ -216,6 +216,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `native/fast_tracers.c` | C implementation of PCG64 + deterministic Gaussian + tracer advection/diffusion (bit-identical to Python) |
 | `tools/check_core_purity.py` | AST + manifest purity gate |
 | `tools/check_docstrings.py` | Q2 audit: public API docstrings (modules, top-level symbols, core public methods) and package README contracts |
+| `tools/workflow_audit.py` | Q5 audit: checks the last 5 completed main runs of all six workflows via `gh` (or `--from-json` for offline reports) |
 | `tools/ci.py` | Local CI: purity, tests, Gate 1 demo, size |
 | `tools/coverage_check.py` | Coverage gate using coverage.py (core >= 80%, overall >= 60%) |
 | `tools/bench_tracers.py` | Pure-Python and native tracer throughput benchmark; exits 0 on 1e6/s floor |
@@ -225,7 +226,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `tools/gate4_demo.py` | Tape record/replay + snapshot write/reload/continuation |
 | `tools/gate5_demo.py` | Port conformance + all five adapters smoke launch |
 | `tools/gate6_plugins_demo.py` | E1-E11 plugin/economy/evolution demonstration |
-| `tests/test_*.py` | 198 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
+| `tests/test_*.py` | 199 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
 
 ### `docs/`
 
@@ -477,7 +478,7 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 
 ## 7. Testing, CI, and gates
 
-- Local: `python scripts/ff.py test` (198 tests + demos + params + size), or
+- Local: `python scripts/ff.py test` (199 tests + demos + params + size), or
   `python -m unittest discover -s tests -v`.
 - CI workflows in `.github/workflows/`:
   - `ci.yml` — 3 OS x 3 Python matrix (purity, tests, gate1 demo)

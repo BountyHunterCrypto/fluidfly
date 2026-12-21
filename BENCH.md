@@ -48,7 +48,7 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 
 | Measurement | Result | Notes |
 |---|---|---|
-| Unit suite | 198 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Unit suite | 199 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
 | Coverage (`tools/coverage_check.py`, coverage.py) | core 91.97% (2737/2976), overall 88.47% (4290/4849) | Floors 80% / 60% PASS; CI `coverage` job added. |
 | Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
 | Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |

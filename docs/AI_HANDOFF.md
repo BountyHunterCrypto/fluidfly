@@ -146,7 +146,7 @@ scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
                        clean_local.py, build_binary.py, build_native.py,
                        smoke_native.py, build_fast_tracers.py
 fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.3)
-tests/                 unittest suite (198 tests; test_plugins.py 14, test_native_tracers.py 4)
+tests/                 unittest suite (199 tests; test_plugins.py 14, test_native_tracers.py 4)
 docs/                  COMPLETE_GUIDE.md, RESEARCH_NOTES.md, GATE6_SCHEME.md,
                        GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md, GATE3_SCHEME.md,
                        GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
@@ -187,7 +187,7 @@ metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
 
-**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (198 tests):**
+**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (199 tests):**
 - **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
   reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
   `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
@@ -274,7 +274,7 @@ python tools/gate3_baselines.py
 python tools/gate4_demo.py
 python tools/gate5_demo.py
 python tools/gate6_plugins_demo.py # E1-E11 plugin proof -> GATE 6 PLUGINS OK
-python scripts/ff.py test          # purity + 198 tests + all gate demos + size
+python scripts/ff.py test          # purity + 199 tests + all gate demos + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
 python scripts/ff.py gate6         # Gate 6 plugins demo
 python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
