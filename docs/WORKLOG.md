@@ -133,7 +133,7 @@ Chronological record of work performed in this session. Times are local (America
 - Fixed native tracer wrapper bugs: `plugins/native_tracers.py` now validates `dt_s` (finite > 0), `diffusion_m2_s` (finite >= 0), `rng` type (PCG64), and `field` type with typed errors instead of silently producing NaN; added `restore()`, `centroid_m()`, `spread_m()` matching the reference `TracerSystem`. `tests/test_native_tracers.py` now has 3 tests (input validation + diagnostics/restore + bit-identical + throughput); total suite 188 tests.
 - Fixed benchmark consistency: pure-Python and native benchmarks now use identical domain bounds `(6.0, 6.0, 6.0)`; reran bench: pure Python 122,765/s, native 13,067,113/s (13-17.5M/s across repeated runs), Q4 floor PASS.
 - Fixed version mismatch: `fluidfly_cli.py` and `tests/test_binary.py` now report `0.6.1` matching CHANGELOG; rebuilt `dist/fluidfly.pyz` (0.6.1).
-- Verification after fixes: purity OK; 188 tests OK; coverage core 91.95% (2729/2968), overall 88.42% (4269/4828); size PASS; `tools/bench_tracers.py` exit 0.
+- Verification after fixes: purity OK; 188 tests OK; coverage core 91.95% (2729/2968), overall 88.42% (4269/4828); size PASS; `tools/bench_tracers.py` exit 0; `python scripts/ff.py native` rebuilt `dist/native/fluidfly.exe` (161,356,244 bytes, sha256 `16c21175...679d0f`) and `scripts/smoke_native.py` printed `fluidfly 0.6.1` + deterministic demo; rebuilt `dist/fluidfly.pyz` reports `0.6.1`. Commit `d9d3758` pushed; PR run 50864017854 success with all 7 required jobs green.
 
 ## Current state
 
