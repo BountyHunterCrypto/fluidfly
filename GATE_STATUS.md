@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 3: agents, brain, coupling, scalar, baselines).
+Last updated: 2026-12-21 (after Gate 4: input tape/replay, snapshots, bounded metric sinks).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -51,9 +51,11 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | X5 removing brain collapses behavior to stated baseline | PASS | `test_removing_brain_collapses_to_passive_baseline` (passive baseline KE = 0, no actuator; brain run active). |
 | D1 partitioned RNG streams | PASS | `test_streams_are_partitioned`, locked vectors. |
 | D2 twin run byte-identical event log | PASS | `test_two_runs_seed_42_identical_event_log_and_state`, `tools/gate1_demo.py`. |
-| D3 input tape round-trip | TODO | Gate 4. |
+| D3 input tape round-trip | PASS | `tests/test_replay.py` (recorded tape with force/tau/scalar inputs replays byte-identical event log and state hash); `tools/gate4_demo.py`. |
 | D4 no wall-clock reachable from sim logic | PASS | Purity gate forbids `time`/`datetime`/`threading` in core; `test_repository_core_is_pure`. |
-| D5-D7 snapshots, reload hash, migration diff | TODO | Gate 4. |
+| D5 snapshots content-addressed and versioned | PASS | `SnapshotStore` (`<sha256>.json`, format v2); `test_content_addressed_write_reload_and_continuation`. |
+| D6 snapshot reload hash matches | PASS | `load_into` verifies recorded `state_hash`; continuation state hash equal after 10 ticks. |
+| D7 N-to-N+1 snapshot migration recorded diff | PASS | `migrate_snapshot` v0->v1->v2 and v1->v2 with diff steps; `test_v0_and_v1_migration_recorded_diff`. |
 | D8 nondeterminism sources listed with pins | PASS | `DETERMINISM.md`. |
 | S1 no committed file > 5 MB; LFS < 900 MB | PASS | `scripts/size.py`; `tests/test_tools.py::test_size_report_passes`. |
 | S2 raw source tables never stored | PASS | Raw files are `tier: stream` in `data/manifest.yaml`; `bundle/` is gitignored and pruned by `scripts/clean_local.py`; repo contains no raw tables. |
@@ -66,7 +68,8 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | S9 nightly completes end to end, no manual step | PASS | GitHub `nightly` run 50729542709 succeeded (7m26s) and uploaded `nightly-report.json` to release `nightly`. |
 | S10 weekly hash re-verification opens issue on drift | PARTIAL | `.github/workflows/verify.yml` authored; weekly schedule not yet observed running on GitHub. |
 | S11 no credential in tree; service account scoped | PARTIAL | No credentials in tree; `.gitignore` excludes keys. No service account exists yet to scope to one folder. |
-| A1-A2, A5-A7 port conformance/adapters | TODO | Gate 5; no ports/adapters implemented yet. |
+| A1-A2, A5-A7 port conformance/adapters | TODO | Gate 5; ports currently ship `ports/metric_sinks.py` only; renderer/input/clock/content/storage and adapters still to build. |
+| A6 metric sink blocks without stalling sim; drops counted | PASS | `BoundedMetricQueue`/`MetricRecorder` (`core/record/metrics.py`), `tests/test_metrics.py`; sim never calls sink in a tick, drops counted. |
 | A3 core purity grep fails build on UI import | PASS | `tools/check_core_purity.py`, `tests/test_purity.py`, CI `pr.yml`/`ci.yml`. |
 | A4 no renderer call inside a tick | PASS | Engine has no renderer/ports imports (purity); no display call exists in tick path. |
 | E1 core boots with plugins absent | PASS | `plugins/` is empty; all Engine tests boot without plugins. |
@@ -75,7 +78,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | Q1 coverage 80% core / 60% overall | TODO | No coverage tooling run yet (stdlib-only environment lacks `coverage`). |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
-| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | TODO | No tracers yet (Gate 3). Current LBM throughput ~170 ticks/s at 6^3; `BENCH.md` records target and risk. |
+| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PARTIAL | Tracers exist (Gate 3); pure-Python closed loop ~200 ticks/s at 6^3 with 8 tracers; 1e6 tracer-steps/sec floor not met; `BENCH.md` records target and risk. |
 | Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
 | Z1 `make demo` headless metrics table | PARTIAL | `make demo` -> `scripts/ff.py demo` -> `tools/gate1_demo.py` prints determinism metrics (events, hashes, throughput), not a full field metrics table. |
 | Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally; not yet independently verified by a fresh reader on a clean machine. |
@@ -95,8 +98,18 @@ unchanged). Tests: 125 total. `tools/gate3_demo.py` runs 60 s closed loop
 (1200 ticks, 14,400 brain steps, CFL 0.457); `tools/gate3_baselines.py` prints
 the four-controller table and parity 0.9906.
 
-## Immediate next work (Gate 4, pending go-ahead)
+## Gate 4 summary
 
-1. Input tape record/replay (D3), content-addressed snapshots (D5-D7).
-2. Metric sinks with bounded queues/drop counters, plus port conformance kits.
-3. Update `DETERMINISM.md` and `GATE_STATUS.md` for the new snapshot/replay gates.
+Gate 4 shipped: `core/record/tape.py` (canonical input tape, record/replay),
+`core/record/snapshot.py` (content-addressed v2 snapshots, v0/v1 migration,
+reload hash verification), `core/record/metrics.py` (bounded non-blocking queue,
+drop counter, event-bus recorder), `ports/metric_sinks.py` (null, memory,
+stdout, CSV, JSONL, optional Parquet). Engine supports `record_inputs=True`,
+replay via `Engine(config, tape=...)`, `queue_input`, and `restore_state_dict`.
+Tests: `test_replay.py`, `test_snapshot.py`, `test_metrics.py`; total 140 tests.
+
+## Immediate next work (Gate 5, pending go-ahead)
+
+1. Ports: Renderer, Input, Clock, ContentPack, Storage + conformance kit.
+2. Adapters: headless scenario runner, TUI, web dashboard, creature sim, notebook.
+3. Update `DETERMINISM.md`, `GATE_STATUS.md`, README/ARCHITECTURE/BENCH.

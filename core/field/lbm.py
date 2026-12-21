@@ -466,5 +466,29 @@ class LBMField:
         """Canonical little-endian float64 bytes of the pressure potential."""
         return struct.pack(f"<{len(self.pressure)}d", *self.pressure)
 
+    def restore_state(self, f_bytes: bytes, pressure_bytes: Optional[bytes] = None) -> None:
+        """Restore populations and pressure from canonical little-endian bytes."""
+        expected = 19 * self.n * 8
+        if len(f_bytes) != expected:
+            raise ValueError(f"population bytes length {len(f_bytes)} != {expected}")
+        flat = struct.unpack(f"<{19 * self.n}d", f_bytes)
+        if not all(math.isfinite(v) for v in flat):
+            raise ValueError("population state contains non-finite values")
+        n = self.n
+        self.f = [list(flat[i * n:(i + 1) * n]) for i in range(19)]
+        if pressure_bytes is None:
+            self.pressure = [0.0] * n
+        else:
+            if len(pressure_bytes) != n * 8:
+                raise ValueError(f"pressure bytes length {len(pressure_bytes)} != {n * 8}")
+            pressure = list(struct.unpack(f"<{n}d", pressure_bytes))
+            if not all(math.isfinite(v) for v in pressure):
+                raise ValueError("pressure state contains non-finite values")
+            self.pressure = pressure
+        self._compute_macroscopics()
+        self._compute_q_and_vorticity()
+        self.pressure_residual = 0.0
+        self.pressure_max = max((abs(v) for v in self.pressure), default=0.0)
+
     def __repr__(self) -> str:  # pragma: no cover - diagnostic only
         return f"LBMField({self.nx}x{self.ny}x{self.nz}, tau={self.tau})"

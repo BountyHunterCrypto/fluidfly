@@ -2,6 +2,20 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
+## [0.4.0] - 2026-12-21 - Gate 4: replay, snapshots, metric sinks
+
+### Added
+
+- **Input tape**: `core/record/tape.py` canonical JSONL tape; `Engine(config, record_inputs=True)` records typed external inputs (`set_tau`, `ramp_tau`, `inject_force`, `deposit_scalar`) and `Engine(config, tape=...)` replays byte-identical event logs and state hashes.
+- **Snapshots**: `core/record/snapshot.py` content-addressed `<sha256>.json`, format v2 with `state_hash`; v0/v1 migration with recorded diff; reload hash verification and exact continuation; tamper/future-version rejection.
+- **Metrics**: `core/record/metrics.py` bounded non-blocking queue with drop counter and event-bus recorder; `ports/metric_sinks.py` null/memory/stdout/CSV/JSONL/optional Parquet sinks.
+- **Engine**: `restore_state_dict`, `queue_input`, impulse force injection, scalar deposit command, mass-reference/scalar-last-sink state for exact continuation.
+- **Tools/tests**: `tools/gate4_demo.py`; `tests/test_replay.py`, `test_snapshot.py`, `test_metrics.py`; total 140 tests.
+
+### Changed
+
+- Engine state hash now includes `mass_reference` for exact snapshot continuation; Gate 1 demo state hash prefix is `931cd3c64776d6e0` (log hash unchanged `250a6458...`).
+
 ## [0.3.0] - 2026-12-21 - Gate 3: agents, brain, coupling, scalar
 
 ### Added

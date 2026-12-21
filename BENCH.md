@@ -7,7 +7,7 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Measurement | Result | Notes |
 |---|---|---|
 | Unit suite (`python -m unittest discover -s tests`) | 70 tests pass in ~17 s | Core tests + data-plane tests. |
-| Gate 1 determinism demo (`tools/gate1_demo.py`) | 1000 ticks, 1101 events, 162,231 event bytes | Seed 42, 6×6×6 rest LBM grid; event-log SHA-256 `22f56e425b7d032a1128d3b4d2aa01a4067adb300705d4e1d5f5ebf79565297d`; state SHA-256 prefix `e22a8c0f098960c4`; twin run byte-identical. |
+| Gate 1 determinism demo (`tools/gate1_demo.py`) | 1000 ticks, 1101 events, 162,231 event bytes | Seed 42, 6×6×6 rest LBM grid; event-log SHA-256 `22f56e425b7d032a1128d3b4d2aa01a4067adb300705d4e1d5f5ebf79565297d`; state SHA-256 prefix `931cd3c64776d6e0`; twin run byte-identical. |
 | Demo timing | run a 5.54 s, run b 5.88 s; ~170 ticks/sec | Pure Python, interpreted, single process. |
 | Compile `--subset 20000` (FlyWire v783 Parquet) | 318,232 nnz, 2,787,075 bytes, 37.41x input/output | Input 104,270,629 bytes; artifact.json SHA-256 `1f7053dcb0ee33b9043747150c98d4b024fa1bdfee651157f0ad79d4b6064995`; repeat run byte-identical. |
 | Core bundle pull (`core`) | 1,765,616,707 bytes including repos; 48.7 s | 6 files (992,454,716 bytes) + 2 repo clones; 0 bytes downloaded on re-run because cache verified. |
@@ -20,11 +20,20 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 |---|---|---|
 | Unit suite | 125 tests pass in ~35 s | Includes Gate 3 agents/brain/coupling/scalar/baselines and 10k-tick field test. |
 | Gate 3 closed-loop demo (`tools/gate3_demo.py`) | 1200 ticks = 60 s sim, 14,400 brain steps, CFL 0.457, mass drift 2.1e-11 | 6x6x6 grid, 8 tracers, 32-neuron surrogate, linear bridge, force clamp 0.00025; ~11 s wall. |
-| Gate 1 determinism demo | 1000 ticks, 1101 events, 162,231 bytes; log SHA-256 `250a6458...`; ~219 ticks/s | Current schema v3 run_start; state SHA-256 prefix `e22a8c0f098960c4`. |
+| Gate 1 determinism demo | 1000 ticks, 1101 events, 162,231 bytes; log SHA-256 `250a6458...`; ~219 ticks/s | Current schema v3 run_start; state SHA-256 prefix `931cd3c64776d6e0`. |
 | Four-controller benchmark (`tools/gate3_baselines.py`) | seed 123: connectome 0.3333, shuffled 0.3333, random 0.3333, MLP 0.2500 (n=48, nnz=268); seed 321: 0.1667 / 0.1667 / 0.1667 / 0.0000 | Scores are target-group spike fraction; ties are not marked LOSS. |
 | eon-bridge vs shiu parity | Pearson r = 0.9906 (80 vs 84 spikes over 30 steps) | Identical CSR graph and input drive. |
 | Full-CNS 20k synthetic subsample | 20,000 neurons, 39,865 edges, 15 ms decimation, 2 network updates in 10 brain steps, ~0.04 s | No downloads; compiled FlyWire artifact loader verified locally when bundle present. |
 | Fan-in A/B | raw (fan-in sum ~100) saturates: max rate ~228 Hz, 46/48 active; normalized wins localized-response score | Fixed 4-neuron stimulus, 40 steps. |
+
+## Gate 4 baseline (2026-12-21)
+
+| Measurement | Result | Notes |
+|---|---|---|
+| Unit suite | 140 tests pass in ~37 s | Adds replay, snapshot, and metric-sink tests. |
+| Gate 4 demo (`tools/gate4_demo.py`) | 3 tape entries; replay identical; reload hash match; continuation match | Tape SHA-256 `03a591b4...`; snapshot address `d06966dd...`. |
+| Snapshot format | v2 content-addressed; v0/v1 migration diffs recorded | Reload verifies state hash; 10-tick continuation state hash equal. |
+| Metric queue | capacity 4, 20 ticks without consumer -> drops counted; sim unaffected | Sink never called inside a tick. |
 
 ## Gate 6 target (not yet measured)
 

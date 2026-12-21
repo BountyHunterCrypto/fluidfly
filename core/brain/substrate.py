@@ -76,6 +76,10 @@ class BrainClock:
     def state_dict(self) -> Dict[str, float]:
         return {"accumulator_s": self.accumulator_s, "steps_total": self.steps_total}
 
+    def restore(self, state: Dict[str, float]) -> None:
+        self.accumulator_s = float(state["accumulator_s"])
+        self.steps_total = int(state["steps_total"])
+
 
 class NeuralSubstrate(ABC):
     """Common contract for every neural backend (Gate 3, B1)."""

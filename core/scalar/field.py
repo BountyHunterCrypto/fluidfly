@@ -96,5 +96,14 @@ class ScalarField:
         """Canonical little-endian float64 bytes."""
         return struct.pack(f"<{self.n}d", *self.values)
 
+    def restore_state_bytes(self, data: bytes) -> None:
+        """Restore concentrations from canonical little-endian bytes."""
+        if len(data) != self.n * 8:
+            raise ValueError(f"scalar state bytes length {len(data)} != {self.n * 8}")
+        values = list(struct.unpack(f"<{self.n}d", data))
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("scalar state contains non-finite values")
+        self.values = values
+
     def __repr__(self) -> str:  # pragma: no cover - diagnostic only
         return f"ScalarField({self.nx}x{self.ny}x{self.nz}, mass={self.mass():.6g})"

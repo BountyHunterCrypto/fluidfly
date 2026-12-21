@@ -26,8 +26,8 @@ Arrows point inward. `core/` is a pure Python package whose only allowed externa
 | Module | Path | Contract | Must never |
 |---|---|---|---|
 | `math` | `core/math/rng.py` | Partitioned PCG64 streams derived from one master seed; deterministic `math`-based Gaussian; state snapshot/round-trip; bounded helpers. | Use `random`, `secrets`, OS entropy, thread-local state, or let one stream perturb another. |
-| `config` | `core/config/schema.py` | Versioned schema v2 (`params/fluidfly-1.0.json`), strict typed errors for unknown/missing keys, wrong types, booleans-as-ints, non-finite numbers, `tau <= 0.5`, `tau` outside `[tau_min, tau_max]`, CFL > 1, diffusion number > 1/6, future versions; forward migration v0/v1 -> v2 without mutating input. | Silently clamp a bad value, accept an unknown schema version, or hardcode tunables. |
-| `record` | `core/record/event_log.py` | Canonical event-log encoding (`fluidfly-eventlog-v1`), JSON-serialisable events, SHA-256 digest, byte round-trip. | Include wall-clock timestamps or platform-dependent formatting. |
+| `config` | `core/config/schema.py` | Versioned schema v3 (`params/fluidfly-1.0.json`), strict typed errors for unknown/missing keys, wrong types, booleans-as-ints, non-finite numbers, `tau <= 0.5`, `tau` outside `[tau_min, tau_max]`, CFL > 1, diffusion number > 1/6, future versions; forward migration v0/v1/v2 -> v3 without mutating input. | Silently clamp a bad value, accept an unknown schema version, or hardcode tunables. |
+| `record` | `core/record/` | Gate 4: canonical event log, timestamped input tape/replay, content-addressed snapshots (v2 + migration), bounded metric queue with drop counter. | Write to a terminal, silently drop samples, skip hash checks, or include wall-clock timestamps. |
 | `field` | `core/field/{grid,lbm,invariants}.py` | Validated grid; D3Q19 LBM with BGK collision and periodic streaming; optional Guo forcing; `nu_lat = cs^2 (tau - 0.5)`, `cs^2 = 1/3`; hard invariants (CFL, diffusion number, mass drift) raising typed errors; vorticity, Q-criterion cores, 3D periodic Jacobi pressure with residual; viscosity ramp. | Read display state, silently clamp, or swallow an invariant violation. |
 | `sim` | `core/sim/{engine,bus}.py` | Deterministic tick engine; fixed per-tick phase order; event bus backed by the canonical log; diagnostics; state dict and SHA-256 state hash; no ambient clock. | Read wall-clock time, call adapters, or hide a clamp. |
 | `brain` | `core/brain/` | Gate 3 implemented: `NeuralSubstrate` + four backends (surrogate, shiu, full-cns, eon-bridge), LIF, sparse KC novelty, heading, TD(lambda), plasticity off by default, baselines. | Pretend a surrogate is a fly brain; hide clamps; call output an upload. |
@@ -61,8 +61,8 @@ Gate 1 proof: two seed-42 rest-grid runs produce byte-identical event logs and i
 | 1 | Skeleton, purity gate, config schema + migration, partitioned RNG, canonical event log, empty-grid determinism | **Complete** |
 | 2 | D3Q19 BGK field, Guo forcing, Jacobi pressure, CFL/diffusion/mass invariants, Q-criterion rendezvous events, viscosity-ramp degradation, `f=0` survival | **Complete** |
 | 3 | Tracers, `NeuralSubstrate` backends (surrogate, shiu, full-cns, eon-bridge), coupling, reward, TD/eligibility traces, baselines | **Complete** |
-| 4 | Record/replay, input tape, snapshots, migrations, metric sinks | Next |
-| 5 | Ports + adapters: headless, TUI, web dashboard, creature sim | Planned |
+| 4 | Record/replay, input tape, snapshots, migrations, metric sinks | **Complete** |
+| 5 | Ports + adapters: headless, TUI, web dashboard, creature sim | Next |
 | 6 | Plugins, four-controller baseline table, full data plane, performance floor, license/provenance | Planned |
 
 Gate 3 is complete: agents, brain, coupling, scalar, baselines, and 60 s closed-loop proof. Gate 4-6 functionality is not faked; see `GATE_STATUS.md` and `docs/GATE_REPORT_GATE3.md`.

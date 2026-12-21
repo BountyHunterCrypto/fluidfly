@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current gate: Gate 3 complete (agents, brain, coupling, scalar).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds Lagrangian tracers, a `NeuralSubstrate` contract with four conforming backends (surrogate, shiu, full-cns, eon-bridge), sparse Kenyon-cell novelty, central-complex heading, TD(lambda) reward, swappable bridges, force assembly, advected command scalars, and four mandatory baselines. The data plane, bundle puller, CI workflows, and docs are in place. Gate 4 (replay, snapshots, metric sinks) is next. See [docs/GATE_REPORT_GATE3.md](docs/GATE_REPORT_GATE3.md).
+> **Current gate: Gate 4 complete (input tape/replay, snapshots, metric sinks).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds Lagrangian tracers, a `NeuralSubstrate` contract with four conforming backends (surrogate, shiu, full-cns, eon-bridge), sparse Kenyon-cell novelty, central-complex heading, TD(lambda) reward, swappable bridges, force assembly, advected command scalars, and four mandatory baselines. Gate 4 adds timestamped input tapes with byte-identical replay, content-addressed versioned snapshots with migration, and bounded non-blocking metric sinks. Gate 5 (ports + headless/TUI/web/creature-sim adapters) is next. See [docs/GATE_REPORT_GATE4.md](docs/GATE_REPORT_GATE4.md).
 
 ---
 
@@ -16,9 +16,12 @@ Requirements: Python 3.11+ (tested 3.15), git. No third-party packages are neede
 git clone https://github.com/BountyHunterCrypto/fluidfly.git
 cd fluidfly
 
-# 1. Run every local gate: purity, 125 unit tests, Gate 1 + Gate 3 demos, baselines, params docs, size.
+# 1. Run every local gate: purity, 140 unit tests, Gate 1/3/4 demos, baselines, params docs, size.
 python scripts/ff.py test
 #    or: python tools/ci.py && python scripts/size.py
+
+# 1b. Gate 4 replay + snapshot demo.
+python scripts/ff.py gate4
 
 # 2. Deterministic rest-grid twin run (seed 42, 1000 ticks, byte-identical logs/state).
 python scripts/ff.py demo
@@ -112,14 +115,22 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 - **Baselines:** connectome, degree-matched shuffled wiring, uniform random graph, and equal-parameter MLP; every table reports all four columns and marks `LOSS` when the connectome does not win. `pr.yml` runs `tools/gate3_baselines.py` as a separate CI job.
 - **Gate 3 demo:** 60 s closed loop (1200 ticks, 14,400 brain steps, CFL 0.457, mass drift 2.1e-11); parity eon-bridge vs shiu correlation 0.9906; fan-in A/B raw saturates and normalized wins the localized-response task.
 
+### Gate 4 - input tape/replay, snapshots, metric sinks
+
+- **Input tape:** `core/record/tape.py` canonical JSONL tape; `Engine(config, record_inputs=True)` records `set_tau`, `ramp_tau`, `inject_force`, `deposit_scalar`; `Engine(config, tape=...)` replays byte-identical event logs and state hashes.
+- **Snapshots:** `core/record/snapshot.py` content-addressed `<sha256>.json`, format v2 with `state_hash`; v0/v1 migration with recorded diff; reload verifies hash and exact 10-tick continuation; tamper/future version rejected.
+- **Metric sinks:** `BoundedMetricQueue` + `MetricRecorder` (non-blocking, drops counted, sink never called from a tick); `ports/metric_sinks.py` null/memory/stdout/CSV/JSONL/optional Parquet.
+- **Gate 4 demo:** 3 tape entries, replay identical, reload hash match, continuation match; `tools/gate4_demo.py`.
+
 ### Test result (this checkout)
 
 ```text
-python tools/check_core_purity.py   -> core purity: OK (28 files scanned, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 125 tests ... OK
+python tools/check_core_purity.py   -> core purity: OK (31 files scanned, zero forbidden imports)
+python -m unittest discover -s tests -> Ran 140 tests ... OK
 python tools/gate1_demo.py          -> GATE 1 OK: determinism proof passed
 python tools/gate3_demo.py          -> GATE 3 OK: closed loop stable for 60 s
 python tools/gate3_baselines.py     -> R-track baselines: OK
+python tools/gate4_demo.py          -> GATE 4 OK: tape replay and snapshots verified
 python scripts/gen_params_doc.py --check -> PARAMETERS.md is up to date
 python scripts/size.py              -> SIZE PASS: all ceilings green
 ```

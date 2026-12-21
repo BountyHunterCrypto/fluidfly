@@ -1,6 +1,8 @@
 # ports/ — adapter contracts (Gate 5)
 
-**Status:** planned for Gate 5. No port code is committed yet; this directory documents the contract so adapters arrive without core edits.
+**Status:** Gate 4 adds `ports/metric_sinks.py` (null, memory, stdout, CSV,
+JSONL, optional Parquet sinks). The remaining port contracts (renderer, input,
+clock, content pack, storage) and conformance kit are Gate 5.
 
 **Contract:** each port is a small protocol/trait with documented semantics and a conformance test kit. Ports depend on `core`; `core` never imports `ports`. At least two in-repo implementations per port are required before the gate closes.
 

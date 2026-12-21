@@ -23,7 +23,7 @@ class GateDocumentTests(unittest.TestCase):
 
     def test_determinism_doc_lists_pins(self):
         text = (ROOT / "DETERMINISM.md").read_text(encoding="utf-8").lower()
-        for token in ("pcg64", "sha-256", "math.fsum", "wall clock", "gate 4"):
+        for token in ("pcg64", "sha-256", "math.fsum", "wall clock", "input tape", "snapshot"):
             self.assertIn(token, text)
 
     def test_readme_states_what_this_is_not(self):

@@ -34,7 +34,7 @@ from core.field import (
     check_tau,
 )
 from core.math import RngStreams
-from core.record import EventLog
+from core.record import EventLog, InputTape, TapeError
 from core.scalar import ScalarField
 from .bus import EventBus
 
@@ -44,10 +44,24 @@ __all__ = ["Engine"]
 class Engine:
     """Headless deterministic simulation engine."""
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, tape: Optional[InputTape] = None,
+                 record_inputs: bool = False):
         if not isinstance(config, Config):
             raise TypeError("Engine requires a validated core.config.Config")
+        if tape is not None and record_inputs:
+            raise ValueError("cannot replay a tape and record inputs at the same time")
+        if tape is not None and not isinstance(tape, InputTape):
+            raise TypeError("tape must be an InputTape")
         self.config = config
+        self.tape: Optional[InputTape] = tape
+        self._replaying = tape is not None
+        self._recording = bool(record_inputs)
+        if self._recording:
+            self.tape = InputTape()
+        if self.tape is not None:
+            self.tape.reset_cursor()
+        self._pending_inputs: List[tuple] = []
+        self._impulse_force: Optional[tuple] = None
         self.tick = 0
         self.tau = check_tau(config.physics.tau)
         self.field = LBMField(config.grid.nx, config.grid.ny, config.grid.nz,
@@ -207,6 +221,92 @@ class Engine:
             "cores": cores,
         }
 
+    # ---- external input tape (Gate 4) -------------------------------------
+    _INPUT_KINDS = {"set_tau", "ramp_tau", "inject_force", "deposit_scalar"}
+
+    def queue_input(self, kind: str, data: Dict[str, Any]) -> None:
+        """Queue a typed external input for the next tick.
+
+        Allowed kinds: ``set_tau {tau}``, ``ramp_tau {delta}``,
+        ``inject_force {fx, fy, fz}`` (one-shot uniform lattice force on the next
+        tick), ``deposit_scalar {cell, amount}`` (requires scalar enabled).
+        When recording is enabled the input is appended to the tape for tick+1.
+        Replay mode refuses external inputs because the tape is the only source.
+        """
+        if self._replaying:
+            raise TapeError("external inputs are disabled during tape replay")
+        if kind not in self._INPUT_KINDS:
+            raise TapeError(f"unknown input kind {kind!r}")
+        if not isinstance(data, dict):
+            raise TapeError("input data must be a dict")
+        self._validate_input(kind, data)
+        if kind == "deposit_scalar":
+            if self.scalar is None:
+                raise TapeError("deposit_scalar requires scalar.enabled=true")
+            if not (0 <= data["cell"] < self.scalar.n):
+                raise TapeError("deposit_scalar: cell outside scalar grid")
+        self._pending_inputs.append((kind, dict(data)))
+        if self._recording and self.tape is not None:
+            self.tape.append(self.tick + 1, kind, data)
+
+    @staticmethod
+    def _validate_input(kind: str, data: Dict[str, Any]) -> None:
+        def finite(key):
+            if key not in data:
+                raise TapeError(f"{kind}: missing key {key!r}")
+            v = data[key]
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+                raise TapeError(f"{kind}: {key} must be a finite number")
+
+        if kind == "set_tau":
+            if set(data) != {"tau"}:
+                raise TapeError("set_tau expects exactly {'tau'}")
+            finite("tau")
+        elif kind == "ramp_tau":
+            if set(data) != {"delta"}:
+                raise TapeError("ramp_tau expects exactly {'delta'}")
+            finite("delta")
+        elif kind == "inject_force":
+            if set(data) != {"fx", "fy", "fz"}:
+                raise TapeError("inject_force expects exactly {'fx','fy','fz'}")
+            for key in ("fx", "fy", "fz"):
+                finite(key)
+        elif kind == "deposit_scalar":
+            if set(data) != {"cell", "amount"}:
+                raise TapeError("deposit_scalar expects exactly {'cell','amount'}")
+            if not isinstance(data["cell"], int) or isinstance(data["cell"], bool):
+                raise TapeError("deposit_scalar: cell must be an integer")
+            finite("amount")
+            if data["amount"] < 0.0:
+                raise TapeError("deposit_scalar: amount must be >= 0")
+
+    def _apply_input(self, kind: str, data: Dict[str, Any]) -> None:
+        if kind == "set_tau":
+            self.set_tau(float(data["tau"]))
+        elif kind == "ramp_tau":
+            self.ramp_tau(float(data["delta"]))
+        elif kind == "inject_force":
+            self._impulse_force = (float(data["fx"]), float(data["fy"]), float(data["fz"]))
+        elif kind == "deposit_scalar":
+            if self.scalar is None:
+                raise TapeError("deposit_scalar requires scalar.enabled=true")
+            self.scalar.deposit(int(data["cell"]), float(data["amount"]))
+        else:  # pragma: no cover - guarded by queue_input/_validate_input
+            raise TapeError(f"unknown input kind {kind!r}")
+
+    def _collect_inputs(self) -> None:
+        commands: List[tuple] = []
+        if self.tape is not None and self._replaying:
+            for entry in self.tape.entries_for_tick(self.tick):
+                commands.append((entry.kind, dict(entry.data)))
+        elif self._pending_inputs:
+            commands.extend(self._pending_inputs)
+            self._pending_inputs = []
+        for kind, data in commands:
+            self._validate_input(kind, data)
+            self.bus.publish(self.tick, "input", {"kind": kind, "data": data})
+            self._apply_input(kind, data)
+
     # ---- main step --------------------------------------------------------
     def _sensors(self) -> List[float]:
         """Six sensory features from the field and tracer population.
@@ -287,7 +387,16 @@ class Engine:
     def step(self) -> int:
         """Advance exactly one tick and return the new tick number."""
         self.tick += 1
+        self._collect_inputs()
         force = self._pending_force
+        if self._impulse_force is not None:
+            ix, iy, iz = self._impulse_force
+            n = self.field.n
+            if force is None:
+                force = ([ix] * n, [iy] * n, [iz] * n)
+            else:
+                force = ([a + ix for a in force[0]], [a + iy for a in force[1]], [a + iz for a in force[2]])
+            self._impulse_force = None
         self.field.step(force=force, pressure_sweeps=self.config.physics.pressure_sweeps)
         self._pending_force = None
 
@@ -341,6 +450,7 @@ class Engine:
         state: Dict[str, Any] = {
             "tick": self.tick,
             "tau": self.tau,
+            "mass_reference": self.mass_reference,
             "field": {
                 "nx": self.field.nx,
                 "ny": self.field.ny,
@@ -360,9 +470,70 @@ class Engine:
             state["brain_clock"] = self.brain_clock.state_dict()
         if self.scalar is not None:
             state["scalar_le_hex"] = self.scalar.state_bytes().hex()
+            state["scalar_last_sink"] = self._scalar_last_sink
         if self._pending_force is not None:
             state["pending_force"] = [list(axis) for axis in self._pending_force]
+        if self._impulse_force is not None:
+            state["impulse_force"] = list(self._impulse_force)
+        if self._pending_inputs:
+            state["pending_inputs"] = [{"kind": k, "data": d} for k, d in self._pending_inputs]
         return state
+
+    def restore_state_dict(self, state: Dict[str, Any]) -> None:
+        """Restore engine state from :meth:`state_dict` output (Gate 4 snapshots)."""
+        if not isinstance(state, dict):
+            raise ValueError("state must be a dict")
+        field_state = state.get("field")
+        if not isinstance(field_state, dict):
+            raise ValueError("state missing field section")
+        f = self.field
+        if (field_state.get("nx"), field_state.get("ny"), field_state.get("nz")) != (f.nx, f.ny, f.nz):
+            raise ValueError("snapshot grid dimensions do not match engine config")
+        if (field_state.get("dx_m"), field_state.get("dt_s")) != (f.dx_m, f.dt_s):
+            raise ValueError("snapshot dx/dt do not match engine config")
+        tau = check_tau(float(state["tau"]))
+        self.field.set_tau(tau)
+        self.tau = tau
+        try:
+            f_bytes = bytes.fromhex(field_state["f_le_hex"])
+            p_bytes = bytes.fromhex(field_state["pressure_le_hex"])
+        except (KeyError, ValueError) as exc:
+            raise ValueError(f"invalid field hex state: {exc}") from exc
+        f.restore_state(f_bytes, p_bytes)
+        self.streams.restore(state["streams"])
+        self._sim_rng = self.streams.get("sim")
+        self.tick = int(state["tick"])
+        self.mass_reference = float(state.get("mass_reference", f.mass))
+
+        if "tracers" in state:
+            if self.tracers is None:
+                raise ValueError("snapshot contains tracers but engine has none")
+            self.tracers.restore(state["tracers"])
+        if "brain" in state:
+            if self.brain is None:
+                raise ValueError("snapshot contains brain state but engine has none")
+            self.brain.restore(state["brain"])
+        if "brain_clock" in state:
+            if self.brain_clock is None:
+                raise ValueError("snapshot contains brain clock but engine has none")
+            self.brain_clock.restore(state["brain_clock"])
+        if "scalar_le_hex" in state:
+            if self.scalar is None:
+                raise ValueError("snapshot contains scalar state but engine has none")
+            self.scalar.restore_state_bytes(bytes.fromhex(state["scalar_le_hex"]))
+            self._scalar_last_sink = float(state.get("scalar_last_sink", 0.0))
+        self._pending_force = None
+        if state.get("pending_force") is not None:
+            pf = state["pending_force"]
+            if not isinstance(pf, list) or len(pf) != 3 or any(len(axis) != f.n for axis in pf):
+                raise ValueError("invalid pending_force in snapshot")
+            self._pending_force = ([float(x) for x in pf[0]], [float(x) for x in pf[1]], [float(x) for x in pf[2]])
+        imp = state.get("impulse_force")
+        self._impulse_force = None if imp is None else (float(imp[0]), float(imp[1]), float(imp[2]))
+        pending = state.get("pending_inputs") or []
+        self._pending_inputs = [(item["kind"], dict(item["data"])) for item in pending]
+        self.diagnostics = self._make_diagnostics(abs(f.mass - self.mass_reference), f.max_speed_lattice, 0)
+        self.last_cores = f.cores_above(self.config.physics.q_threshold_s2)
 
     def state_hash(self) -> str:
         """SHA-256 over canonical state JSON (tick, tau, field, RNG states)."""

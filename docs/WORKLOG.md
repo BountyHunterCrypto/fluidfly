@@ -73,9 +73,16 @@ Chronological record of work performed in this session. Times are local (America
   - `ci` matrix run 50741057914: **success** in 1m8s.
 - Pushed Gate 3 commit `eb9a7bd`; GitHub `pr` (gate + baselines jobs) and `ci` 3x3 matrix all green. Enabled branch protection on `main` with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions.
 
+## 2026-12-21 - Gate 4 (replay, snapshots, metric sinks)
+
+- Added `core/record/tape.py` (canonical input tape, replay cursor), `core/record/snapshot.py` (content-addressed v2 snapshots, v0/v1 migration diffs, reload hash check), `core/record/metrics.py` (bounded queue, drop counter, recorder), `ports/metric_sinks.py` (null/memory/stdout/CSV/JSONL/optional Parquet).
+- Engine: `record_inputs=True`, `Engine(config, tape=...)`, `queue_input` typed commands, one-shot force injection, scalar deposit, `restore_state_dict`, mass reference/scalar sink state for exact continuation.
+- Added `tests/test_replay.py`, `tests/test_snapshot.py`, `tests/test_metrics.py`, `tools/gate4_demo.py`; total 140 tests.
+- Verified locally: purity OK (31 files), 140 tests OK, gate1 demo OK (state hash prefix now `931cd3c64776d6e0`), gate4 demo replay identical + snapshot reload/continuation match.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gate 3 complete; Gate 4 next (replay/input tape, snapshots, metric sinks, ports).
+- Gate 4 complete; Gate 5 next (ports + headless/TUI/web/creature-sim/notebook adapters).
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
-- Remote CI green through Gate 3 commit `eb9a7bd`.
+- Remote CI green through Gate 3 commit `eb9a7bd`; Gate 4 commit pending push/CI.

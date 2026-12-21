@@ -60,7 +60,7 @@ python tools/check_core_purity.py -> core purity: OK (28 files scanned, zero for
 python -m unittest discover -s tests -> Ran 125 tests in 35.448s, OK
 python tools/gate1_demo.py -> GATE 1 OK: determinism proof passed
   log sha256 250a6458a2e34f87ebfc8228dd682837aeb3cb711e4bccebcf2b297a8c896844 (twin identical)
-  state sha256 prefix e22a8c0f098960c4 (twin identical)
+  state sha256 prefix 931cd3c64776d6e0 (twin identical)
 python tools/gate3_demo.py -> GATE 3 OK: closed loop stable for 60 s
   1200 ticks, 60.0 s sim, 14,400 brain steps, 98,746 spikes, CFL 0.457111,
   mass drift 2.11e-11, 120 closed_loop events, 1200 force-clamped ticks
