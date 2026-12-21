@@ -1,0 +1,28 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    name: real-data nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull verified core bundle, run demo, prune cache
+        run: python scripts/ff.py nightly
+      - name: Upload nightly report as Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view nightly >/dev/null 2>&1 || gh release create nightly --title "FLUIDFLY nightly" --notes "Automated nightly gate results. Raw data is never uploaded; only the small JSON report is attached."
+          gh release upload nightly artifacts/nightly-report.json --clobber

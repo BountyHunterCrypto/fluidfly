@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "meta": {
+    "name": "fluidfly-default",
+    "description": "Default FLUIDFLY 1.0 parameter set. All physical quantities are in SI units unless the key says otherwise.",
+    "created_for": "fluidfly-1.0"
+  },
+  "seed": 42,
+  "grid": {
+    "nx": 6,
+    "ny": 6,
+    "nz": 6,
+    "dx_m": 1.0
+  },
+  "time": {
+    "dt_s": 0.05,
+    "max_ticks": 1000,
+    "sample_every": 10
+  },
+  "physics": {
+    "tau": 0.62,
+    "tau_min": 0.51,
+    "tau_max": 2.0,
+    "u_max_m_s": 1.0,
+    "diffusion_m2_s": 0.01,
+    "pressure_sweeps": 3,
+    "q_threshold_s2": 0.004
+  },
+  "invariants": {
+    "enabled": true,
+    "mass_drift_tolerance": 1e-09
+  },
+  "record": {
+    "event_log_format": "fluidfly-eventlog-v1",
+    "hash_every": 100
+  }
+}

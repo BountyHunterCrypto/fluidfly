@@ -1,0 +1,29 @@
+# Build outputs and local caches
+/target/
+/bundle/
+/.nightly-cache/
+/logs/*
+!/logs/README.md
+/artifacts/*
+!/artifacts/.gitignore
+!/artifacts/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local env / secrets
+.env
+*.pem
+service-account*.json

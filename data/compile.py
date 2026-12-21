@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Deterministic FlyWire v783 connectivity compiler.
+
+Pipeline:
+    stream parquet -> filter induced shard -> per-neuron fan-in normalize
+    -> emit CSR float32 (indptr/indices/data) -> checksum
+
+Input is the Eon/Shiu FlyWire v783 table:
+    Presynaptic_Index, Postsynaptic_Index, Excitatory x Connectivity
+
+Output is a content-addressed shard directory with little-endian binary arrays
+and a deterministic JSON manifest. No timestamps are written. Running twice
+with the same inputs and config produces byte-identical files.
+
+Requires pyarrow for Parquet input. `--input-format csv` accepts a simple
+`pre_index,post_index,signed_weight` CSV for dependency-free smoke tests.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import statistics
+import sys
+from array import array
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from data.manifest import manifest_sha256  # noqa: E402
+
+DEFAULT_MANIFEST = REPO_ROOT / "data" / "manifest.yaml"
+DEFAULT_INPUT = REPO_ROOT / "bundle" / "flywire" / "2025_Connectivity_783.parquet"
+DEFAULT_NEURONS = REPO_ROOT / "bundle" / "flywire" / "2025_Completeness_783.csv"
+DEFAULT_OUT = REPO_ROOT / "artifacts" / "compiled" / "flywire_v783"
+
+
+class CompileError(RuntimeError):
+    """Typed compile failure."""
+
+
+def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(chunk_size), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_neuron_ids(path: Path) -> list[int]:
+    ids: list[int] = []
+    with open(path, "r", encoding="utf-8") as fh:
+        header = fh.readline()
+        if not header:
+            raise CompileError(f"empty neuron list: {path}")
+        for line_no, line in enumerate(fh, start=2):
+            line = line.strip()
+            if not line:
+                continue
+            first = line.split(",", 1)[0].strip()
+            try:
+                ids.append(int(first))
+            except ValueError as exc:
+                raise CompileError(f"{path}:{line_no}: bad neuron id {first!r}") from exc
+    if not ids:
+        raise CompileError(f"no neuron ids in {path}")
+    return ids
+
+
+def write_le(path: Path, values: array) -> int:
+    arr = array(values.typecode, values)
+    if sys.byteorder != "little":
+        arr.byteswap()
+    data = arr.tobytes()
+    path.write_bytes(data)
+    return len(data)
+
+
+def iter_edges_parquet(path: Path, start: int, count: int):
+    try:
+        import pyarrow.compute as pc  # type: ignore
+        import pyarrow.parquet as pq  # type: ignore
+    except ModuleNotFoundError as exc:
+        raise CompileError(
+            "pyarrow is required for Parquet input; install it with `pip install pyarrow`"
+        ) from exc
+
+    end = start + count
+    pf = pq.ParquetFile(str(path))
+    columns = ["Presynaptic_Index", "Postsynaptic_Index", "Excitatory x Connectivity"]
+    for batch in pf.iter_batches(batch_size=1_048_576, columns=columns):
+        pre = batch.column(0)
+        post = batch.column(1)
+        weight = batch.column(2)
+        mask = pc.and_(
+            pc.and_(pc.greater_equal(pre, start), pc.less(pre, end)),
+            pc.and_(pc.greater_equal(post, start), pc.less(post, end)),
+        )
+        if not pc.any(mask).as_py():
+            continue
+        pre_list = pc.filter(pre, mask).to_pylist()
+        post_list = pc.filter(post, mask).to_pylist()
+        weight_list = pc.filter(weight, mask).to_pylist()
+        for p, q, w in zip(pre_list, post_list, weight_list):
+            yield int(p) - start, int(q) - start, float(w)
+
+
+def iter_edges_csv(path: Path, start: int, count: int):
+    end = start + count
+    with open(path, "r", encoding="utf-8") as fh:
+        header = fh.readline()
+        if not header:
+            raise CompileError(f"empty CSV: {path}")
+        for line_no, line in enumerate(fh, start=2):
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(",")
+            if len(parts) != 3:
+                raise CompileError(f"{path}:{line_no}: expected pre,post,weight")
+            p, q, w = int(parts[0]), int(parts[1]), float(parts[2])
+            if start <= p < end and start <= q < end:
+                yield p - start, q - start, w
+
+
+def compile_shard(
+    *,
+    input_path: Path,
+    neuron_ids: list[int],
+    shard_index: int,
+    start: int,
+    count: int,
+    target_fan_in_sum: float,
+    out_dir: Path,
+    input_bytes: int,
+    manifest_sha: str,
+    input_format: str,
+) -> dict[str, Any]:
+    incoming: list[dict[int, float]] = [dict() for _ in range(count)]
+    edge_iter = (
+        iter_edges_parquet(input_path, start, count)
+        if input_format == "parquet"
+        else iter_edges_csv(input_path, start, count)
+    )
+    raw_edges = 0
+    for pre, post, weight in edge_iter:
+        raw_edges += 1
+        bucket = incoming[post]
+        bucket[pre] = bucket.get(pre, 0.0) + weight
+
+    indptr = array("i", [0])
+    indices = array("i")
+    data = array("f")
+    fan_ins: list[float] = []
+    for post in range(count):
+        bucket = incoming[post]
+        fan_in = sum(abs(w) for w in bucket.values())
+        if fan_in > 0.0:
+            fan_ins.append(fan_in)
+            scale = target_fan_in_sum / fan_in
+            for pre in sorted(bucket):
+                indices.append(pre)
+                data.append(bucket[pre] * scale)
+        indptr.append(len(indices))
+
+    shard_dir = out_dir / f"shard_{shard_index:05d}"
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    files: dict[str, dict[str, Any]] = {}
+
+    def emit(name: str, values: array) -> None:
+        path = shard_dir / name
+        size = write_le(path, values)
+        files[name] = {"size_bytes": size, "sha256": sha256_file(path)}
+
+    emit("neuron_ids.bin", array("q", neuron_ids[start : start + count]))
+    emit("csr_indptr.bin", indptr)
+    emit("csr_indices.bin", indices)
+    emit("csr_data.bin", data)
+
+    fan_stats = {
+        "min": min(fan_ins) if fan_ins else 0.0,
+        "max": max(fan_ins) if fan_ins else 0.0,
+        "mean": (sum(fan_ins) / len(fan_ins)) if fan_ins else 0.0,
+        "median": statistics.median(fan_ins) if fan_ins else 0.0,
+        "nonzero_neurons": len(fan_ins),
+    }
+    payload_bytes = sum(info["size_bytes"] for info in files.values())
+    ratio = input_bytes / payload_bytes if payload_bytes else 0.0
+    meta = {
+        "format_version": 1,
+        "source_manifest_sha256": manifest_sha,
+        "compile_config": {
+            "input_format": input_format,
+            "shard_index": shard_index,
+            "global_start": start,
+            "n_neurons": count,
+            "target_fan_in_sum": target_fan_in_sum,
+            "dtype": "float32",
+            "index_dtype": "int32",
+        },
+        "raw_edges_seen": raw_edges,
+        "nnz": len(indices),
+        "fan_in": fan_stats,
+        "input_bytes": input_bytes,
+        "output_bytes": payload_bytes,
+        "ratio": round(ratio, 6),
+        "files": files,
+    }
+    meta_path = shard_dir / "meta.json"
+    meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    meta_size = meta_path.stat().st_size
+    meta_sha = sha256_file(meta_path)
+    all_files = dict(files)
+    all_files["meta.json"] = {"size_bytes": meta_size, "sha256": meta_sha}
+
+    digest_lines = "".join(f"{name}:{all_files[name]['sha256']}\n" for name in sorted(all_files))
+    artifact_sha = hashlib.sha256(digest_lines.encode("utf-8")).hexdigest()
+    return {
+        "shard_index": shard_index,
+        "global_start": start,
+        "n_neurons": count,
+        "nnz": len(indices),
+        "artifact_sha256": artifact_sha,
+        "input_bytes": input_bytes,
+        "output_bytes": payload_bytes,
+        "total_output_bytes": payload_bytes + meta_size,
+        "ratio": round(ratio, 6),
+        "fan_in": fan_stats,
+        "files": all_files,
+        "raw_edges_seen": raw_edges,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Compile FlyWire v783 connectivity into deterministic CSR shards.")
+    parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    parser.add_argument("--input", default=str(DEFAULT_INPUT))
+    parser.add_argument("--neurons", default=str(DEFAULT_NEURONS))
+    parser.add_argument("--input-format", choices=["parquet", "csv"], default="parquet")
+    parser.add_argument("--out", default=str(DEFAULT_OUT))
+    parser.add_argument("--subset", type=int, default=20_000, help="total neurons to compile; 0 = all")
+    parser.add_argument("--shard-size", type=int, default=20_000)
+    parser.add_argument("--target-fan-in-sum", type=float, default=1.0)
+    parser.add_argument("--allow-low-ratio", action="store_true", help="permit output/input ratio under 20x")
+    args = parser.parse_args(argv)
+
+    try:
+        manifest = Path(args.manifest)
+        if not manifest.exists():
+            raise CompileError(f"manifest not found: {manifest}")
+        manifest_sha = manifest_sha256(manifest)
+        input_path = Path(args.input)
+        neurons_path = Path(args.neurons)
+        if not input_path.exists():
+            raise CompileError(f"input not found: {input_path} (run scripts/pull_core_bundle.py --profile core)")
+        if not neurons_path.exists():
+            raise CompileError(f"neuron list not found: {neurons_path}")
+        neuron_ids = read_neuron_ids(neurons_path)
+        n_total = len(neuron_ids)
+        if args.subset < 0 or args.shard_size <= 0:
+            raise CompileError("subset must be >= 0 and shard-size must be > 0")
+        target = n_total if args.subset == 0 else min(args.subset, n_total)
+        if target <= 0:
+            raise CompileError("nothing to compile")
+        if args.target_fan_in_sum <= 0.0:
+            raise CompileError("target-fan-in-sum must be > 0")
+        input_bytes = input_path.stat().st_size + neurons_path.stat().st_size
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        shards: list[dict[str, Any]] = []
+        total_output = 0
+        for shard_index, start in enumerate(range(0, target, args.shard_size)):
+            count = min(args.shard_size, target - start)
+            shard = compile_shard(
+                input_path=input_path,
+                neuron_ids=neuron_ids,
+                shard_index=shard_index,
+                start=start,
+                count=count,
+                target_fan_in_sum=args.target_fan_in_sum,
+                out_dir=out_dir,
+                input_bytes=input_bytes,
+                manifest_sha=manifest_sha,
+                input_format=args.input_format,
+            )
+            ratio = shard["ratio"]
+            if ratio < 20.0 and not args.allow_low_ratio:
+                raise CompileError(
+                    f"shard {shard_index} ratio {ratio:.2f}x is under 20x; "
+                    "reduce --subset/--shard-size or pass --allow-low-ratio for a full compile"
+                )
+            shards.append(shard)
+            total_output += shard["total_output_bytes"]
+            print(
+                f"shard {shard_index:05d}: neurons={shard['n_neurons']} nnz={shard['nnz']} "
+                f"output={shard['total_output_bytes']:,} bytes ratio={ratio:.2f}x "
+                f"sha256={shard['artifact_sha256']}"
+            )
+
+        total_ratio = input_bytes / total_output if total_output else 0.0
+        root = {
+            "format_version": 1,
+            "source_manifest_sha256": manifest_sha,
+            "input": {
+                "path": input_path.name,
+                "format": args.input_format,
+                "size_bytes": input_path.stat().st_size,
+                "neurons_file": neurons_path.name,
+                "neurons_file_bytes": neurons_path.stat().st_size,
+                "total_input_bytes": input_bytes,
+            },
+            "compile_config": {
+                "subset": target,
+                "shard_size": args.shard_size,
+                "target_fan_in_sum": args.target_fan_in_sum,
+                "normalization": "per_postsynaptic_fan_in_sum",
+                "dtype": "float32",
+                "index_dtype": "int32",
+            },
+            "n_shards": len(shards),
+            "total_neurons": sum(s["n_neurons"] for s in shards),
+            "total_nnz": sum(s["nnz"] for s in shards),
+            "total_output_bytes": total_output,
+            "input_bytes": input_bytes,
+            "ratio": round(total_ratio, 6),
+            "shards": shards,
+        }
+        root_path = out_dir / "artifact.json"
+        root_path.write_text(json.dumps(root, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        root_sha = sha256_file(root_path)
+        print(f"input_bytes={input_bytes:,} output_bytes={total_output:,} ratio={total_ratio:.2f}x")
+        print(f"artifact_json_sha256={root_sha}")
+        print(f"artifact_dir={out_dir}")
+        return 0
+    except CompileError as exc:
+        print(f"compile error: {exc}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError) as exc:
+        print(f"compile error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

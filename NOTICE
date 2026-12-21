@@ -1,0 +1,32 @@
+FLUIDFLY
+Copyright 2026 FLUIDFLY contributors
+
+This product includes software developed by FLUIDFLY contributors and is
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components and data references
+-------------------------------------------
+* Python standard library and `math` (platform libm) — PSF license / platform
+  math library. Core depends only on the stdlib allow-list in
+  core/manifest.json plus `math`.
+* `pyarrow` (optional, compile only) — Apache-2.0. Not a core dependency.
+* FlyWire v783 connectome and annotations — FlyWire Consortium; Dorkenwald et
+  al. (2024) Nature 634:124-138; Schlegel et al. (2024) Nature 634:139-152;
+  Eckstein et al. (2024) Cell 187:2574-2594. Data terms: CC BY 4.0 for the
+  v783 Zenodo records; FlyWire portal terms are generally CC BY-NC 4.0.
+* Shiu et al. Drosophila brain model — MIT licensed code; data derived from
+  FlyWire. https://github.com/philshiu/Drosophila_brain_model
+* Eon Systems `fly-brain` — GPL-2.0-or-later. FLUIDFLY does not link or vendor
+  this code into core; it is invoked only as an optional subprocess behind a
+  process boundary.
+* MaleCNS v1.0 — HHMI Janelia, University of Cambridge, MRC LMB, Google
+  Research; Berg et al. (2026) Cell. CC BY 4.0.
+* BANC v888 — Harvard Medical School and collaborators; Bates et al. (2026)
+  Nature. CC BY 4.0.
+* NeuroMechFly v2 / FlyGym — EPFL Ramdya Lab; Apache-2.0.
+* FlyBody — Google DeepMind and HHMI Janelia; Apache-2.0.
+* Flyvis — Turaga Lab; MIT.
+* FlyControl — Tsinghua University; Apache-2.0.
+
+No GPL code is copied into FLUIDFLY source files. Raw datasets are not
+redistributed in this repository; see PROVENANCE.md and DATA.md.

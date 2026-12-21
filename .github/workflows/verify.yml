@@ -1,0 +1,31 @@
+name: verify
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    name: weekly manifest hash verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stream and verify every core manifest hash (nothing saved)
+        run: python data/fetch.py --verify-all --profile core --log logs/verify.log
+      - name: Open an issue on drift
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Manifest hash drift detected" \
+            --body "The weekly manifest verification failed. Upstream files may have been revised. Inspect the verify job log, recompute SHA-256 values, update data/manifest.yaml and PROVENANCE.md, and record the change in the changelog."

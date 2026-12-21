@@ -1,0 +1,133 @@
+# FLUIDFLY data manifest — single source of truth for source files and repos.
+# Raw files are tier "stream": fetched to scratch, verified, used, and pruned.
+# Nothing in this file is committed as data. See DATA.md and PROVENANCE.md.
+version: 1
+generated: "2026-12-20"
+
+files:
+  - id: flywire_v783_eon_connectivity
+    url: "https://raw.githubusercontent.com/eonsystemspbc/fly-brain/main/data/2025_Connectivity_783.parquet"
+    license: "CC-BY-4.0"
+    sha256: "efeb23fb99098e9c390f6869969b2a121a2ee92c833cfc45ecb2c1d8e1af0347"
+    size_bytes: 100804642
+    minconf: 0.5
+    consumers: [brain, compile]
+    tier: stream
+    profiles: [minimal, core, full]
+    subdir: flywire
+    filename: 2025_Connectivity_783.parquet
+    notes: "FlyWire v783 neuron-to-neuron connectivity with signed weights; identical to philshiu/Drosophila_brain_model Connectivity_783.parquet."
+
+  - id: flywire_v783_eon_neurons
+    url: "https://raw.githubusercontent.com/eonsystemspbc/fly-brain/main/data/2025_Completeness_783.csv"
+    license: "CC-BY-4.0"
+    sha256: "52b0ac6094cd32c546f8d4c341e094376f48f4e791f8db9b166de5dff8199ea4"
+    size_bytes: 3465987
+    minconf: 0.0
+    consumers: [brain, compile]
+    tier: stream
+    profiles: [minimal, core, full]
+    subdir: flywire
+    filename: 2025_Completeness_783.csv
+    notes: "Neuron index order for the Eon/Shiu LIF connectivity table."
+
+  - id: flywire_v783_shiu_neurons
+    url: "https://raw.githubusercontent.com/philshiu/Drosophila_brain_model/main/Completeness_783.csv"
+    license: "MIT"
+    sha256: "bbb847a4cc2caaa7a16349722d220c087317b946d148d4d592d94d250617a311"
+    size_bytes: 3327347
+    minconf: 0.0
+    consumers: [brain]
+    tier: stream
+    profiles: [core, full]
+    subdir: flywire
+    filename: Completeness_783.csv
+    notes: "Neuron list from the original Shiu et al. MIT repository."
+
+  - id: flywire_v783_proofread_connections
+    url: "https://zenodo.org/records/10676866/files/proofread_connections_783.feather?download=1"
+    license: "CC-BY-4.0"
+    sha256: "24f960ae3e7d4f8cd30db3b62e99fb5179cc3d1e76d8c155bfb441e9737d3faf"
+    size_bytes: 852022274
+    minconf: 0.5
+    consumers: [compile]
+    tier: stream
+    profiles: [core, full]
+    subdir: flywire
+    filename: proofread_connections_783.feather
+    notes: "Canonical FlyWire v783 proofread neuron-neuron connections with neuropil and neurotransmitter probabilities (16,847,997 rows)."
+
+  - id: flywire_v783_root_ids
+    url: "https://zenodo.org/records/10676866/files/proofread_root_ids_783.npy?download=1"
+    license: "CC-BY-4.0"
+    sha256: "7c7b7e818e9232e5ab64793d52ba20574dbe9da3a6509fbc74193b0f259a01be"
+    size_bytes: 1114168
+    minconf: 0.0
+    consumers: [compile]
+    tier: stream
+    profiles: [core, full]
+    subdir: flywire
+    filename: proofread_root_ids_783.npy
+    notes: "Array of all 139,255 proofread FlyWire v783 neuron root IDs."
+
+  - id: flywire_v783_annotations
+    url: "https://raw.githubusercontent.com/flyconnectome/flywire_annotations/main/supplemental_files/Supplemental_file1_neuron_annotations.tsv"
+    license: "CC-BY-4.0"
+    sha256: "b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd"
+    size_bytes: 31720298
+    minconf: 0.0
+    consumers: [brain, compile]
+    tier: stream
+    profiles: [core, full]
+    subdir: flywire
+    filename: Supplemental_file1_neuron_annotations.tsv
+    notes: "FlyWire v783 neuron annotations (cell type, class, hemilineage, neurotransmitter, VFB IDs)."
+
+repos:
+  - id: eon_fly_brain
+    url: "https://github.com/eonsystemspbc/fly-brain.git"
+    ref: main
+    license: "GPL-2.0-or-later"
+    profiles: [core, full, repos]
+    dest: repos/eon-fly-brain
+    notes: "Whole-brain LIF emulation code and data. GPL-2.0 stays behind a process boundary in FLUIDFLY."
+
+  - id: shiu_drosophila_brain_model
+    url: "https://github.com/philshiu/Drosophila_brain_model.git"
+    ref: main
+    license: "MIT"
+    profiles: [core, full, repos]
+    dest: repos/shiu-drosophila-brain-model
+    notes: "Original Shiu et al. LIF model; vendored reference code is MIT."
+
+  - id: flygym
+    url: "https://github.com/NeLy-EPFL/flygym.git"
+    ref: main
+    license: "Apache-2.0"
+    profiles: [full, repos]
+    dest: repos/flygym
+    notes: "NeuroMechFly v2 body simulator (MuJoCo)."
+
+  - id: flybody
+    url: "https://github.com/TuragaLab/flybody.git"
+    ref: main
+    license: "Apache-2.0"
+    profiles: [full, repos]
+    dest: repos/flybody
+    notes: "Whole-body fly model and RL locomotion tasks."
+
+  - id: flyvis
+    url: "https://github.com/TuragaLab/flyvis.git"
+    ref: main
+    license: "MIT"
+    profiles: [full, repos]
+    dest: repos/flyvis
+    notes: "Connectome-constrained visual system model."
+
+  - id: flycontrol
+    url: "https://github.com/THU-NeuroML/FlyControl.git"
+    ref: main
+    license: "Apache-2.0"
+    profiles: [full, repos]
+    dest: repos/flycontrol
+    notes: "Fixed connectome plus learned interfaces for embodied control."

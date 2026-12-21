@@ -1,0 +1,30 @@
+name: pr
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: surrogate-only gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Core purity gate
+        run: python tools/check_core_purity.py
+      - name: Unit tests (no data downloads)
+        run: python -m unittest discover -s tests -v
+      - name: Gate 1 determinism demo
+        run: python tools/gate1_demo.py
+      - name: Parameter docs are current
+        run: python scripts/gen_params_doc.py --check
+      - name: Storage ceilings
+        run: python scripts/size.py

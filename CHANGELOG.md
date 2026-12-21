@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
+
+## [0.2.0] — 2026-12-20 — Gate 2 gate + infrastructure
+
+### Added
+
+- **Gate 2 field layer**: D3Q19 BGK lattice-Boltzmann field with periodic streaming, optional Guo forcing, physical/lattice viscosity conversion, hard invariants (CFL, diffusion number, mass drift) raising typed errors, vorticity/Q-criterion diagnostics, local-maximum Q cores published as `rendezvous` events, 3D periodic Jacobi pressure sweeps with residual, bounded viscosity-degradation ramp with logged clamps, and `f=0` coast-to-dispersal survival.
+- **Gate 2 tests**: D3Q19 model identities, viscosity formula, tau assertion, rest-field conservation, vortex mass conservation, forcing mass conservation, invariant violations, Q-core publication, pressure residual, viscosity ramp clamp logging, engine rest ticks.
+- **Data plane**: `data/manifest.yaml` (6 verified FlyWire v783 files + 6 repos), stdlib-compatible manifest loader, verified resumable `data/fetch.py` with typed errors, deterministic `data/compile.py` (CSR float32 shards, fan-in normalization, 37.4x ratio on a 20k subset).
+- **Cross-platform core-bundle puller**: `scripts/pull_core_bundle.py` plus PowerShell and POSIX wrappers; local core bundle pulled into `bundle/` (1.77 GB including Eon and Shiu repos).
+- **Tooling**: `scripts/ff.py` cross-platform task runner, `scripts/size.py` storage ceilings, `scripts/clean_local.py`, `scripts/gen_params_doc.py`, `Makefile`.
+- **Notebooks**: `00_compile.ipynb` (stream -> compile -> prune in Colab) and `10_baseline.ipynb` (gate run).
+- **CI**: `pr.yml` surrogate-only gate, `nightly.yml` real-data job, `verify.yml` weekly manifest hash drift check (alongside the existing Python matrix `ci.yml`).
+- **Docs**: README, ARCHITECTURE, DATA, COSTS, PROVENANCE, BENCH, CONTRIBUTING, SECURITY, NOTICE, LICENSE, gate report, work log, generated parameter reference.
+
+### Changed
+
+- Parameter reference is generated from `params/fluidfly-1.0.json` (schema v2) instead of a separate TOML file.
+
+### Known limitations (honest)
+
+- `core/brain`, `core/agents`, `core/coupling`, and `core/scalar` are documented empty packages; Gate 3 backends and tracers are not implemented.
+- No replay tape, snapshots, TUI, web dashboard, or creature sim yet; Gates 4–5.
+- Plugins and the four-controller baseline table are not implemented; Gate 6.
+- Pure Python throughput is ~170 ticks/sec on the 6×6×6 rest-grid demo; the 1e6 tracer-steps/sec floor is a Gate 6 target and will need an optimized backend.
+- Nightly and verify workflows are authored but have not yet run on GitHub Actions at the time of this entry; local dry runs are the evidence for Gate 2.
+
+## [0.1.0] — 2026-12-20 — Gate 1 gate
+
+### Added
+
+- Pure Python `core/` package with module READMEs and `core/manifest.json` purity contract.
+- Versioned config schema v2, strict validation, forward migration from v0/v1.
+- Partitioned PCG64 RNG streams and deterministic Gaussian.
+- Canonical event log (`fluidfly-eventlog-v1`) with SHA-256.
+- Empty-grid determinism engine and `tools/gate1_demo.py`.
+- AST purity gate, local CI, and Python matrix workflow.
