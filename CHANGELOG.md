@@ -25,7 +25,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - No replay tape, snapshots, TUI, web dashboard, or creature sim yet; Gates 4–5.
 - Plugins and the four-controller baseline table are not implemented; Gate 6.
 - Pure Python throughput is ~170 ticks/sec on the 6×6×6 rest-grid demo; the 1e6 tracer-steps/sec floor is a Gate 6 target and will need an optimized backend.
-- Nightly and verify workflows are authored but have not yet run on GitHub Actions at the time of this entry; local dry runs are the evidence for Gate 2.
+- Nightly workflow is verified green on GitHub Actions (run 50729542709) and uploaded `nightly-report.json` to the `nightly` release. Weekly `verify.yml` is authored; only its single-file streaming path has been exercised locally.
 
 ## [0.1.0] — 2026-12-20 — Gate 1 gate
 

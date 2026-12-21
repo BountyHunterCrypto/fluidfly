@@ -80,6 +80,17 @@ artifact_json_sha256=1f7053dcb0ee33b9043747150c98d4b024fa1bdfee651157f0ad79d4b60
 
 Repeat run to a second directory produced the same `artifact.json` SHA-256 and byte-identical arrays. Artifacts are gitignored.
 
+## GitHub CI verification (post-push)
+
+| Run | Result | Notes |
+|---|---|---|
+| `pr` run 50729435201 | **success** in 22 s | Purity, 70 tests, gate 1 demo, params docs, size. |
+| `ci` matrix run 50729435230 | **success** in 42 s | Existing Python matrix workflow. |
+| `nightly` run 50729542709 | **success** in 7m26s | Streamed core bundle (992,454,716 bytes), ran demo, pruned cache, uploaded `nightly-report.json` (778 bytes) to release `nightly`. |
+| Weekly `verify` | authored | Not manually dispatched; single-file `--hash-only` streaming verified locally. |
+
+Release asset: https://github.com/BountyHunterCrypto/fluidfly/releases/download/nightly/nightly-report.json
+
 ## Byte budget at gates
 
 | Gate | Budget | Actual | Status |
@@ -95,7 +106,7 @@ Repeat run to a second directory produced the same `artifact.json` SHA-256 and b
 ## Open questions
 
 1. **Performance floor:** pure Python runs the 6×6×6 rest-grid demo at ~170 ticks/sec. The 1,000,000 tracer-steps/sec single-core floor will need an optimized backend (C extension, Cython, or vectorized compiled kernel) at Gate 6. This is a known risk, not hidden.
-2. **Nightly/verify workflows:** authored and locally dry-run via `python scripts/ff.py nightly` / `verify`, but not yet observed on GitHub Actions. First scheduled run will confirm release-asset and issue permissions.
+2. **Nightly/verify workflows:** nightly is observed green on GitHub Actions (run 50729542709) and the release asset exists. Weekly `verify.yml` is authored but not manually dispatched; its single-file streaming path was verified locally. First scheduled run will confirm issue-creation permissions.
 3. **Gate 3 backend choice:** `shiu` vendoring vs subprocess boundary for Eon GPL-2.0; plan is to vendor only MIT Shiu code and keep Eon behind a subprocess as specified.
 4. **Full CNS manifest entries:** MaleCNS v1.0 and BANC v888 are not yet in the manifest because their SHA-256 values have not been computed and verified. They are documented in PROVENANCE/DATA as Gate 6 additions.
 

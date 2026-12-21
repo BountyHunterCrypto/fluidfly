@@ -45,9 +45,23 @@ Chronological record of work performed in this session. Times are local (America
 - Rewrote README, ARCHITECTURE, BENCH, CHANGELOG, PROVENANCE, CONTRIBUTING, NOTICE, DATA/COSTS patches for the Python engine and Gate 2 status.
 - Wrote `docs/GATE_REPORT.md` and this work log.
 
-## Pending
+## 2026-12-20 ~22:30–22:47 — GitHub, CI, nightly
 
-- Add `.github/workflows/pr.yml`, `nightly.yml`, `verify.yml`.
-- Run `python scripts/ff.py test` end-to-end after docs.
-- `git init`, commit with DCO sign-off, create public GitHub repo, push, verify Actions.
-- Update this log with commit hash, repo URL, and workflow status.
+- Added `.github/workflows/pr.yml`, `nightly.yml`, `verify.yml` (alongside the existing Python matrix `ci.yml`).
+- `python scripts/ff.py test`: 70 tests OK; purity OK; gate 1 demo OK; params docs current; size PASS.
+- `python scripts/ff.py nightly` local dry run: pulled core files (992,454,716 bytes) to `.nightly-cache`, ran gate 1 demo, wrote `artifacts/nightly-report.json`, pruned cache. Elapsed 520.5 s (slow local network).
+- `python data/fetch.py --hash-only --id flywire_v783_root_ids`: verified 1,114,168 bytes `7c7b7e81...a01be` without saving.
+- `git init -b main`; staged 92 files; `git commit -s`: commit `00c79e6` "Gate 2 engine + verified data plane and core bundle tooling".
+- `gh repo create BountyHunterCrypto/fluidfly --public --source=. --remote=origin --push` succeeded: https://github.com/BountyHunterCrypto/fluidfly
+- GitHub Actions on push:
+  - `pr` run 50729435201: **success** in 22s (purity, 70 tests, gate 1 demo, params docs, size).
+  - `ci` matrix run 50729435230: **success** in 42s.
+- `gh workflow run nightly.yml`: run 50729542709 **success** in 7m26s; release `nightly` created with `nightly-report.json` (778 bytes, SHA-256 `9d778c3b70428ae0d638545448e2ef3f6da976a193d54d3eccdc9b158d2d1e78`). URL: https://github.com/BountyHunterCrypto/fluidfly/releases/tag/nightly
+- Weekly `verify.yml` is authored; not manually dispatched (it streams ~992 MB). A single-file `--hash-only` streaming verification was run locally.
+
+## Current state
+
+- Public repo: https://github.com/BountyHunterCrypto/fluidfly
+- Gate 2 complete; Gate 3 next.
+- Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
+- Remote CI green; nightly release asset live.
