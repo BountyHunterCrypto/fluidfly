@@ -2,6 +2,16 @@
 
 All notable changes to FLUIDFLY are documented here. Format follows Keep a Changelog; versions follow SemVer once the engine reaches Gate 6.
 
+## [Unreleased]
+
+### Added
+
+- `scripts/gen_api_doc.py` -> generated `docs/API_REFERENCE.md` (every public module, class, function, method with signature + docstring); `--check` wired into `scripts/ff.py test`, `docs.yml`, and `tests/test_tools.py`.
+- `docs/FULL_PROFILE_RUN.md`: verified `full`-profile fetch log (all 10 manifest files cached + SHA-256 verified), 16-thread HTTP Range workaround for the throttled 1.05 GB MaleCNS weights file, and real deterministic compiles: BANC v888 20k (125,750 nnz, 334.07x, artifact `6f0c8d8e...`) and MaleCNS v1.0 20k (2,549,551 nnz, 51.64x, artifact `15e0d4da...`), both loading/running in `full-cns`.
+- `docs/SIGN_OFFS.md`: exact steps and evidence for pending external items (A7, S10, S11, Q5, Z2).
+- Workflow regression test (`tests/test_tools.py`) asserting six workflows, drift-only verify issue logic, and release asset publishing.
+- 198 tests total (coverage core 91.97%, overall 88.47%).
+
 ## [0.6.3] - 2026-12-21 - MaleCNS/BANC compile adapters, Q2 audit, release workflow
 
 ### Added
