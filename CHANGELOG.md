@@ -23,6 +23,8 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 ### Changed
 
 - Gate 1 event log SHA-256 updated to `20039a37...` (162,471 event bytes) due to attribution in `run_start`; twin determinism still byte-identical.
+- Version synced to 0.6.2 across `fluidfly_cli.py`, zipapp, native executable, tests, and docs.
+- `tools/coverage_check.py --show-files` no longer divides by zero on empty/statement-free modules.
 
 ## [0.6.1] - 2026-12-21 - Native executable + native tracer kernel
 

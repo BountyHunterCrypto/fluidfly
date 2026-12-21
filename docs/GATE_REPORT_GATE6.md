@@ -98,14 +98,14 @@ python -m unittest discover -s tests -> Ran 190 tests ... OK
 python tools/coverage_check.py -> core 91.96% (2735/2974), overall 88.45% (4282/4841), coverage OK
 python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
 python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
-python scripts/ff.py binary -> dist/fluidfly.pyz built and runs (version 0.6.1)
+python scripts/ff.py binary -> dist/fluidfly.pyz built and runs (version 0.6.2)
 python tools/bench_tracers.py -> pure Python ~122k/s; native kernel 13-17.5M/s; Q4 floor PASS (exit 0)
-python scripts/smoke_native.py -> native executable runs version 0.6.1 and demo --ticks 5
+python scripts/smoke_native.py -> native executable runs version 0.6.2 and demo --ticks 5
 ```
 
 ## Resolved in follow-up (native workarounds)
 
-- **Native standalone executable:** `scripts/build_native.py` (PyInstaller 6.22.3, supports Python 3.15) built and smoke-tested `dist/native/fluidfly.exe` (~161 MB onefile latest build, 161,356,244 bytes; earlier builds 161,355,548 and 159,203,072 bytes) locally on Windows; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS. `make native` / `scripts/ff.py native`.
+- **Native standalone executable:** `scripts/build_native.py` (PyInstaller 6.22.3, supports Python 3.15) built and smoke-tested `dist/native/fluidfly.exe` (~161 MB onefile latest build, 161,357,983 bytes; earlier builds 161,356,244, 161,355,548, and 159,203,072 bytes) locally on Windows; CI `native-binary` job builds/smoke-tests Ubuntu/Windows/macOS. `make native` / `scripts/ff.py native`.
 - **Q4 throughput floor:** optional native kernel `native/fast_tracers.c` built with ziglang/gcc/clang (`scripts/build_fast_tracers.py`), loaded via `plugins/native_tracers.py` ctypes. Bit-identical positions and RNG state vs pure Python; **13-17.5M tracer-steps/sec** on repeated single-core runs (initial 5.77M/s under load) vs 1e6 floor. CI `native-kernel` job builds, tests, and runs the floor; `tools/bench_tracers.py` exits 0.
 - **L5 attribution on every export:** `core/record/attribution.py` `ATTRIBUTION_TEXT` is emitted in `run_start` event data, snapshot v2 wrappers, metric sink headers/comments/metadata (stdout, CSV, JSONL, Parquet), and compiled data artifacts; README has the attribution section. Tests: `test_attribution_header_on_event_log_snapshot_metrics`, metric/snapshot tests. Gate 1 log SHA-256 is now `20039a37...` (event bytes 162,471).
 

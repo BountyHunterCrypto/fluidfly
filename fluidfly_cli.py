@@ -34,7 +34,7 @@ def main(argv=None) -> int:
         return 0 if args else 2
     cmd = args[0]
     if cmd in ("version", "--version"):
-        print("fluidfly 0.6.1")
+        print("fluidfly 0.6.2")
         return 0
     if cmd == "demo":
         ticks = 20

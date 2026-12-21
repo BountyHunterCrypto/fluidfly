@@ -145,7 +145,7 @@ data/                  manifest.yaml (11 files, 6 repos, per-entry retrieved),
 scripts/               ff.py, pull_core_bundle.py, gen_params_doc.py, size.py,
                        clean_local.py, build_binary.py, build_native.py,
                        smoke_native.py, build_fast_tracers.py
-fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.1)
+fluidfly_cli.py        offline zipapp entry point (dist/fluidfly.pyz; version 0.6.2)
 tests/                 unittest suite (190 tests; test_plugins.py 14, test_native_tracers.py 3)
 docs/                  GATE6_SCHEME.md, GATE5_SCHEME.md, ADAPTERS.md, AI_HANDOFF.md,
                        GATE3_SCHEME.md, GATE_REPORT_GATE6.md, GATE_REPORT_GATE5.md,
@@ -265,7 +265,7 @@ python scripts/ff.py test          # purity + 190 tests + all gate demos + size
 python scripts/ff.py gate5         # Gate 5 ports + adapters demo
 python scripts/ff.py gate6         # Gate 6 plugins demo
 python scripts/ff.py coverage      # coverage.py floors (needs coverage installed)
-python scripts/ff.py binary        # build dist/fluidfly.pyz offline (version 0.6.1)
+python scripts/ff.py binary        # build dist/fluidfly.pyz offline (version 0.6.2)
 python scripts/ff.py native        # PyInstaller native exe (needs pyinstaller)
 python scripts/ff.py native-kernel # build native tracer lib (needs ziglang/gcc/clang)
 python scripts/ff.py bench         # Q4 benchmark: exits 0 with native kernel
