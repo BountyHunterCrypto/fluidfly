@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 4: input tape/replay, snapshots, bounded metric sinks).
+Last updated: 2026-12-21 (after Gate 5 + Gate 6 hardening: ports/adapters, economy/evolution, coverage, binary, commercial filter).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -9,15 +9,15 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | Gate | Status | Evidence / gap |
 | --- | --- | --- |
 | G0.1 repo public, Actions enabled, branch protection | PASS | Public repo `BountyHunterCrypto/fluidfly`, Actions enabled; `main` protected with required checks `surrogate-only gate` and `shuffled-wiring A/B (surrogate-only)`, linear history, no force pushes/deletions (`gh api .../protection` verified). Gate 3 commit `eb9a7bd` and Gate 4 commit `b09a201`: `pr` (both jobs) and `ci` 3x3 matrix all green. |
-| G0.2 `make` clean checkout -> binary, no network | FAIL | Core is pure Python 3.10+ source; no standalone compiled binary. `make` targets exist via `scripts/ff.py` and work where `make` is installed; this Windows host has no `make`. |
+| G0.2 `make` clean checkout -> binary, no network | PARTIAL | `make binary` / `scripts/build_binary.py` builds `dist/fluidfly.pyz` offline with stdlib zipapp and it runs (`version`, `demo`); `make all` builds it before tests/demo. It is a portable Python zipapp requiring a Python runtime, **not a native standalone binary** (no compiler/PyInstaller on this host; `make` itself is absent here, CI runs the script directly). |
 | G0.3 `make size` ceilings green, <200 MB | PASS | `scripts/size.py` (also `make size` / `scripts/ff.py size`): SIZE PASS; tracked files ~6-8 MB, largest well under 5 MB, no LFS. |
-| G0.4 surrogate backend zero downloads | TODO | Brain/surrogate lands in Gate 3. |
+| G0.4 surrogate backend zero downloads | PASS | `SurrogateSubstrate`/`surrogate_graph` used by all PR tests; no network access in test/CI path. |
 | G0.5 LICENSE, NOTICE, PROVENANCE, CONTRIBUTING, SECURITY | PASS | All present at repo root (`test_docs.py`). |
 | L1 every manifest entry has url, license, sha256, retrieval date | PARTIAL | `data/manifest.yaml` has url/license/sha256/size for all 6 files; retrieval date is recorded once at manifest top (`generated: 2026-12-20`) and in `PROVENANCE.md`, not per entry. |
 | L2 v630/v783 license verified as fetched, recorded true one | PARTIAL | FlyWire v783 files are recorded CC-BY-4.0 with URLs and SHA-256 (verified in bundle pull); no v630 entry exists in the manifest. No license is invented. |
 | L3 no GPL source compiled; CI asserts boundary | PARTIAL | Eon `fly-brain` (GPL-2.0-or-later) is cloned only into gitignored `bundle/` for optional subprocess use, never linked into core; purity gate asserts core imports. No dedicated GPL-boundary CI assertion yet. |
-| L4 `--commercial` refuses CC BY-NC entries | TODO | No `--commercial` flag or license-policy filter yet; current manifest has no CC BY-NC entries. |
-| L5 CC BY attribution in README and exported artifact headers | TODO | NOTICE/PROVENANCE carry attribution; README and every exported artifact header are not yet audited for CC BY text. |
+| L4 `--commercial` refuses CC BY-NC entries | PASS | `data.manifest.check_commercial` + `data/compile.py --commercial`; `tests/test_manifest.py::test_commercial_filter_refuses_noncommercial_entries`, `tests/test_compile.py::test_commercial_flag_refuses_noncommercial_manifest`. |
+| L5 CC BY attribution in README and exported artifact headers | PARTIAL | README has a "Data attribution" section (CC BY 4.0 FlyWire citations); compiled `artifact.json` and shard `meta.json` carry the attribution header. Event logs, snapshots, and metric files do not yet carry the attribution header. |
 | L6 no franchise name in identifiers | PASS | No franchise identifiers in repo; generic terms only. |
 | L7 no decompiled binary / scraped art or audio | PASS | Repo contains original source/text only; no binaries or art assets. |
 | L8 no telemetry, no key required, no phone-home | PASS | Core forbids network imports; no telemetry or keys in tree; data scripts fetch only manifest URLs. |
@@ -77,18 +77,26 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | A4 no renderer call inside a tick | PASS | Engine has no renderer/ports imports (purity); no display call exists in tick path. |
 | E1 core boots with plugins absent | PASS | `plugins/` is empty; all Engine tests boot without plugins. |
 | E2 no dinosaur/item/gene identifier in core | PASS | Core contains no content identifiers. |
-| E3-E11 economy/evolution | TODO | Gate 6 / creature-sim adapter. |
-| Q1 coverage 80% core / 60% overall | TODO | No coverage tooling run yet (stdlib-only environment lacks `coverage`). |
+| E3 named faucets/sinks and anti-idle-farm rules | PASS | `ECONOMY_FAUCETS`/`ECONOMY_SINKS`, `anti_idle_factor`; `test_economy_faucets_sinks_and_anti_idle_rule`. |
+| E4 every item is a force term with wire format and overlap rule | PASS | `MarketItem.wire_format`, `apply_overlap`, `Market.apply_item_force`; `test_items_are_force_terms_with_wire_format_and_overlap`. |
+| E5 plasticity cost scales with delta, not level | PASS | `apply_plasticity`; `test_plasticity_cost_scales_with_delta_not_level`. |
+| E6 carrying capacity enforced without hard cap | PASS | soft `birth_probability(n)` with floor 0.02; `test_soft_carrying_capacity_has_no_hard_cap`. |
+| E7 five power tracks each with hard counter | PASS | `POWER_TRACKS`, `counter_pressure`; `test_five_power_tracks_have_hard_counters`. |
+| E8 exploration driven by novelty signal | PASS | `SparseKC`-based `_candidate_novelty`, no waypoints; `test_novelty_driven_exploration`. |
+| E9 item pickup edits genome, not inventory count | PASS | `Market.buy` edits `Genome`; no inventory field; `test_market_buy_edits_gene_and_charges_currency`. |
+| E10 any random valid genome round-trips | PASS | 100 random `Genome` round-trips + mutation bounds; `test_random_genome_roundtrips_and_mutation_stays_in_bounds`. |
+| E11 extinction/refugia/clade-at-zero defined | PASS | `refugia`, `extinct`, `reseed_from_refugia`; `test_extinction_refugia_and_clade_at_zero`. |
+| Q1 coverage 80% core / 60% overall | PASS | `tools/coverage_check.py` (coverage.py) -> core 91.95%, overall 88.34%; CI `coverage` job added to `pr.yml`. |
 | Q2 public types documented; module READMEs | PARTIAL | Module READMEs exist for all packages; public docstrings present on core APIs; full audit outstanding. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
-| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PARTIAL | Tracers exist (Gate 3); pure-Python closed loop ~200 ticks/s at 6^3 with 8 tracers; 1e6 tracer-steps/sec floor not met; `BENCH.md` records target and risk. |
+| Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PARTIAL (blocked on runtime) | `tools/bench_tracers.py`: 134,584 tracer-steps/sec single core pure Python; 1e6 floor **not met** (needs compiled kernel or revised floor). `BENCH.md` records measurement and gap. |
 | Q5 six workflows green on main 5 consecutive runs | PARTIAL | Observed green: `pr`, `ci` matrix, `nightly` on the current commits; not yet 5 consecutive runs of all six workflows. |
-| Z1 `make demo` headless metrics table | PARTIAL | `make demo` -> `scripts/ff.py demo` -> `tools/gate1_demo.py` prints determinism metrics (events, hashes, throughput), not a full field metrics table. |
-| Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally; not yet independently verified by a fresh reader on a clean machine. |
+| Z1 `make demo` headless metrics table | PASS | `make demo` / `scripts/ff.py demo` runs Gate 1, 3, 4, 5 headless demos and prints metrics tables; verified locally via `scripts/ff.py demo`. |
+| Z2 60-second quickstart clean machine fresh reader | PARTIAL | Quickstart commands work locally and via zipapp; not yet independently verified by a fresh reader on a clean machine. |
 | Z3 README states what this is not | PASS | README "What this is not" section (not a mind upload, not a validated emulation, connectome-constrained); `tests/test_docs.py`. |
 | Z4 COSTS.md free-tier limits | PASS | `COSTS.md` present and covers Colab/Kaggle/Drive/Actions/LFS limits. |
-| Z5 Mac/Linux installers smoke/experimental | TODO | No installers yet. |
-| Z6 CHANGELOG since last tag | PARTIAL | `CHANGELOG.md` covers 0.1.0 and 0.2.0; no release tags exist yet. |
+| Z5 Mac/Linux installers smoke/experimental | PARTIAL | No native installers; README marks macOS/Linux packaged installers as experimental (source + zipapp + CI matrix only). |
+| Z6 CHANGELOG since last tag | PARTIAL | `CHANGELOG.md` covers 0.1.0 through 0.5.0; no release tags exist yet. |
 
 ## Gate 3 summary
 
@@ -123,13 +131,30 @@ cost proportional to delta), and `adapters/notebook` (fifth adapter / Markdown).
 Launcher `python -m adapters <name>` and docs/ADAPTERS.md. Tests:
 `test_ports.py`, `test_adapters.py`, `test_game.py`; total 159 tests.
 
-## Immediate next work (Gate 6, pending go-ahead)
+## Gate 6 hardening summary
 
-1. Plugins: economy, genetics, reproduction/carrying capacity, power tracks,
-   curiosity exploration, item collection, extinction/refugia (E3-E11).
-2. Full data plane: MaleCNS v1.0, BANC v888, synapse/skeleton manifest entries
-   with verified SHA-256; full-cns artifact path selection in config.
-3. Performance: 1e6 tracer-steps/sec floor or explicit optimized backend.
-4. Release/legal: `--commercial` mode, CC BY attribution in exported artifacts,
-   coverage tooling, installers, tags/changelog.
-5. Independent A7 verification and five-consecutive-run workflow evidence.
+Shipped: E3-E11 economy/evolution contracts in `adapters/game/creature_sim.py`
++ 13 game tests; offline zipapp binary (`scripts/build_binary.py`,
+`fluidfly_cli.py`, `make binary`, `make all`); coverage gate
+(`tools/coverage_check.py`, core 91.95%, overall 88.34%, CI `coverage` job);
+`--commercial` license filter (`data/manifest.py`, `data/compile.py`);
+CC BY attribution in README and compiled artifact headers; tracer benchmark
+(`tools/bench_tracers.py`, 134,584 tracer-steps/sec); core content-identifier
+cleanup/test. Total suite: 183 tests.
+
+## Still open / blocked (explicit)
+
+1. **G0.2 native standalone binary:** offline zipapp works; native exe/MSI/PKG
+   needs a compiler/PyInstaller toolchain (not available here).
+2. **Q4 1e6 tracer-steps/sec:** measured 134,584/s pure Python; needs compiled
+   kernel or revised floor.
+3. **A7 independent fifth-adapter verification:** needs a person who has not
+   read core source to follow `docs/ADAPTERS.md` and sign off.
+4. **L5 attribution on every export:** event logs/snapshots/metric files do not
+   yet carry a CC BY header (compiled artifacts and README do).
+5. **Full CNS data entries (MaleCNS v1.0, BANC v888, synapse/skeleton tables):**
+   not in manifest because hashes not computed/verified; no invented licenses.
+6. **S6/S10/S11, Q5, Z2, Z5, Z6:** partial as described above; independent
+   human/CI-history/release-tag actions remain.
+7. **P9 latency metric:** adapter web measures latency; core degradation latency
+   curve not formalized.

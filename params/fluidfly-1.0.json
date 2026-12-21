@@ -40,6 +40,7 @@
     "backend": "surrogate",
     "n_neurons": 64,
     "subsample": 0,
+    "full_cns_artifact": "",
     "kc_cells": 64,
     "kc_k": 6,
     "clock_hz": 240.0,

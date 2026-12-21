@@ -2,10 +2,13 @@
 """Acceptance-gate document tests: GATES.md, DETERMINISM.md, README disclaimers."""
 from __future__ import annotations
 
+import ast
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+FORBIDDEN_CONTENT_NAMES = {"item", "items", "gene", "genes", "genome", "genomes",
+                           "dino", "dinosaur", "egg", "eggs", "plugin", "plugins"}
 
 
 class GateDocumentTests(unittest.TestCase):
@@ -31,6 +34,24 @@ class GateDocumentTests(unittest.TestCase):
         self.assertIn("not a mind upload", text)
         self.assertIn("not a validated emulation", text)
         self.assertIn("connectome-constrained", text)
+
+    def test_core_has_no_content_or_plugin_identifiers(self):
+        # GATES E1/E2: core boots without plugins and knows no game content.
+        for path in sorted((ROOT / "core").rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                names = []
+                if isinstance(node, ast.Name):
+                    names.append(node.id)
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    names.append(node.name)
+                elif isinstance(node, ast.arg):
+                    names.append(node.arg)
+                elif isinstance(node, ast.alias):
+                    names.append(node.name.split(".")[-1])
+                for name in names:
+                    self.assertNotIn(name.lower(), FORBIDDEN_CONTENT_NAMES,
+                                     f"forbidden content identifier {name!r} in {path}")
 
     def test_g0_5_documents_present(self):
         for name in ("LICENSE", "NOTICE", "PROVENANCE.md", "CONTRIBUTING.md", "SECURITY.md"):

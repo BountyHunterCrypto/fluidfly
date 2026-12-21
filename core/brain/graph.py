@@ -143,7 +143,7 @@ class CSRGraph:
             for k, w in enumerate(row_weights):
                 row.append((pre_stubs[cursor], w))
                 cursor += 1
-            row.sort(key=lambda item: item[0])
+            row.sort(key=lambda edge: edge[0])
             rows.append(row)
         indptr = [0]
         indices: List[int] = []
@@ -253,7 +253,7 @@ def surrogate_graph(n_neurons: int, mean_degree: float, rng: PCG64,
             cursor += 1
             sign = -1.0 if rng.next_f64() < inhibitory_fraction else 1.0
             row.append((pre, sign * (0.25 + rng.next_f64())))
-        row.sort(key=lambda item: item[0])
+        row.sort(key=lambda edge: edge[0])
         rows.append(row)
     indptr = [0]
     indices: List[int] = []

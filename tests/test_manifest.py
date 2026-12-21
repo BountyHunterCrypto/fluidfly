@@ -12,6 +12,8 @@ if str(ROOT) not in sys.path:
 
 from data.manifest import (  # noqa: E402
     ManifestError,
+    check_commercial,
+    is_noncommercial_license,
     load_manifest,
     manifest_sha256,
     mini_yaml,
@@ -61,6 +63,19 @@ class ManifestTests(unittest.TestCase):
         data["files"][0]["sha256"] = "not-a-hash"
         with self.assertRaises(ManifestError):
             validate_manifest(data)
+
+    def test_commercial_filter_refuses_noncommercial_entries(self) -> None:
+        data = load_manifest(MANIFEST)
+        check_commercial(data)  # current manifest is all commercially compatible
+        self.assertTrue(is_noncommercial_license("CC-BY-NC-4.0"))
+        self.assertTrue(is_noncommercial_license("CC BY-NC-SA 4.0"))
+        self.assertFalse(is_noncommercial_license("CC-BY-4.0"))
+        self.assertFalse(is_noncommercial_license("MIT"))
+        bad = load_manifest(MANIFEST)
+        bad["files"][0]["license"] = "CC-BY-NC-4.0"
+        with self.assertRaises(ManifestError) as cm:
+            check_commercial(bad)
+        self.assertIn("non-commercial", str(cm.exception))
 
     def test_manifest_hash_is_stable(self) -> None:
         first = manifest_sha256(MANIFEST)

@@ -111,6 +111,7 @@ class BrainConfig:
     backend: str
     n_neurons: int
     subsample: int
+    full_cns_artifact: str
     kc_cells: int
     kc_k: int
     clock_hz: float
@@ -204,6 +205,7 @@ PARAMETER_REFERENCE: Tuple[Dict[str, str], ...] = (
     {"path": "brain.backend", "type": "str", "default": "surrogate", "constraints": "one of surrogate, shiu, full-cns, eon-bridge", "description": "Neural substrate backend."},
     {"path": "brain.n_neurons", "type": "int", "default": "64", "constraints": "4 <= n_neurons <= 50000", "description": "Neuron count for the surrogate backend (or fallback graph)."},
     {"path": "brain.subsample", "type": "int", "default": "0", "constraints": ">= 0", "description": "Subsample size for full-cns (0 = use all available neurons)."},
+{"path": "brain.full_cns_artifact", "type": "str", "default": "", "constraints": "empty or path to a compiled CSR artifact directory; only with backend full-cns", "description": "Compiled connectome artifact loaded by the full-cns backend (shard 0). Empty keeps the synthetic fallback graph."},
     {"path": "brain.kc_cells", "type": "int", "default": "64", "constraints": "4 <= kc_cells <= 20000", "description": "Number of Kenyon cells in the sparse novelty code."},
     {"path": "brain.kc_k", "type": "int", "default": "6", "constraints": "1 <= kc_k <= kc_cells", "description": "Active Kenyon cells per sparse code."},
     {"path": "brain.clock_hz", "type": "float", "default": "240.0", "constraints": "> 0", "description": "Brain internal clock rate in hertz, decoupled from sim tick."},
@@ -311,6 +313,21 @@ def _get_bool(obj: Mapping[str, Any], key: str, path: str, errors: List[str]) ->
     return v
 
 
+def _get_optional_str(obj: Mapping[str, Any], key: str, path: str, errors: List[str],
+                      default: str = "") -> str:
+    full = f"{path}.{key}"
+    if key not in obj:
+        return default
+    v = obj[key]
+    if not isinstance(v, str):
+        errors.append(f"{full}: expected string, got {type(v).__name__}")
+        return default
+    if "\x00" in v:
+        errors.append(f"{full}: must not contain NUL characters")
+        return default
+    return v
+
+
 def _get_choice(obj: Mapping[str, Any], key: str, path: str, choices, errors: List[str]) -> str:
     full = f"{path}.{key}"
     if key not in obj:
@@ -404,12 +421,16 @@ def validate_config(raw: Mapping[str, Any]) -> Config:
     brain_raw = _mapping(raw.get("brain", {}), "config.brain", errors)
     _check_keys(brain_raw, ("enabled", "backend", "n_neurons", "subsample", "kc_cells", "kc_k",
                             "clock_hz", "decimation_ms", "fan_in_normalization",
-                            "plasticity_enabled", "drive_gain"), (), "config.brain", errors)
+                            "plasticity_enabled", "drive_gain"),
+                ("full_cns_artifact",), "config.brain", errors)
     brain_enabled = _get_bool(brain_raw, "enabled", "config.brain", errors)
     brain_backend = _get_choice(brain_raw, "backend", "config.brain",
                                 {"surrogate", "shiu", "full-cns", "eon-bridge"}, errors)
     brain_n = _get_int(brain_raw, "n_neurons", "config.brain", 4, 50000, errors)
     brain_subsample = _get_int(brain_raw, "subsample", "config.brain", 0, 50000, errors)
+    full_cns_artifact = _get_optional_str(brain_raw, "full_cns_artifact", "config.brain", errors)
+    if full_cns_artifact and brain_backend and brain_backend != "full-cns":
+        errors.append("config.brain.full_cns_artifact: only valid when brain.backend is 'full-cns'")
     kc_cells = _get_int(brain_raw, "kc_cells", "config.brain", 4, 20000, errors)
     kc_k = _get_int(brain_raw, "kc_k", "config.brain", 1, 20000, errors)
     if kc_k > kc_cells and kc_cells >= 4 and kc_k >= 1:
@@ -494,7 +515,8 @@ def validate_config(raw: Mapping[str, Any]) -> Config:
         invariants=InvariantConfig(enabled=inv_enabled, mass_drift_tolerance=mass_tol),
         agents=AgentsConfig(enabled=agents_enabled, count=agents_count, sense_radius_m=agents_radius),
         brain=BrainConfig(enabled=brain_enabled, backend=brain_backend, n_neurons=brain_n,
-                          subsample=brain_subsample, kc_cells=kc_cells, kc_k=kc_k,
+                          subsample=brain_subsample, full_cns_artifact=full_cns_artifact,
+                          kc_cells=kc_cells, kc_k=kc_k,
                           clock_hz=clock_hz, decimation_ms=decimation_ms,
                           fan_in_normalization=fan_in_norm,
                           plasticity_enabled=plasticity_enabled, drive_gain=drive_gain),
@@ -619,6 +641,7 @@ def config_to_dict(config: Config) -> Dict[str, Any]:
                    "sense_radius_m": config.agents.sense_radius_m},
         "brain": {"enabled": config.brain.enabled, "backend": config.brain.backend,
                   "n_neurons": config.brain.n_neurons, "subsample": config.brain.subsample,
+                  "full_cns_artifact": config.brain.full_cns_artifact,
                   "kc_cells": config.brain.kc_cells, "kc_k": config.brain.kc_k,
                   "clock_hz": config.brain.clock_hz, "decimation_ms": config.brain.decimation_ms,
                   "fan_in_normalization": config.brain.fan_in_normalization,

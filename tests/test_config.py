@@ -177,6 +177,23 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             validate_config(raw)
         raw = default_raw()
+        raw["brain"]["full_cns_artifact"] = 5
+        with self.assertRaises(ConfigError):
+            validate_config(raw)
+        raw = default_raw()
+        raw["brain"]["full_cns_artifact"] = "artifacts/compiled/x"
+        with self.assertRaises(ConfigError) as cm:
+            validate_config(raw)
+        self.assertTrue(any("full_cns_artifact" in e for e in cm.exception.errors))
+        raw = default_raw()
+        raw["brain"]["backend"] = "full-cns"
+        raw["brain"]["full_cns_artifact"] = "artifacts/compiled/x"
+        self.assertEqual(validate_config(raw).brain.full_cns_artifact, "artifacts/compiled/x")
+        # A v3 config written before the optional key existed still validates.
+        raw = default_raw()
+        del raw["brain"]["full_cns_artifact"]
+        self.assertEqual(validate_config(raw).brain.full_cns_artifact, "")
+        raw = default_raw()
         raw["brain"]["kc_k"] = raw["brain"]["kc_cells"] + 1
         with self.assertRaises(ConfigError):
             validate_config(raw)

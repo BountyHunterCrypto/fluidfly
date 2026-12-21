@@ -102,6 +102,24 @@ def validate_manifest(data: Any) -> None:
             raise ManifestError(f"{repo['id']}: profiles must be a non-empty list")
 
 
+def is_noncommercial_license(license_value: Any) -> bool:
+    """Return True for CC BY-NC or other non-commercial license markers."""
+    text = re.sub(r"[\s_]+", "-", str(license_value).upper())
+    return ("BY-NC" in text or "NONCOMMERCIAL" in text or "NON-COMMERCIAL" in text
+            or text.endswith("-NC") or text.startswith("NC-") or text == "NC")
+
+
+def check_commercial(manifest: dict[str, Any]) -> None:
+    """L4: refuse a commercial build if any selected entry is non-commercial."""
+    violations: list[str] = []
+    for kind in ("files", "repos"):
+        for entry in manifest.get(kind, []):
+            if is_noncommercial_license(entry.get("license", "")):
+                violations.append(f"{entry.get('id', '?')} ({entry.get('license')})")
+    if violations:
+        raise ManifestError("commercial build refuses non-commercial entries: " + ", ".join(violations))
+
+
 def select_entries(
     manifest: dict[str, Any],
     profile: str | None = None,

@@ -81,6 +81,10 @@ class CompileTests(unittest.TestCase):
             self.assertEqual(artifact["total_neurons"], 4)
             self.assertEqual(artifact["total_nnz"], 4)
             self.assertGreater(artifact["ratio"], 0)
+            self.assertIn("FlyWire", artifact["attribution"])
+            self.assertIn("CC BY 4.0", artifact["attribution"])
+            shard_meta = json.loads((out_a / "shard_00000" / "meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(shard_meta["attribution"], artifact["attribution"])
 
             shard = out_a / "shard_00000"
             indptr = read_array(shard / "csr_indptr.bin", "i")
@@ -100,6 +104,30 @@ class CompileTests(unittest.TestCase):
 
             for name in ("neuron_ids.bin", "csr_indptr.bin", "csr_indices.bin", "csr_data.bin"):
                 self.assertEqual((out_a / "shard_00000" / name).read_bytes(), (out_b / "shard_00000" / name).read_bytes())
+
+    def test_commercial_flag_refuses_noncommercial_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            csv_path = tmp / "edges.csv"
+            neurons_path = tmp / "neurons.csv"
+            csv_path.write_text(CSV, encoding="utf-8")
+            neurons_path.write_text(NEURONS, encoding="utf-8")
+            good_manifest = tmp / "good.yaml"
+            good_manifest.write_text((ROOT / "data" / "manifest.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+            base = [
+                "--input", str(csv_path), "--neurons", str(neurons_path),
+                "--input-format", "csv", "--subset", "4", "--shard-size", "4",
+                "--allow-low-ratio", "--commercial",
+            ]
+            rc = compile_main(base + ["--manifest", str(good_manifest), "--out", str(tmp / "ok")])
+            self.assertEqual(rc, 0)
+            self.assertTrue(json.loads((tmp / "ok" / "artifact.json").read_text(encoding="utf-8"))["commercial_build"])
+            nc_manifest = tmp / "nc.yaml"
+            text = good_manifest.read_text(encoding="utf-8").replace("CC-BY-4.0", "CC-BY-NC-4.0", 1)
+            nc_manifest.write_text(text, encoding="utf-8")
+            rc = compile_main(base + ["--manifest", str(nc_manifest), "--out", str(tmp / "bad")])
+            self.assertEqual(rc, 2)
+            self.assertFalse((tmp / "bad" / "artifact.json").exists())
 
 
 if __name__ == "__main__":

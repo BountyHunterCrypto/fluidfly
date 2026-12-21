@@ -94,9 +94,19 @@ Chronological record of work performed in this session. Times are local (America
 - GitHub Actions on Gate 5 push: `pr` run 50746005942 **success** in 52 s (gate incl. Gate 5 demo + baselines); `ci` matrix run 50746005857 **success** in 1m30s.
 - Note: push bypassed required-check rule because it went directly to main; branch protection still expects the two PR checks.
 
+## 2026-12-21 - Gate 6 hardening (E3-E11, coverage, binary, commercial, attribution, bench)
+
+- E3-E11 contracts in `adapters/game/creature_sim.py`: named faucets/sinks + anti-idle diminishing returns; item wire format `fluidfly-item-v1` + additive/max/replace overlap; five power tracks with named counters; soft carrying capacity (no hard cap); novelty exploration via `SparseKC`; genome-only purchases (no inventory); extinction/refugia/reseed; 100 random genome round-trips. Tests: 13 in `test_game.py`.
+- Offline executable: `scripts/build_binary.py` builds `dist/fluidfly.pyz` (stdlib zipapp, embedded params), `fluidfly_cli.py`, `make binary`, `make all` builds binary first; `tests/test_binary.py`.
+- Coverage gate: `tools/coverage_check.py` (coverage.py) measured core 91.95%, overall 88.65% (floors 80/60); `pr.yml` coverage job.
+- Legal: `data.manifest.check_commercial` + `data/compile.py --commercial` refuse CC BY-NC; CC BY attribution in README and compiled artifact/meta headers; tests.
+- Benchmark: `tools/bench_tracers.py` measured 134,584 tracer-steps/sec single core pure Python; Q4 1e6 floor explicitly NOT met.
+- Core cleanup: renamed generic `item(s)` locals/params; `test_docs` asserts no content/plugin identifiers in core AST.
+- Docs/status: `docs/GATE_REPORT_GATE6.md`, `GATE_STATUS.md`, `BENCH.md`, `CHANGELOG.md` (0.5.0/0.6.0), README platform/binary notes updated with explicit blockers.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly
-- Gates 1–5 complete; Gate 6 next (plugins/economy/evolution, full CNS data, performance, release).
+- Gates 1-5 complete; Gate 6 hardening done with explicit blockers: native standalone binary (zipapp requires Python), Q4 1e6 tracer-steps/sec (pure Python 134,584/s), A7 independent sign-off, L5 attribution on every export, full CNS manifest entries, CI-history/installer/release-tag items.
 - Local core bundle: `fluidfly/bundle/` (1,765,616,707 bytes incl. repos; gitignored). Logs: `fluidfly/logs/`.
-- Remote CI green through Gate 5 commit `6634191`; `main` branch protection enabled.
+- Remote CI green through Gate 5 commit `6634191`; Gate 6 hardening commit pending push/CI.

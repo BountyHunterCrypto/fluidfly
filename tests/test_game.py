@@ -27,7 +27,7 @@ PARAMS = ROOT / "params" / "fluidfly-1.0.json"
 class GenomeTests(unittest.TestCase):
     def test_random_genome_roundtrips_and_mutation_stays_in_bounds(self):
         rng = derive_stream(7, "game-test")
-        for _ in range(20):
+        for _ in range(100):
             g = Genome.random(rng)
             self.assertEqual(len(g.genes), 40)
             self.assertEqual(Genome.from_dict(g.to_dict()), g)
@@ -55,6 +55,7 @@ class MarketPlasticityTests(unittest.TestCase):
         self.assertTrue(market.buy(c, "flagella"))
         self.assertAlmostEqual(c.currency, 4.0)
         self.assertGreater(c.genome.genes[1], before)
+        self.assertFalse(hasattr(c, "upgrades"))  # genome edit, not inventory count
         self.assertEqual(market.trades, 1)
         poor = self._creature(currency=0.0)
         self.assertFalse(market.buy(poor, "flagella"))

@@ -12,6 +12,30 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - **Docs/tools/tests**: `docs/ADAPTERS.md`, `docs/GATE5_SCHEME.md`, `docs/GATE_REPORT_GATE5.md`; `tools/gate5_demo.py`; `tests/test_ports.py` (6), `tests/test_adapters.py` (7), `tests/test_game.py` (6); total suite **159 tests**. `scripts/ff.py gate5`, `Makefile gate5`, `pr.yml` runs Gate 5 demo.
 - **A-track**: A1/A2/A5 PASS; A7 PARTIAL (docs + fifth adapter + conformance test; independent external verification pending).
 
+## [0.6.0] - 2026-12-21 - Gate 6 hardening
+
+### Added
+
+- **Offline executable:** `scripts/build_binary.py` builds `dist/fluidfly.pyz` (stdlib zipapp, embedded default params), `fluidfly_cli.py`, `make binary`, `make all` builds binary before tests/demo; `tests/test_binary.py`.
+- **Coverage gate:** `tools/coverage_check.py` (coverage.py) enforces core >= 80%, overall >= 60% (measured 91.95% / 88.65%); `pr.yml` `coverage` job; `make coverage`.
+- **Economy/evolution contracts (E3-E11):** named faucets/sinks + anti-idle rule, item wire format + overlap rules, five power tracks with counters, soft carrying capacity (no hard cap), novelty-driven exploration via `SparseKC`, genome-editing market items (no inventory), extinction/refugia/reseed behavior; `tests/test_game.py` expanded.
+- **Commercial/attribution:** `data.manifest.check_commercial`, `data/compile.py --commercial`, CC BY attribution header in compiled artifacts + README "Data attribution"; tests.
+- **Benchmark:** `tools/bench_tracers.py` records 134,584 tracer-steps/sec and flags Q4 floor (1e6/s) as unmet in pure Python.
+- **CI:** PR gate builds/runs zipapp; new coverage job; core content/plugin identifier test.
+
+### Changed
+
+- Core cleanup: renamed generic `item(s)` locals/params to avoid content-identifier ambiguity (E2).
+- `scripts/ff.py demo` now runs Gate 1/3/4/5 demos and prints metrics tables; `gate5`, `binary`, `coverage`, `bench` commands added.
+
+## [0.5.0] - 2026-12-21 - Gate 5: ports and five adapters
+
+### Added
+
+- `ports/` renderer/input/clock/content-pack/storage protocols, conformance kit, and in-repo implementations.
+- `adapters/` headless scenario runner, TUI, stdlib web dashboard (Re, nu, rendezvous, latency histogram, reward, event log, field canvas, replay scrubber), creature sim, and notebook Markdown adapter.
+- `docs/ADAPTERS.md` fifth-adapter recipe, `tools/gate5_demo.py`, `tests/test_ports.py`, `tests/test_adapters.py`, `tests/test_game.py`.
+
 ## [0.4.0] - 2026-12-21 - Gate 4: replay, snapshots, metric sinks
 
 ### Added

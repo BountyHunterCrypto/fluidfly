@@ -53,6 +53,14 @@ def cmd_binary(_args: argparse.Namespace) -> int:
     return run([PY, "scripts/build_binary.py"]).returncode
 
 
+def cmd_coverage(_args: argparse.Namespace) -> int:
+    return run([PY, "tools/coverage_check.py"]).returncode
+
+
+def cmd_bench(_args: argparse.Namespace) -> int:
+    return run([PY, "tools/bench_tracers.py"]).returncode
+
+
 def cmd_demo(_args: argparse.Namespace) -> int:
     run([PY, "tools/gate1_demo.py"])
     run([PY, "tools/gate3_demo.py"])
@@ -157,6 +165,8 @@ def build_parser() -> argparse.ArgumentParser:
     for name, func, needs_rest in [
         ("test", cmd_test, False),
         ("binary", cmd_binary, False),
+        ("coverage", cmd_coverage, False),
+        ("bench", cmd_bench, False),
         ("demo", cmd_demo, False),
         ("gate3", cmd_gate3, False),
         ("gate4", cmd_gate4, False),

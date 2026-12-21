@@ -27,3 +27,6 @@ Thumbs.db
 .env
 *.pem
 service-account*.json
+
+.coverage
+dist/

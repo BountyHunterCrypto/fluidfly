@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current gate: Gate 5 complete (ports + five adapters).** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 (plugins, economy/evolution, full CNS data, performance floor) is next. See [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md).
+> **Current status: Gates 1-5 complete; Gate 6 hardening in progress.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 hardening adds the economy/evolution contracts (E3-E11), offline zipapp executable, stdlib/coverage.py coverage gate, `--commercial` license filter, CC BY attribution headers, and the tracer throughput benchmark. Remaining blockers are explicit in [GATE_STATUS.md](GATE_STATUS.md): native standalone binary, 1e6 tracer-steps/sec floor (pure Python measured 134,584/s), and external sign-offs. See [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md) and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
 
 ---
 
@@ -16,9 +16,21 @@ Requirements: Python 3.11+ (tested 3.15), git. No third-party packages are neede
 git clone https://github.com/BountyHunterCrypto/fluidfly.git
 cd fluidfly
 
-# 1. Run every local gate: purity, 159 unit tests, Gate 1/3/4/5 demos, baselines, params docs, size.
+# 1. Run every local gate: purity, unit tests, Gate 1/3/4/5 demos, baselines, params docs, size.
 python scripts/ff.py test
 #    or: python tools/ci.py && python scripts/size.py
+
+# 1a. Build the offline executable zipapp and run it (no network, stdlib only).
+python scripts/ff.py binary
+python dist/fluidfly.pyz version
+python dist/fluidfly.pyz demo --ticks 5
+
+# 1a2. Coverage floor check (needs optional dev tool coverage.py: pip install coverage).
+python scripts/ff.py coverage
+#      or: python -m pip install coverage && python tools/coverage_check.py
+
+# 1a3. Tracer throughput benchmark (records Q4 gap honestly; exits 1 below 1e6/s).
+python scripts/ff.py bench
 
 # 1b. Gate 4 replay + snapshot demo.
 python scripts/ff.py gate4
@@ -72,12 +84,12 @@ Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canon
 | Ports | `ports/` | Renderer, input, clock, content-pack, storage, and metric-sink protocols; two or more in-repo implementations each; conformance kit. |
 | Adapters | `adapters/` | Headless, TUI, web dashboard, creature sim, and notebook adapters; launched from config with no rebuild. |
 | Tools | `tools/` | Developer/CI entry points outside core: AST purity gate, local CI, Gate 1/3/4/5 demos, four-controller baselines, eon-bridge server. |
-| Tests | `tests/` | Standard-library `unittest` suite (159 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, and data-plane tests. |
+| Tests | `tests/` | Standard-library `unittest` suite (183 tests): RNG, config/migration, event log, purity, field invariants, Q-criterion, pressure, degradation, tracers, brain, coupling, replay, snapshots, metrics, ports, adapters, creature sim, economy/evolution, binary, coverage helpers, and data-plane tests. |
 | Data plane | `data/` | `manifest.yaml` single source of truth; `fetch.py` verified resume; `compile.py` deterministic CSR. |
 | Bundle puller | `scripts/pull_core_bundle.py` (+ `.ps1`, `.sh`) | Cross-platform, stdlib-only, verified, resumable. |
 | Notebooks | `notebooks/` | `00_compile.ipynb` streams/compiles/prunes in Colab; `10_baseline.ipynb` runs the gate. |
 | CI | `.github/workflows/` | `ci.yml` matrix; `pr.yml` gate; `nightly.yml` real-data job; `verify.yml` weekly hash drift check. |
-| Plugins | `plugins/` | Empty by contract at this gate; core boots with the directory absent. |
+| Plugins | `plugins/` | Optional economy/genetics/evolution/worldgen live outside core; the creature-sim adapter implements them without core imports; core boots with the directory absent. |
 
 The one rule, enforced by `tools/check_core_purity.py` (AST scan + `core/manifest.json`) and CI:
 
@@ -200,6 +212,23 @@ The full FlyWire synapse table (9.5 GB), skeletons (5.4 GB), MaleCNS v1.0, and B
 - [GATES.md](GATES.md) - acceptance gates (G0, L, P, B, R, X, D, S, A, E, Q, Z).
 - [GATE_STATUS.md](GATE_STATUS.md) - honest pass/partial/todo status against GATES.md.
 - [DETERMINISM.md](DETERMINISM.md) - every nondeterminism source and its pin.
+
+## Platforms and binary
+
+- **Windows / Linux / macOS source:** pure Python 3.11+; CI matrix runs Ubuntu, Windows, and macOS on Python 3.11-3.13.
+- **Executable:** `python scripts/ff.py binary` (or `make binary`) builds `dist/fluidfly.pyz`, a single-file offline zipapp. It requires a Python interpreter; it is **not** a native standalone binary.
+- **Packaged installers:** no native MSI/PKG/DEB installers are shipped yet; macOS/Linux packaged installers are **experimental** and must be built by downstream packagers. Use `git clone` + `python -m adapters ...` or the zipapp.
+- **Known blocker:** the 1e6 tracer-steps/sec single-core floor is not reachable in pure Python (measured 134,584/s). See `BENCH.md` and `GATE_STATUS.md`.
+
+## Data attribution
+
+FlyWire v783 connectome and annotation data are by the FlyWire Consortium and
+are used under **CC BY 4.0** (Dorkenwald et al., *Nature* 634:124-138, 2024;
+Schlegel et al., *Nature* 634:139-152, 2024; Eckstein et al., *Cell*
+187:2574-2594, 2024). Shiu et al. `Drosophila_brain_model` code is MIT; Eon
+Systems `fly-brain` is GPL-2.0-or-later and is never linked into core. Raw data
+is not redistributed here; compiled artifacts carry this attribution header.
+See [NOTICE](NOTICE), [PROVENANCE.md](PROVENANCE.md), and [DATA.md](DATA.md).
 
 ## What this is not
 

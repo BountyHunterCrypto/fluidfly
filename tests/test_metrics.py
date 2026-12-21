@@ -151,7 +151,8 @@ class SinkTests(unittest.TestCase):
             import pyarrow.parquet as pq  # type: ignore
         except ModuleNotFoundError:
             self.skipTest("pyarrow not installed (optional dependency)")
-        with tempfile.TemporaryDirectory() as td:
+        # PyArrow may keep the parquet file mapped briefly on Windows; allow cleanup to ignore that.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             path = Path(td) / "metrics.parquet"
             sink = ParquetMetricSink(path)
             sink.write(self.samples)
@@ -159,6 +160,7 @@ class SinkTests(unittest.TestCase):
             table = pq.read_table(path)
             self.assertEqual(table.num_rows, 3)
             self.assertEqual(table.column("name").to_pylist(), ["cfl", "pressure_residual", "cfl"])
+            del table
 
 
 if __name__ == "__main__":

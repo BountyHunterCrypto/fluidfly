@@ -52,36 +52,36 @@ class BoundedMetricQueue:
         if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity < 1:
             raise ValueError("capacity must be an integer >= 1")
         self.capacity = capacity
-        self._items: List[MetricSample] = []
+        self._samples: List[MetricSample] = []
         self.dropped = 0
         self.offered = 0
 
     @property
     def pending(self) -> int:
-        return len(self._items)
+        return len(self._samples)
 
     def offer(self, sample: MetricSample) -> bool:
         """Append if there is room; otherwise increment ``dropped`` and return False."""
         if not isinstance(sample, MetricSample):
             raise TypeError("sample must be a MetricSample")
         self.offered += 1
-        if len(self._items) >= self.capacity:
+        if len(self._samples) >= self.capacity:
             self.dropped += 1
             return False
-        self._items.append(sample)
+        self._samples.append(sample)
         return True
 
-    def drain(self, max_items: Optional[int] = None) -> List[MetricSample]:
-        """Remove and return queued samples (all, or up to ``max_items``)."""
-        if max_items is None or max_items >= len(self._items):
-            items = self._items
-            self._items = []
-            return items
-        if max_items < 0:
-            raise ValueError("max_items must be >= 0")
-        items = self._items[:max_items]
-        self._items = self._items[max_items:]
-        return items
+    def drain(self, max_samples: Optional[int] = None) -> List[MetricSample]:
+        """Remove and return queued samples (all, or up to ``max_samples``)."""
+        if max_samples is None or max_samples >= len(self._samples):
+            samples = self._samples
+            self._samples = []
+            return samples
+        if max_samples < 0:
+            raise ValueError("max_samples must be >= 0")
+        samples = self._samples[:max_samples]
+        self._samples = self._samples[max_samples:]
+        return samples
 
 
 class MetricRecorder:
@@ -118,11 +118,11 @@ class MetricRecorder:
             if "clamped_components" in d:
                 self.queue.offer(MetricSample(tick, "force_clamped_components", float(d["clamped_components"])))
 
-    def drain_to(self, sink: MetricSink, max_items: Optional[int] = None) -> int:
+    def drain_to(self, sink: MetricSink, max_samples: Optional[int] = None) -> int:
         """Drain queued samples into ``sink`` (called by the consumer, never by a tick)."""
         if not hasattr(sink, "write"):
             raise TypeError("sink must provide write(samples)")
-        samples = self.queue.drain(max_items)
+        samples = self.queue.drain(max_samples)
         if samples:
             sink.write(samples)
         return len(samples)

@@ -13,6 +13,7 @@ Generated from `params/fluidfly-1.0.json` by `scripts/gen_params_doc.py`. Do not
 | `brain.drive_gain` | `2000.0` | Sensor-to-neuron drive gain in mV/s per weighted feature. |
 | `brain.enabled` | `false` | Enable the neural substrate and subcircuits (Gate 3). |
 | `brain.fan_in_normalization` | `"per_neuron"` | Per-neuron fan-in normalization at load: none or per_neuron. |
+| `brain.full_cns_artifact` | `""` |  |
 | `brain.kc_cells` | `64` | Kenyon cells in the sparse novelty code. |
 | `brain.kc_k` | `6` | Active Kenyon cells per sparse code (k of n). |
 | `brain.n_neurons` | `64` | Neuron count for the surrogate backend or fallback graph. |

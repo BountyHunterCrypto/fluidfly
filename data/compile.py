@@ -31,7 +31,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from data.manifest import manifest_sha256  # noqa: E402
+from data.manifest import ManifestError, check_commercial, load_manifest, manifest_sha256  # noqa: E402
+
+ATTRIBUTION = ("FlyWire v783 data: FlyWire Consortium, CC BY 4.0 "
+               "(Dorkenwald et al. 2024 Nature 634:124-138; Schlegel et al. 2024 Nature 634:139-152). "
+               "See NOTICE and PROVENANCE.md.")
 
 DEFAULT_MANIFEST = REPO_ROOT / "data" / "manifest.yaml"
 DEFAULT_INPUT = REPO_ROOT / "bundle" / "flywire" / "2025_Connectivity_783.parquet"
@@ -192,6 +196,7 @@ def compile_shard(
     ratio = input_bytes / payload_bytes if payload_bytes else 0.0
     meta = {
         "format_version": 1,
+        "attribution": ATTRIBUTION,
         "source_manifest_sha256": manifest_sha,
         "compile_config": {
             "input_format": input_format,
@@ -246,12 +251,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shard-size", type=int, default=20_000)
     parser.add_argument("--target-fan-in-sum", type=float, default=1.0)
     parser.add_argument("--allow-low-ratio", action="store_true", help="permit output/input ratio under 20x")
+    parser.add_argument("--commercial", action="store_true", help="refuse any CC BY-NC / non-commercial manifest entry")
     args = parser.parse_args(argv)
 
     try:
         manifest = Path(args.manifest)
         if not manifest.exists():
             raise CompileError(f"manifest not found: {manifest}")
+        if args.commercial:
+            try:
+                check_commercial(load_manifest(manifest))
+            except ManifestError as exc:
+                raise CompileError(str(exc)) from exc
         manifest_sha = manifest_sha256(manifest)
         input_path = Path(args.input)
         neurons_path = Path(args.neurons)
@@ -305,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
         total_ratio = input_bytes / total_output if total_output else 0.0
         root = {
             "format_version": 1,
+            "attribution": ATTRIBUTION,
+            "commercial_build": bool(args.commercial),
             "source_manifest_sha256": manifest_sha,
             "input": {
                 "path": input_path.name,

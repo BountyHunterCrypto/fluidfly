@@ -26,10 +26,29 @@ jobs:
         run: python tools/gate1_demo.py
       - name: Gate 5 ports and adapters demo
         run: python tools/gate5_demo.py
+      - name: Offline zipapp binary build
+        run: |
+          python scripts/build_binary.py
+          python dist/fluidfly.pyz version
+          python dist/fluidfly.pyz demo --ticks 5
       - name: Parameter docs are current
         run: python scripts/gen_params_doc.py --check
       - name: Storage ceilings
         run: python scripts/size.py
+
+  coverage:
+    name: coverage floors
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install coverage.py (tool only, not a core dependency)
+        run: python -m pip install coverage
+      - name: Coverage floors (core >= 80%, overall >= 60%)
+        run: python tools/coverage_check.py
 
   baselines:
     name: shuffled-wiring A/B (surrogate-only)

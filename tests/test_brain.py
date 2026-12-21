@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import struct
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,8 +31,9 @@ from core.brain import (
     pearson_correlation,
     surrogate_graph,
 )
-from core.config import load_config
+from core.config import ConfigError, load_config, validate_config
 from core.math import derive_stream
+from core.sim import Engine
 
 ROOT = Path(__file__).resolve().parent.parent
 PARAMS = ROOT / "params" / "fluidfly-1.0.json"
@@ -88,6 +91,40 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(g.nnz, 318232)
         self.assertEqual(g.indptr[0], 0)
         self.assertEqual(g.indptr[-1], g.nnz)
+
+    def test_engine_full_cns_loads_artifact_from_config(self):
+        with tempfile.TemporaryDirectory() as tmp_name:
+            art = Path(tmp_name) / "tiny_artifact"
+            shard = art / "shard_00000"
+            shard.mkdir(parents=True)
+            # 8 neurons; post 1 receives from pre 0 (1.0) and pre 2 (-0.5); post 5 from pre 1 (0.25).
+            indptr = [0, 0, 2, 2, 2, 2, 3, 3, 3]
+            indices = [0, 2, 1]
+            weights = [1.0, -0.5, 0.25]
+            (shard / "csr_indptr.bin").write_bytes(struct.pack(f"<{len(indptr)}i", *indptr))
+            (shard / "csr_indices.bin").write_bytes(struct.pack(f"<{len(indices)}i", *indices))
+            (shard / "csr_data.bin").write_bytes(struct.pack(f"<{len(weights)}f", *weights))
+            (shard / "meta.json").write_text(json.dumps({
+                "compile_config": {"n_neurons": 8},
+                "nnz": len(indices),
+            }), encoding="utf-8")
+            raw = json.loads(PARAMS.read_text(encoding="utf-8"))
+            raw["brain"].update({"enabled": True, "backend": "full-cns",
+                                 "full_cns_artifact": str(art)})
+            cfg = validate_config(raw)
+            self.assertEqual(cfg.brain.full_cns_artifact, str(art))
+            engine = Engine(cfg)
+            sub = engine.brain.substrate
+            self.assertEqual(sub.name, "full-cns")
+            self.assertEqual(sub.n_neurons, 8)
+            self.assertEqual(sub.graph.nnz, 3)
+            # Deterministic graph load: a second engine produces the same state hash.
+            engine2 = Engine(cfg)
+            self.assertEqual(engine.brain.substrate.graph.state_hash(),
+                             engine2.brain.substrate.graph.state_hash())
+            raw["brain"]["full_cns_artifact"] = str(Path(tmp_name) / "missing")
+            with self.assertRaises(FileNotFoundError):
+                Engine(validate_config(raw))
 
 
 class LIFTests(unittest.TestCase):

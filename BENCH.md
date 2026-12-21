@@ -44,6 +44,18 @@ Benchmark log. Numbers are measured on the development workstation (Windows, Pyt
 | Snapshot format | v2 content-addressed; v0/v1 migration diffs recorded | Reload verifies state hash; 10-tick continuation state hash equal. |
 | Metric queue | capacity 4, 20 ticks without consumer -> drops counted; sim unaffected | Sink never called inside a tick. |
 
+## Gate 5/6 hardening baseline (2026-12-21)
+
+| Measurement | Result | Notes |
+|---|---|---|
+| Unit suite | 183 tests pass in ~40 s | Includes ports/adapters/game/economy/binary tests. |
+| Coverage (`tools/coverage_check.py`, coverage.py) | core 91.95%, overall 88.34% | Floors 80% / 60% PASS; CI `coverage` job added. |
+| Gate 5 demo (`tools/gate5_demo.py`) | all five adapters launch from config; ports conform | Headless log, TUI screens, web HTML/JSON, creature sim, notebook Markdown. |
+| Offline binary | `dist/fluidfly.pyz` builds and runs `version`/`demo --ticks 5` | Stdlib zipapp; requires Python runtime (not native). |
+| Tracer throughput (`tools/bench_tracers.py`) | **134,584 tracer-steps/sec** single core (1000 tracers x 50 ticks, 0.372 s, Windows 11, Python 3.15.2) | Q4 floor 1,000,000 is **NOT met** (7.4x short). Pure Python limit; needs compiled kernel or revised floor. |
+| Commercial filter | `--commercial` refuses CC-BY-NC manifest; passes current CC-BY/MIT manifest | `test_commercial_filter...`, `test_commercial_flag...`. |
+| Creature sim E-track | faucets/sinks, anti-idle, item wire format/overlap, 5 power tracks + counters, soft capacity, novelty exploration, genome edits, refugia/extinction | `tests/test_game.py` 13 tests. |
+
 ## Gate 6 target (not yet measured)
 
 The project brief sets a performance floor of **1,000,000 tracer-steps per second on a single core**, recorded here and not regressed. Gate 2 does not implement tracer advection, so no tracer-step number is claimed yet. When Gate 3 lands, add:

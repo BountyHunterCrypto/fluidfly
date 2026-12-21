@@ -19,10 +19,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from core.agents import TracerSystem
-from core.brain import BrainClock, BrainController, make_substrate
+from core.brain import BrainClock, BrainController, load_compiled_artifact, make_substrate
 from core.config import Config
 from core.coupling import ForceAssembler, make_bridge
 from core.field import (
@@ -106,8 +107,17 @@ class Engine:
             self._closed_loop_initialized = True
         if config.brain.enabled:
             brain_rng = self.streams.get("brain")
+            brain_graph = None
+            if config.brain.backend == "full-cns" and config.brain.full_cns_artifact:
+                artifact_path = Path(config.brain.full_cns_artifact)
+                if not artifact_path.exists():
+                    raise FileNotFoundError(
+                        f"full-cns artifact not found: {artifact_path}"
+                    )
+                brain_graph = load_compiled_artifact(artifact_path)
             substrate = make_substrate(
                 config.brain.backend, config.brain.n_neurons, brain_rng,
+                graph=brain_graph,
                 clock_hz=config.brain.clock_hz, decimation_ms=config.brain.decimation_ms,
                 normalize_fan_in=(config.brain.fan_in_normalization == "per_neuron"),
             )
@@ -531,7 +541,7 @@ class Engine:
         imp = state.get("impulse_force")
         self._impulse_force = None if imp is None else (float(imp[0]), float(imp[1]), float(imp[2]))
         pending = state.get("pending_inputs") or []
-        self._pending_inputs = [(item["kind"], dict(item["data"])) for item in pending]
+        self._pending_inputs = [(entry["kind"], dict(entry["data"])) for entry in pending]
         self.diagnostics = self._make_diagnostics(abs(f.mass - self.mass_reference), f.max_speed_lattice, 0)
         self.last_cores = f.cores_above(self.config.physics.q_threshold_s2)
 
