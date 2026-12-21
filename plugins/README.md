@@ -18,9 +18,15 @@ mutate core state behind the engine's back.
 | `reproduction.py` | `CarryingCapacity` soft logistic birth probability with positive floor (no hard cap); `Refugia` bounded genome store; `ExtinctionManager` explicit clade-at-zero semantics: zero population marks extinct; only refugia can reseed; no spontaneous resurrection. |
 | `exploration.py` | `NoveltyExplorer` visit-count memory, `novelty(x,y) = 1/(1+visits)`, weighted neighbor choice by novelty (no hardcoded waypoints). |
 
-## Tests
+## Tests and proof
 
-`tests/test_plugins.py` covers E3–E11: faucets/sinks/anti-idle, 40 force-term
-items/wire/overlap, delta-scaled plasticity, soft carrying capacity, five power
-tracks + hard counters, novelty exploration, item→genome edit, 100 random genome
-round-trips, extinction/refugia.
+`tests/test_plugins.py` (14 tests) covers E3-E11: faucets/sinks/anti-idle,
+40 force-term items/wire/overlap, delta-scaled plasticity, soft carrying
+capacity, five power tracks + hard counters, novelty exploration,
+item→genome edit, 100 random genome round-trips, extinction/refugia.
+`tools/gate6_plugins_demo.py` runs the same E1-E11 checklist and prints
+`GATE 6 PLUGINS OK`; run it with `python scripts/ff.py gate6`.
+
+The creature-sim adapter (`adapters/game/creature_sim.py`) embeds its own
+minimal E3-E11 contracts for a self-contained front-end; the plugin package is
+the reusable host-side layer. Neither is imported by `core/`.
