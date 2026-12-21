@@ -157,6 +157,10 @@ Chronological record of work performed in this session. Times are local (America
 - FlyWire: retried GCS synapse verification; GCS briefly reached 6.9 MB/s then throttled to 80 KB/s before 512 MiB completed; stream stopped, no partial hash recorded. Entries remain pending.
 - Commit `9190e61` includes L3 assertion + concurrent S6 compile resume; docs updated.
 
+## 2026-12-21 - P9 degradation latency probe integrated
+
+- Added `tools/bench_degradation.py` + `tests/test_degradation.py`: tracer latency in a decaying Taylor-Green vortex rises with tau (8/10/17/21 ticks for tau 0.51/0.55/0.62/0.80) while tau 2.0 stays alive and mass-conserving; `P9 OK`. Wired into `scripts/ff.py test` and PR gate; GATE_STATUS P9 PASS.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly

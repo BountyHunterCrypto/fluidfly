@@ -88,13 +88,13 @@ Date: 2026-12-21. Repository: https://github.com/BountyHunterCrypto/fluidfly.
   in `artifact.json` and shard `meta.json`; tests.
 - **Benchmark:** `tools/bench_tracers.py`: pure Python ~122k-135k tracer-steps/sec; optional bit-identical native kernel **13-17.5M tracer-steps/sec** on repeated single-core runs (latest 13,067,113/s; initial 5.77M/s under load; Q4 1e6 floor PASS; recorded in BENCH.md).
 - **CI:** PR gate also runs Gate 6 plugins demo, builds/runs zipapp; coverage
-  job added; 190 tests.
+  job added; 193 tests.
 
 ## Verification
 
 ```text
 python tools/check_core_purity.py -> OK (32 files, zero forbidden imports)
-python -m unittest discover -s tests -> Ran 190 tests ... OK
+python -m unittest discover -s tests -> Ran 193 tests ... OK
 python tools/coverage_check.py -> core 91.96% (2735/2974), overall 88.45% (4282/4841), coverage OK
 python tools/gate6_plugins_demo.py -> GATE 6 PLUGINS OK (E1-E11)
 python scripts/ff.py test -> purity, tests, gate1/3/4/5 demos, gate6 plugin demo, baselines, params docs, size all pass
@@ -125,5 +125,6 @@ python scripts/smoke_native.py -> native executable runs version 0.6.2 and demo 
   v783 columns); the `full` profile has not been pulled end to end here.
 - S10 weekly verify observed run, S11 service account scoping, Q5 5 consecutive
   runs of six workflows, Z2 fresh-reader quickstart, Z5 native installers,
-  Z6 release tags. (S6 compile resume is implemented and tested via
-  `data/compile.py --resume` and `tests/test_compile.py`.)
+  Z6 release tags.
+- Resolved: S6 compile resume (`data/compile.py --resume`, `test_resume_reuses_valid_shard_without_re_streaming`);
+  P9 degradation latency (`tools/bench_degradation.py`, `tests/test_degradation.py`).

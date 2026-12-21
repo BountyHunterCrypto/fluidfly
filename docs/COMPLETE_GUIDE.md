@@ -118,7 +118,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `data/` | Manifest, verified fetch, deterministic CSR compiler |
 | `scripts/` | Task runner, bundle puller, size/clean/docs tools, binary/kernel/native builders |
 | `tools/` | Purity gate, CI, demos, baselines, coverage, benchmark, parameter reference |
-| `tests/` | Standard-library `unittest` suite (190 tests) |
+| `tests/` | Standard-library `unittest` suite (193 tests) |
 | `docs/` | Detailed scheme/report/guide documents (see below) |
 | `notebooks/` | Colab/Jupyter notebooks for compile and baseline |
 | `native/` | `fast_tracers.c` optional native tracer kernel source |
@@ -223,7 +223,7 @@ TracerSystem <--- field velocity (u_phys = u_lat*dx/dt)
 | `tools/gate4_demo.py` | Tape record/replay + snapshot write/reload/continuation |
 | `tools/gate5_demo.py` | Port conformance + all five adapters smoke launch |
 | `tools/gate6_plugins_demo.py` | E1-E11 plugin/economy/evolution demonstration |
-| `tests/test_*.py` | 190 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
+| `tests/test_*.py` | 193 tests across RNG, config, purity, field, agents, brain, coupling, replay, snapshots, metrics, ports, adapters, game, plugins, baselines, binary, native kernel, docs |
 
 ### `docs/`
 
@@ -378,6 +378,8 @@ Typed inputs: `set_tau {tau}`, `ramp_tau {delta}`, `inject_force {fx,fy,fz}`
 ```bash
 python scripts/ff.py bundle --profile core    # ~1.77 GB incl. repos, gitignored
 python scripts/ff.py compile --subset 20000   # deterministic CSR shard, 37.4x smaller
+python data/compile.py --resume --subset 20000 --out artifacts/compiled/flywire_v783_n20000
+                                              # resume: reuse valid existing shards, stream only missing ones
 python scripts/ff.py fetch --hash-only --id flywire_v783_root_ids
 python scripts/ff.py verify                   # stream-verify manifest hashes
 python data/compile.py --commercial ...       # refuses CC BY-NC manifest entries
@@ -462,7 +464,7 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 
 ## 7. Testing, CI, and gates
 
-- Local: `python scripts/ff.py test` (190 tests + demos + params + size), or
+- Local: `python scripts/ff.py test` (193 tests + demos + params + size), or
   `python -m unittest discover -s tests -v`.
 - CI workflows in `.github/workflows/`:
   - `ci.yml` — 3 OS x 3 Python matrix (purity, tests, gate1 demo)
@@ -503,12 +505,11 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
    are not in the manifest (downloads throttled, no unverified hash recorded);
    MaleCNS/BANC compile adapters are not written; `full` profile not pulled end
    to end here.
-3. **P9 core latency curve** — web adapter measures latency; core degradation
-   latency metric is not formalized.
-4. **S10 weekly verify observed run; S11 service account scoping; Q5 five
+3. **S10 weekly verify observed run; S11 service account scoping; Q5 five
    consecutive runs of six workflows; Z2 fresh-reader clean-machine quickstart;
    Z5 native installers (macOS/Linux packaged installers experimental); Z6
-   release tags.** (S6 compile resume is implemented: `data/compile.py --resume`.)
+   release tags.** (S6 compile resume is implemented: `data/compile.py --resume`;
+   P9 degradation latency is implemented: `tools/bench_degradation.py`.)
 5. **Native build tools are optional** — PyInstaller and ziglang/gcc/clang are
    needed for native exe/kernel; without them offline `make` builds the zipapp
    and pure Python runs at ~122k tracer-steps/sec (native kernel 13-17.5M/s).

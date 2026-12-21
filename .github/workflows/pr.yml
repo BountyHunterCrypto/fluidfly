@@ -28,6 +28,8 @@ jobs:
         run: python tools/gate5_demo.py
       - name: Gate 6 plugins demo (E1-E11)
         run: python tools/gate6_plugins_demo.py
+      - name: P9 degradation latency probe
+        run: python tools/bench_degradation.py
       - name: Offline zipapp binary build
         run: |
           python scripts/build_binary.py
