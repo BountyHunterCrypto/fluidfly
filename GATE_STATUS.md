@@ -96,7 +96,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | Z3 README states what this is not | PASS | README "What this is not" section (not a mind upload, not a validated emulation, connectome-constrained); `tests/test_docs.py`. |
 | Z4 COSTS.md free-tier limits | PASS | `COSTS.md` present and covers Colab/Kaggle/Drive/Actions/LFS limits. |
 | Z5 Mac/Linux installers smoke/experimental | PASS (marked experimental) | README "Platform and binary notes" marks macOS/Linux packaged installers (MSI/PKG/DEB) as **experimental** and not shipped; supported paths are source, offline zipapp, PyInstaller executable (built/smoke-tested on Ubuntu/macOS in CI `native-binary` and published by `release.yml`), and adapters. |
-| Z6 CHANGELOG since last tag | PARTIAL | `CHANGELOG.md` covers 0.1.0 through 0.5.0; no release tags exist yet. |
+| Z6 CHANGELOG since last tag | PASS | `CHANGELOG.md` covers 0.1.0 through 0.6.3 with sections ordered newest-first; annotated tag `v0.6.3` pushed and GitHub release published (`release.yml` run 50915495336 success) with assets `fluidfly-v0.6.3.pyz` (134,981 bytes), `fluidfly-linux-x86_64` (22,558,792 bytes), `fluidfly-macos` (8,141,104 bytes), `fluidfly-windows-x86_64.exe` (9,187,627 bytes). |
 
 ## Gate 3 summary
 

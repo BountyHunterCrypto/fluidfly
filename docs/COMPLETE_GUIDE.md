@@ -312,6 +312,9 @@ python scripts/ff.py binary        # dist/fluidfly.pyz (offline zipapp)
 python dist/fluidfly.pyz version
 python dist/fluidfly.pyz demo --ticks 5
 
+# Prebuilt release assets (v0.6.3+): zipapp + Linux/Windows/macOS native executables
+gh release download v0.6.3 --repo BountyHunterCrypto/fluidfly
+
 python scripts/ff.py native        # dist/native/fluidfly(.exe) via PyInstaller
 python scripts/smoke_native.py
 
@@ -511,16 +514,21 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
 1. **A7 independent fifth-adapter sign-off** — `docs/ADAPTERS.md` and
    `adapters/notebook` exist; needs a person who has not read core source to
    follow the docs and sign off.
-2. **Full CNS tables** — MaleCNS v1.0 and BANC v888 meta/edgelist entries are in
-   `data/manifest.yaml` with hashes/dates; FlyWire v783 synapse/skeleton tables
-   are not in the manifest (downloads throttled, no unverified hash recorded);
-   MaleCNS/BANC compile adapters are not written; `full` profile not pulled end
-   to end here.
+2. **Full CNS tables** - MaleCNS v1.0 and BANC v888 meta/edgelist entries are in
+   `data/manifest.yaml` with hashes/dates. Compile adapters exist
+   (`--input-format arrow-malecns|arrow-banc`); a real 20k-neuron BANC shard
+   was compiled deterministically (334.07x ratio, loads into `full-cns`).
+   MaleCNS annotations were fetched/verified; MaleCNS weights (1.05 GB) and
+   neurotransmitters (43 MB) were still downloading over a throttled link at
+   the time of writing, so the `full` profile was not pulled end to end here.
+   FlyWire v783 synapse/skeleton tables are not in the manifest (downloads
+   throttled, no unverified hash recorded).
 3. **S10 weekly verify observed run; S11 service account scoping; Q5 five
-   consecutive runs of six workflows; Z2 fresh-reader clean-machine quickstart;
-   Z5 native installers (macOS/Linux packaged installers experimental); Z6
-   release tags.** (S6 compile resume is implemented: `data/compile.py --resume`;
-   P9 degradation latency is implemented: `tools/bench_degradation.py`.)
-5. **Native build tools are optional** — PyInstaller and ziglang/gcc/clang are
+   consecutive runs of six workflows; Z2 independent fresh-reader sign-off.**
+   (Clean-clone quickstart was automated and passed on `d2c7171`; S6 compile
+   resume and P9 degradation latency are implemented; Z5 is satisfied by the
+   explicit README experimental marking; Z6 is satisfied by tag `v0.6.3` and
+   its GitHub release assets.)
+5. **Native build tools are optional** - PyInstaller and ziglang/gcc/clang are
    needed for native exe/kernel; without them offline `make` builds the zipapp
    and pure Python runs at ~122k tracer-steps/sec (native kernel 13-17.5M/s).

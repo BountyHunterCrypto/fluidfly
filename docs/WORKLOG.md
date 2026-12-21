@@ -170,6 +170,15 @@ Chronological record of work performed in this session. Times are local (America
 - `verify.yml`: drift issue opens only when `data/fetch.py` exits 2 (integrity mismatch); transport failures (exit 3) annotate a warning instead of opening a false drift issue.
 - 196 tests; coverage core 91.97% (2737/2976) / overall 88.47% (4290/4849); purity OK.
 
+## 2026-12-21 - Release 0.6.3, six workflows, real BANC compile, clean-clone quickstart
+
+- Version 0.6.3 synced across `fluidfly_cli.py`, tests, zipapp (135,003 bytes, sha256 `0a01977a...44ec8b`), native exe (161,538,029 bytes, sha256 `4c4f83c6...ab92c3405`), and docs; smoke tests print `fluidfly 0.6.3` + deterministic demo.
+- Added `.github/workflows/docs.yml` and `.github/workflows/release.yml` (six workflows total). Tagged `v0.6.3`; release run 50915495336 success published `fluidfly-v0.6.3.pyz` (134,981 bytes), `fluidfly-linux-x86_64` (22,558,792 bytes), `fluidfly-macos` (8,141,104 bytes), `fluidfly-windows-x86_64.exe` (9,187,627 bytes). Z6 PASS; Z5 PASS (marked experimental).
+- Real data: fetched and SHA-256-verified `banc_v888_meta` (57,550,730 bytes) and `banc_v888_edgelist_v3` (359,161,658 bytes). Compiled `--input-format arrow-banc --subset 20000`: 20,000 neurons, 125,750 nnz, output 1,247,392 bytes, ratio 334.07x, 2.99 s, repeat run byte-identical, artifact SHA-256 `6f0c8d8e...`; loads into `CSRGraph` and runs in `full-cns`. MaleCNS annotations verified earlier (14,483,314 bytes); MaleCNS weights download in progress.
+- Clean-clone quickstart (temp dir, `git clone --depth 1` at `d2c7171`, Python 3.15.2): `scripts/ff.py test` exit 0, zipapp build + version/demo exit 0, headless/notebook/game adapters exit 0.
+- Fixed P9 Linux-only flake (stagnation-point start); `61faf66` PR gate + coverage + native-kernel + Ubuntu/Windows native binaries green (macOS native binary cancelled by runner capacity). `76a7cce`: CI 3x3 all 9 green, PR all jobs green, docs green.
+- `data/fetch.py` `_stream_url` now retries transport failures and raises typed `DownloadError` (exit 3); `verify.yml` opens drift issue only on exit 2; `tests/test_fetch.py` asserts both exit codes. 196 tests; coverage core 91.97% (2737/2976), overall 88.47% (4290/4849).
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly

@@ -121,10 +121,17 @@ python scripts/smoke_native.py -> native executable runs version 0.6.3 and demo 
   throttling stalled their streams, partial bytes were discarded, and no
   unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed.
-- MaleCNS/BANC compile adapters are not written (`data/compile.py` reads FlyWire
-  v783 columns); the `full` profile has not been pulled end to end here.
-- S10 weekly verify observed run, S11 service account scoping, Q5 5 consecutive
-  runs of six workflows, Z2 fresh-reader quickstart, Z5 native installers,
-  Z6 release tags.
-- Resolved: S6 compile resume (`data/compile.py --resume`, `test_resume_reuses_valid_shard_without_re_streaming`);
-  P9 degradation latency (`tools/bench_degradation.py`, `tests/test_degradation.py`).
+- MaleCNS v1.0 and BANC v888 compile adapters are written (`--input-format
+  arrow-malecns|arrow-banc`). Real BANC meta + edgelist were fetched and
+  SHA-256-verified and a 20,000-neuron shard compiled deterministically
+  (125,750 nnz, 1,247,392 bytes, 334.07x, artifact SHA-256 `6f0c8d8e...`,
+  loads into `full-cns`). MaleCNS annotations were fetched/verified; MaleCNS
+  weights (1.05 GB) and neurotransmitters (43 MB) are still being fetched over
+  a throttled link, so the `full` profile has not been pulled end to end here.
+- S10 weekly verify observed run (workflow now opens a drift issue only on
+  integrity exit 2, not transport exit 3), S11 service account scoping,
+  Q5 5 consecutive runs of all six workflows, Z2 independent fresh-reader
+  sign-off (clean-clone quickstart automated run passed).
+- Resolved: S6 compile resume; P9 degradation latency (cross-platform stable
+  probe, 7/8/9/16 ticks to 0.2 m); Q2 docstring/README audit; Z5 (marked
+  experimental); Z6 (tag `v0.6.3`, release assets published).
