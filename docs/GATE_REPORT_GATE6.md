@@ -113,23 +113,24 @@ python scripts/smoke_native.py -> native executable runs version 0.6.3 and demo 
 
 - Native build tools are optional: PyInstaller for native exe and ziglang/gcc/clang for native kernel; offline pure-Python `make` still builds the zipapp.
 - A7 independent fifth-adapter sign-off.
-- Full CNS manifest: MaleCNS v1.0 (weights/annotations/neurotransmitters) and
-  BANC v888 (meta, v3 edgelist) are recorded with verified SHA-256, license, and
-  per-entry retrieval date. FlyWire v783 synapse tables (`flywire_synapses_783.feather`
-  9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
-  (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest: network
-  throttling stalled their streams, partial bytes were discarded, and no
-  unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
-  `synapses_v3_enriched.parquet` (19.73 GB) are also not listed.
+- Full CNS manifest: MaleCNS v1.0 (weights/annotations/neurotransmitters), BANC
+  v888 (meta, v3 edgelist), FlyWire v783 harmonized synapse Parquet
+  (`fafb_783_synapses.parquet`, 2,043,922,885 bytes), and FlyWire v783 skeleton
+  table (`sk_lod1_783_healed_ds2.parquet`, 5,355,543,468 bytes) are recorded
+  with verified SHA-256, CC-BY-4.0 license, and per-entry retrieval date (13
+  manifest files total; FlyWire entries verified 2026-12-22). The canonical raw
+  Zenodo `flywire_synapses_783.feather` (9.49 GB), MaleCNS `syn-points`
+  (13.06 GB), and BANC v888 `synapses_v3_enriched.parquet` (19.73 GB) remain
+  unlisted (no complete verified stream).
 - MaleCNS v1.0 and BANC v888 compile adapters are written (`--input-format
-  arrow-malecns|arrow-banc`). The `full` profile was pulled end to end (all 10
-  manifest files cached + SHA-256-verified; MaleCNS weights fetched via
-  16-thread HTTP Range chunks at ~0.56 MB/s and full-file verified). Real
+  arrow-malecns|arrow-banc`). The `full` profile was pulled end to end for the
+  11 files then listed (all cached + SHA-256-verified; MaleCNS weights fetched
+  via 16-thread HTTP Range chunks at ~0.56 MB/s and full-file verified). Real
   BANC (20,000 neurons, 125,750 nnz, 1,247,392 bytes, 334.07x, artifact SHA-256
   `6f0c8d8e...`) and MaleCNS (20,000 neurons, 2,549,551 nnz, 20,637,810 bytes,
   51.64x, artifact SHA-256 `15e0d4da...`) shards compiled deterministically
-  and load/run in `full-cns`. FlyWire v783 synapse/skeleton tables remain
-  unlisted pending complete verified streams (no unverified hash recorded).
+  and load/run in `full-cns`. The FlyWire synapse/skeleton tables are verified
+  in the manifest but not yet compiled.
 - S11 service account scoping, Z2 independent fresh-reader sign-off
   (clean-clone quickstart automated run passed). S10 was observed on 5 green
   verify runs (drift issue only on integrity exit 2) and Q5 audit passes with

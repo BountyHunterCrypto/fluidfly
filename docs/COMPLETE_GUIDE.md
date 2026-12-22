@@ -526,9 +526,13 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
    was compiled deterministically (334.07x ratio, loads into `full-cns`); a
    real MaleCNS v1.0 20k-neuron shard compiled deterministically (2,549,551
    nnz, 51.64x, artifact SHA-256 `15e0d4da...`, loads into `full-cns`). The
-   `full` profile was pulled end to end (all 10 manifest files cached and
-   SHA-256-verified). FlyWire v783 synapse/skeleton tables are not in the
-   manifest (downloads throttled, no unverified hash recorded).
+   `full` profile was pulled end to end for the 11 manifest files then listed
+   (all cached and SHA-256-verified). FlyWire v783 harmonized synapse Parquet
+   (`fafb_783_synapses.parquet`) and skeleton table
+   (`sk_lod1_783_healed_ds2.parquet`) were SHA-256-verified and added to the
+   manifest on 2026-12-22 (13 manifest files total); canonical raw Zenodo
+   `flywire_synapses_783.feather` and the per-synapse point tables remain
+   unlisted.
 3. **S11 service account scoping; Z2 independent fresh-reader sign-off.**
    (S10 observed on 5 green verify runs, Q5 audit passes for all six workflows,
    clean-clone quickstart automated run passed on `d2c7171`, S6 compile resume

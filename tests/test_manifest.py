@@ -36,7 +36,8 @@ class ManifestTests(unittest.TestCase):
         # Gate 6 full CNS sources: verified SHA-256, license, and retrieval date.
         gate6_ids = ("malecns_v1_0_connectome_weights", "malecns_v1_0_annotations",
                      "malecns_v1_0_neurotransmitters", "banc_v888_meta",
-                     "banc_v888_edgelist_v3")
+                     "banc_v888_edgelist_v3", "flywire_v783_compiled_synapses",
+                     "flywire_v783_skeletons")
         for required in gate6_ids:
             self.assertIn(required, ids)
         by_id = {entry["id"]: entry for entry in data["files"]}
@@ -46,8 +47,10 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(by_id[required]["license"], "CC-BY-4.0")
             self.assertIn("full", by_id[required]["profiles"])
             self.assertNotIn("core", by_id[required]["profiles"])
+        self.assertEqual(len(data["files"]), 13)
         full_files = select_entries(data, profile="full", kind="files")
         full_ids = {e["id"] for e in full_files}
+        self.assertEqual(len(full_files), 13)
         self.assertTrue(set(gate6_ids) <= full_ids)
         core_ids = {e["id"] for e in select_entries(data, profile="core", kind="files")}
         self.assertNotIn("malecns_v1_0_connectome_weights", core_ids)

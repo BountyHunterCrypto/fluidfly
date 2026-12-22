@@ -70,11 +70,16 @@ exact evidence to record in `GATE_STATUS.md` and the gate it closes.
 
 ## 7. Full CNS FlyWire synapse/skeleton tables (optional data completeness)
 
-- **Do:** on an unthrottled connection, stream and verify
-  `flywire_synapses_783.feather` (9.49 GB), `fafb_783_synapses.parquet`
-  (2.04 GB), `sk_lod1_783_healed_ds2.parquet` (5.36 GB), then add manifest
-  entries with the true license, SHA-256, size, and retrieval date. Never add
-  an unverified hash.
+- **Done 2026-12-22:** the FlyWire v783 harmonized synapse Parquet
+  (`fafb_783_synapses.parquet`, 2.04 GB, Lee Lab `compiled_data/fafb_783/`) and
+  the FlyWire v783 skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5.36 GB,
+  Zenodo 10877326) were fully streamed, SHA-256 verified, and added to
+  `data/manifest.yaml` under the `full` profile.
+- **Still optional:** the canonical raw Zenodo `flywire_synapses_783.feather`
+  (9.49 GB), MaleCNS `syn-points` (13.06 GB), and BANC v888
+  `synapses_v3_enriched.parquet` (19.73 GB) remain unlisted; add them the same
+  way (true license, SHA-256, size, retrieval date) only after a complete
+  verified stream. Never add an unverified hash.
 - **Current status:** MaleCNS v1.0 and BANC v888 are complete, verified, and
-  compiled end to end (`docs/FULL_PROFILE_RUN.md`); FlyWire synapse/skeleton
-  tables remain unlisted.
+  compiled end to end (`docs/FULL_PROFILE_RUN.md`); the two FlyWire tables are
+  verified in the manifest but not yet compiled.

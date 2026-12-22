@@ -4,7 +4,7 @@
 
 The engine knows nothing about how it is displayed. Every consumer arrives through an adapter.
 
-> **Current status: Gates 1-5 complete; Gate 6 hardening complete except pending FlyWire synapse/skeleton manifest entries and external sign-offs; release `v0.6.3` is published with zipapp + Linux/Windows/macOS native executables; the `full` data profile (FlyWire v783 + MaleCNS v1.0 + BANC v888) was pulled end to end and real 20k-neuron MaleCNS/BANC shards compiled deterministically.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 adds the optional `plugins/` layer (economy, 40-gene genetics, items as force terms, power tracks, reproduction, novelty exploration, extinction/refugia; E1-E11), verified `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire synapse/skeleton entries remain pending verified hashes), `brain.full_cns_artifact` config loading, an offline zipapp **and** a native PyInstaller executable, a coverage gate (core 91.97%, overall 88.47%), `--commercial` license filter, CC BY attribution headers, and a bit-identical native tracer kernel meeting the 1e6 tracer-steps/sec floor (**13-17.5M/s latest repeated runs; initial run 5.77M/s under load**; pure-Python fallback ~122k/s). Remaining items are explicit in [GATE_STATUS.md](GATE_STATUS.md): pending FlyWire verified manifest entries, independent A7 sign-off, MSI/PKG/DEB installers/tags, and CI/release checklist items. See [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md), [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md), and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
+> **Current status: Gates 1-5 complete; Gate 6 hardening complete except external sign-offs; release `v0.6.3` is published with zipapp + Linux/Windows/macOS native executables; the `full` data profile (FlyWire v783 + MaleCNS v1.0 + BANC v888) was pulled end to end and real 20k-neuron MaleCNS/BANC shards compiled deterministically.** The pure-Python core builds a deterministic D3Q19 BGK lattice-Boltzmann field with hard invariants, Jacobi pressure sweeps, Q-criterion rendezvous events, and a bounded viscosity-degradation ramp. Gate 3 adds tracers, a connectome-constrained LIF brain with four backends, coupling, scalar commands, and four baselines. Gate 4 adds input-tape replay, content-addressed snapshots, and bounded metric sinks. Gate 5 adds ports with conformance tests and five config-launched adapters: headless, TUI, web dashboard, creature sim, and notebook. Gate 6 adds the optional `plugins/` layer (economy, 40-gene genetics, items as force terms, power tracks, reproduction, novelty exploration, extinction/refugia; E1-E11), verified `full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (including FlyWire v783 harmonized synapse Parquet and skeleton table), `brain.full_cns_artifact` config loading, an offline zipapp **and** a native PyInstaller executable, a coverage gate (core 91.97%, overall 88.47%), `--commercial` license filter, CC BY attribution headers, and a bit-identical native tracer kernel meeting the 1e6 tracer-steps/sec floor (**13-17.5M/s latest repeated runs; initial run 5.77M/s under load**; pure-Python fallback ~122k/s). Remaining items are explicit in [GATE_STATUS.md](GATE_STATUS.md): independent A7 sign-off, S11 service-account scoping, fresh-reader Z2 sign-off, and optional canonical raw Zenodo synapse / per-synapse point tables. See [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md), [docs/GATE_REPORT_GATE5.md](docs/GATE_REPORT_GATE5.md), and [docs/GATE_REPORT_GATE6.md](docs/GATE_REPORT_GATE6.md).
 
 ---
 
@@ -79,7 +79,7 @@ sh scripts/pull_core_bundle.sh --profile core
 python scripts/pull_core_bundle.py --profile core
 ```
 
-Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canonical FlyWire connections, root IDs, annotations, Eon + Shiu repos), `full` (adds verified MaleCNS v1.0 weights/annotations/neurotransmitters and BANC v888 meta/edgelist), `repos` (repos only). Every file is SHA-256 verified against `data/manifest.yaml`; partial downloads resume; logs go to `logs/bundle-pull-*.log`.
+Profiles: `minimal` (Eon brain table + neuron list, ~104 MB), `core` (adds canonical FlyWire connections, root IDs, annotations, Eon + Shiu repos), `full` (adds verified MaleCNS v1.0 weights/annotations/neurotransmitters, BANC v888 meta/edgelist, FlyWire v783 harmonized synapse Parquet, and FlyWire v783 skeleton table), `repos` (repos only). Every file is SHA-256 verified against `data/manifest.yaml`; partial downloads resume; logs go to `logs/bundle-pull-*.log`.
 
 ---
 
@@ -159,10 +159,10 @@ Core never imports adapters, ports, plugins, display, network, wall-clock, or ra
 - **Launcher:** `python -m adapters <headless|tui|web|game|notebook> ...`; all launch from config with no rebuild.
 - **Gate 5 demo:** ports conformance + all five adapters; `tools/gate5_demo.py`.
 
-### Gate 6 - plugins, full CNS data, and native acceleration (pending FlyWire entries + external sign-offs)
+### Gate 6 - plugins, full CNS data, and native acceleration (external sign-offs remain)
 
 - **Optional plugins (`plugins/`, never imported by core):** `genetics.py` (40 genes with explicit ranges, mutation kernel, many-to-many pleiotropy, `plasticity_cost = coeff * sum(|delta|)`), `items.py` (40 force-term items with `fluidfly-item-v1` wire format and `additive`/`max`/`replace` overlap rules; pickup edits one gene, no inventory), `economy.py` (named faucets/sinks, anti-idle-farm diminishing returns, market), `power.py` (five tracks each with a named hard counter), `reproduction.py` (soft carrying capacity with a positive floor, bounded refugia, explicit extinction/reseed), `exploration.py` (visit-count novelty with no hardcoded waypoints). Covers E1-E11; `tests/test_plugins.py` (14 tests) and `tools/gate6_plugins_demo.py`.
-- **Full CNS manifest (`full` profile):** verified SHA-256, license, size, and per-entry `retrieved` date for MaleCNS v1.0 weights/annotations/neurotransmitters (1.05 GB, 14.5 MB, 43.3 MB) and BANC v888 meta + v3 edgelist (57.6 MB, 359 MB). All are CC BY 4.0 and streamed only (never committed). FlyWire v783 synapse (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet` 2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) tables are **not** in the manifest yet: network throttling stalled their streams, partial bytes were discarded, and no unverified hash is recorded.
+- **Full CNS manifest (`full` profile):** verified SHA-256, license, size, and per-entry `retrieved` date for MaleCNS v1.0 weights/annotations/neurotransmitters (1.05 GB, 14.5 MB, 43.3 MB), BANC v888 meta + v3 edgelist (57.6 MB, 359 MB), FlyWire v783 harmonized synapse Parquet (`fafb_783_synapses.parquet`, 2.04 GB), and FlyWire v783 skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5.36 GB). All are CC BY 4.0 and streamed only (never committed). The canonical raw Zenodo synapse Feather (`flywire_synapses_783.feather`, 9.49 GB), MaleCNS `syn-points` (13.06 GB), and BANC v888 `synapses_v3_enriched.parquet` (19.73 GB) remain unlisted.
 - **`brain.full_cns_artifact` config:** optional string (default `""`); when `brain.backend == "full-cns"`, `Engine` loads a compiled CSR artifact directory (shard 0) via `load_compiled_artifact`; missing path raises `FileNotFoundError`; non-`full-cns` backends with a path raise `ConfigError`. See `docs/GATE6_SCHEME.md`.
 - **Gate 6 hardening also includes:** offline zipapp (`dist/fluidfly.pyz`), native PyInstaller executable (`scripts/build_native.py`), bit-identical native tracer kernel meeting the Q4 1e6/s floor (`native/fast_tracers.c`, `plugins/native_tracers.py`, `scripts/build_fast_tracers.py`), coverage floor gate (`tools/coverage_check.py`), `--commercial` license filter, CC BY attribution headers in compiled artifacts, and the tracer throughput benchmark.
 
@@ -204,7 +204,7 @@ python scripts/size.py              -> SIZE PASS: all ceilings green
 
 Total core bundle: **1,765,616,707 bytes (1.77 GB)** including repo git metadata; raw file payload is **992,454,716 bytes (992.5 MB)**. `bundle/BUNDLE_MANIFEST.json` records every file, hash, repo commit, and the manifest hash. `bundle/` is scratch: `python scripts/clean_local.py` removes it; `--keep-bundle` preserves it.
 
-MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashes, licenses, and retrieval dates and are never committed; they are **not** in the `minimal`/`core` profiles. FlyWire v783 synapse/skeleton tables (2.04–9.49 GB and 5.36 GB) are pending verified hashes because the network throttled their streams. Pull `full` only on scratch/cloud disk. See [DATA.md](DATA.md) and [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md).
+MaleCNS v1.0, BANC v888, the FlyWire v783 harmonized synapse Parquet, and the FlyWire v783 skeleton table are in the `full` profile with verified SHA-256 hashes, licenses, and retrieval dates and are never committed; they are **not** in the `minimal`/`core` profiles. The canonical raw Zenodo synapse Feather (9.49 GB) and the per-synapse point tables remain unlisted. Pull `full` only on scratch/cloud disk. See [DATA.md](DATA.md) and [docs/GATE6_SCHEME.md](docs/GATE6_SCHEME.md).
 
 ---
 
@@ -232,7 +232,7 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 - [docs/PARAMETERS.md](docs/PARAMETERS.md) - generated parameter reference.
 - [docs/API_REFERENCE.md](docs/API_REFERENCE.md) - generated public API reference (modules, classes, signatures, docstrings).
 - [docs/FULL_PROFILE_RUN.md](docs/FULL_PROFILE_RUN.md) - verified `full`-profile fetch log and real MaleCNS/BANC compile measurements.
-- [docs/SIGN_OFFS.md](docs/SIGN_OFFS.md) - pending external sign-offs (A7, S10, S11, Q5, Z2) with exact steps and evidence to record.
+- [docs/SIGN_OFFS.md](docs/SIGN_OFFS.md) - pending external sign-offs (A7, S11, Z2) with exact steps and evidence to record.
 - [GATES.md](GATES.md) - acceptance gates (G0, L, P, B, R, X, D, S, A, E, Q, Z).
 - [GATE_STATUS.md](GATE_STATUS.md) - honest pass/partial/todo status against GATES.md.
 - [DETERMINISM.md](DETERMINISM.md) - every nondeterminism source and its pin.
@@ -250,8 +250,10 @@ MaleCNS v1.0 and BANC v888 are in the `full` profile with verified SHA-256 hashe
 FlyWire v783 connectome, annotation, synapse, and skeleton data are by the
 FlyWire Consortium and are used under **CC BY 4.0** (Dorkenwald et al.,
 *Nature* 634:124-138, 2024; Schlegel et al., *Nature* 634:139-152, 2024;
-Eckstein et al., *Cell* 187:2574-2594, 2024). FlyWire synapse and skeleton
-tables (Zenodo 10676866 / 10877326) are pending manifest verification. MaleCNS v1.0 is by the FlyEM
+Eckstein et al., *Cell* 187:2574-2594, 2024). FlyWire v783 harmonized synapse
+Parquet (`fafb_783_synapses.parquet`, Lee Lab `compiled_data/fafb_783/`) and
+the skeleton table (Zenodo 10877326 `sk_lod1_783_healed_ds2.parquet`) are
+verified in the `full` profile under CC BY 4.0. MaleCNS v1.0 is by the FlyEM
 project at HHMI Janelia with the University of Cambridge, MRC LMB, and Google
 Research, used under **CC BY 4.0** (Berg et al., *Cell* 189(18):5504-5526,
 2026, doi:10.1016/j.cell.2026.08.015). BANC v888 is by Bates et al., *Nature*

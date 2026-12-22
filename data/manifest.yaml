@@ -159,6 +159,34 @@ files:
     filename: banc_888_edgelist_simple_v3.feather
     notes: "BANC v888 neuron-to-neuron edgelist (v3, synapse size >= 10; 13,507,098 rows); Bates et al. 2026, Nature; CC BY 4.0. SHA-256 verified by full stream 2026-12-21."
 
+  - id: flywire_v783_compiled_synapses
+    url: "https://storage.googleapis.com/lee-lab_brain-and-nerve-cord-fly-connectome/compiled_data/fafb_783/fafb_783_synapses.parquet"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-22"
+    sha256: "9cb571e07f5d5920dd1edcda3f8e9dd450a1c3ea82727303cd28457d012f2230"
+    size_bytes: 2043922885
+    minconf: 0.0
+    consumers: [reference]
+    tier: stream
+    profiles: [full]
+    subdir: flywire
+    filename: fafb_783_synapses.parquet
+    notes: "FlyWire v783 harmonized per-synapse Parquet (Lee Lab compiled_data/fafb_783; columns pre/post/x/y/z/syn_top_nt/...); CC BY 4.0; SHA-256 verified by full stream 2026-12-22. Canonical raw Zenodo flywire_synapses_783.feather (9.49 GB) remains unlisted."
+
+  - id: flywire_v783_skeletons
+    url: "https://zenodo.org/records/10877326/files/sk_lod1_783_healed_ds2.parquet?download=1"
+    license: "CC-BY-4.0"
+    retrieved: "2026-12-22"
+    sha256: "c83e95a672f466cead5c3bc3e295280a6003e6d63ec6c777e53603c056feb6a8"
+    size_bytes: 5355543468
+    minconf: 0.0
+    consumers: [reference]
+    tier: stream
+    profiles: [full]
+    subdir: flywire
+    filename: sk_lod1_783_healed_ds2.parquet
+    notes: "FlyWire v783 healed LOD1 skeletons (Schlegel et al. 2024, Nature; Zenodo 10877326); CC BY 4.0; SHA-256 verified by full stream 2026-12-22."
+
 repos:
   - id: eon_fly_brain
     url: "https://github.com/eonsystemspbc/fly-brain.git"

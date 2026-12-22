@@ -49,8 +49,10 @@ malecns_v1_0_neurotransmitters      43,282,834 bytes  sha256 95c92892...879621  
 ```
 
 Final confirmation (`python data/fetch.py --profile full --dest bundle`) reports
-all 10 manifest files cached with matching SHA-256s: FlyWire v783 (6 files),
-MaleCNS v1.0 (3 files), BANC v888 (2 files), plus the Eon and Shiu repo clones.
+all 11 manifest files then listed cached with matching SHA-256s: FlyWire v783
+(6 core files), MaleCNS v1.0 (3 files), BANC v888 (2 files), plus the Eon and
+Shiu repo clones. (Two FlyWire v783 tables were hash-verified and added to the
+manifest on 2026-12-22; see section 5.)
 
 ## 3. Deterministic compiles
 
@@ -97,12 +99,19 @@ Set in a config file:
 
 The `full-cns` backend loads shard 0 through `load_compiled_artifact`, applies
 15 ms decimation, and normalizes per-neuron fan-in. `--commercial` refuses
-CC BY-NC manifest entries; all five full-profile entries are CC BY 4.0.
+CC BY-NC manifest entries; all five full-profile entries then listed are
+CC BY 4.0 (and the two FlyWire entries added on 2026-12-22 are CC BY 4.0 too).
 
-## 5. Still pending
+## 5. FlyWire tables and still-pending data
 
-FlyWire v783 synapse tables (Zenodo `flywire_synapses_783.feather` 9.49 GB;
-Lee Lab `fafb_783_synapses.parquet` 2.04 GB), the skeleton table
-(`sk_lod1_783_healed_ds2.parquet` 5.36 GB), MaleCNS `syn-points` (13.06 GB),
-and BANC v888 `synapses_v3_enriched.parquet` (19.73 GB) remain unlisted: their
-streams were throttled/incomplete and no unverified SHA-256 was recorded.
+On 2026-12-22 the FlyWire v783 harmonized synapse Parquet
+(`fafb_783_synapses.parquet`, 2.04 GB, Lee Lab `compiled_data/fafb_783/`) and
+the FlyWire v783 skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5.36 GB,
+Zenodo 10877326) were fully streamed, SHA-256 verified, and added to
+`data/manifest.yaml` under the `full` profile (13 manifest files total). They
+were not part of the 2026-12-21 fetch/compile run above and are not compiled by
+`data/compile.py` yet.
+
+Still unlisted (no complete verified SHA-256 stream): the canonical raw Zenodo
+`flywire_synapses_783.feather` (9.49 GB), MaleCNS `syn-points` (13.06 GB), and
+BANC v888 `synapses_v3_enriched.parquet` (19.73 GB).

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (Gate 5 + Gate 6 complete except external A7/S11/Z2 and pending FlyWire synapse/skeleton manifest entries: plugins E1-E11, `full` profile pulled end to end with real MaleCNS/BANC 20k compiles, `brain.full_cns_artifact`, coverage 91.97%/88.47%, zipapp + native executables, release `v0.6.3`, Q4 native kernel, L3/L5, S6, P9, Q2, Q5, S10, Z5, Z6; 199 tests).
+Last updated: 2026-12-22 (Gate 5 + Gate 6 complete except external A7/S11/Z2: plugins E1-E11, `full` profile pulled end to end with real MaleCNS/BANC 20k compiles, FlyWire v783 harmonized synapse Parquet + skeleton table verified in manifest on 2026-12-22 (13 manifest files), `brain.full_cns_artifact`, coverage 91.97%/88.47%, zipapp + native executables, release `v0.6.3`, Q4 native kernel, L3/L5, S6, P9, Q2, Q5, S10, Z5, Z6; 199 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
@@ -159,7 +159,9 @@ adapters; real BANC v888 compile verified (`--subset 20000`: 20,000 neurons,
 `6f0c8d8e...`, loads into `full-cns`); real MaleCNS v1.0 compile verified
 (`--subset 20000`: 20,000 neurons, 2,549,551 nnz, 20,637,810 bytes, 51.64x,
 artifact SHA-256 `15e0d4da...`, loads into `full-cns`); `full` profile pulled
-end to end (all 10 manifest files cached + SHA-256 verified); Q2 docstring/README
+end to end (all 11 manifest files then listed cached + SHA-256 verified; FlyWire
+v783 harmonized synapse Parquet and skeleton table verified and added 2026-12-22,
+13 manifest files total); Q2 docstring/README
 audit + generated `docs/API_REFERENCE.md`; `docs.yml` + `release.yml` workflows;
 tag `v0.6.3` with published release assets; 199 tests (coverage.py: core 91.97%,
 overall 88.47%).
@@ -169,21 +171,20 @@ overall 88.47%).
 
 1. **A7 independent fifth-adapter verification:** needs a person who has not
    read core source to follow `docs/ADAPTERS.md` and sign off.
-2. **Remaining full CNS tables:** FlyWire v783 synapse tables (Zenodo
-   `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab
-   `fafb_783_synapses.parquet` 2.04 GB) and skeleton table
-   (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) are not in the manifest yet:
-   the network throttled their streams, partial bytes were discarded, and no
-   unverified hash was recorded. MaleCNS `syn-points` (13.06 GB) and BANC v888
-   `synapses_v3_enriched.parquet` (19.73 GB) are also not listed. MaleCNS v1.0
-   and BANC v888 compile adapters are written and tested; the `full` profile
-   was pulled end to end (all 10 manifest files cached and SHA-256-verified),
-   and real 20k-neuron BANC (125,750 nnz, 334.07x) and MaleCNS (2,549,551 nnz,
-   51.64x) shards compiled deterministically and loaded into `full-cns`.
+2. **Remaining full CNS tables (optional completeness):** the FlyWire v783
+   harmonized synapse Parquet (`fafb_783_synapses.parquet`, 2.04 GB) and
+   skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5.36 GB) are verified in
+   the manifest (2026-12-22) but not yet compiled. Still unlisted (no complete
+   verified SHA-256 stream): canonical raw Zenodo `flywire_synapses_783.feather`
+   (9.49 GB), MaleCNS `syn-points` (13.06 GB), and BANC v888
+   `synapses_v3_enriched.parquet` (19.73 GB). MaleCNS v1.0 and BANC v888 compile
+   adapters are written and tested; the `full` profile was pulled end to end for
+   the 11 files then listed (all cached and SHA-256-verified), and real
+   20k-neuron BANC (125,750 nnz, 334.07x) and MaleCNS (2,549,551 nnz, 51.64x)
+   shards compiled deterministically and loaded into `full-cns`.
 3. **S11 service-account scoping, Z2 independent fresh-reader sign-off:** the
-   only remaining checklist items besides A7 and the FlyWire synapse/skeleton
-   manifest entries (S10, Q5, Z5, Z6, Q2, S6, P9 are done; see
-   `docs/SIGN_OFFS.md`).
+   only remaining checklist items besides A7 (S10, Q5, Z5, Z6, Q2, S6, P9 are
+   done; see `docs/SIGN_OFFS.md`).
 4. **Native build tools are optional dependencies:** PyInstaller for native exe
    and ziglang/gcc/clang for the native tracer kernel; both are wired into CI
    jobs, never core dependencies. On a machine without them, offline `make`

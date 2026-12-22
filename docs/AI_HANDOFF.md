@@ -11,19 +11,23 @@ You are continuing **FLUIDFLY**, a deterministic, headless simulation engine.
 **Local checkout used for development:** `C:\Users\ryanm\OneDrive\Documents\Default Project\fluidfly`
 **Language:** pure Python 3.11+ (stdlib + `math` only in `core/`).
 **Current state:** Gates 1-5 are complete; Gate 6 hardening is complete except
-pending FlyWire verified manifest entries and external/release sign-offs
-(193 unit tests; coverage core 91.97% / overall 88.47%).
+external sign-offs (A7, S11, Z2) (199 unit tests; coverage core 91.97% / overall
+88.47%; release `v0.6.3` published).
 Gate 6 implemented: optional `plugins/` (economy, genetics, items, power,
 reproduction, exploration, plus native tracer accelerator; E1-E11), verified
-`full`-profile manifest entries for MaleCNS v1.0 and BANC v888 (FlyWire v783
-synapse/skeleton entries remain pending verified hashes because the network
-throttled their streams), `brain.full_cns_artifact` config loading of compiled
-CSR artifacts, offline zipapp, native PyInstaller executable, bit-identical
-native tracer kernel meeting Q4 (13-17.5M tracer-steps/sec on repeated
-single-core runs; pure Python ~122k/s), coverage gate, `--commercial` filter,
-and attribution headers. Remaining: FlyWire synapse/skeleton manifest entries,
-MSI/PKG/DEB installers/tags, five-run CI evidence, independent A7 verification,
-and CC BY headers on event logs/snapshots/metric files.
+`full`-profile manifest entries for MaleCNS v1.0, BANC v888, FlyWire v783
+harmonized synapse Parquet (`fafb_783_synapses.parquet`, 2.04 GB), and FlyWire
+v783 skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5.36 GB) (13 manifest
+files total), `brain.full_cns_artifact` config loading of compiled CSR artifacts,
+real 20k-neuron MaleCNS/BANC compiles, offline zipapp, native PyInstaller
+executable, bit-identical native tracer kernel meeting Q4 (13-17.5M
+tracer-steps/sec on repeated single-core runs; pure Python ~122k/s), coverage
+gate, `--commercial` filter, attribution headers (L5), L3 boundary, S6 compile
+resume, P9 degradation latency, Q5/S10/Z5/Z6, and `docs/COMPLETE_GUIDE.md` /
+`docs/RESEARCH_NOTES.md`. Remaining: independent A7 sign-off, S11 service-account
+scoping, Z2 fresh-reader sign-off, and optional canonical raw Zenodo
+`flywire_synapses_783.feather` (9.49 GB) / MaleCNS `syn-points` (13.06 GB) /
+BANC `synapses_v3_enriched.parquet` (19.73 GB) entries.
 
 ## What FLUIDFLY is
 
@@ -187,25 +191,29 @@ metric sinks) with two or more implementations each and conformance kit;
 adapters headless, TUI, web dashboard, creature sim, notebook; launcher
 `python -m adapters <name>`; `docs/ADAPTERS.md`; `tools/gate5_demo.py`.
 
-**Gate 6 - hardening complete except pending FlyWire entries and external/release sign-offs (199 tests):**
+**Gate 6 - hardening complete except external sign-offs A7/S11/Z2 (199 tests; release v0.6.3):**
 - **Plugins (items 1, E1-E11) - done:** `plugins/{genetics,items,economy,power,
   reproduction,exploration}.py`, `tests/test_plugins.py` (14 tests),
   `tools/gate6_plugins_demo.py`, `scripts/ff.py gate6`, `make gate6`, PR step.
   Adapter `adapters/game/creature_sim.py` keeps its own minimal E3-E11 contracts.
-- **Full CNS data (item 2) - partial (MaleCNS/BANC complete, FlyWire synapses/skeleton pending):** `full`-profile manifest entries with
-  verified SHA-256, size, CC-BY-4.0, and per-entry `retrieved` date for
-  `malecns_v1_0_connectome_weights`, `malecns_v1_0_annotations`,
-  `malecns_v1_0_neurotransmitters`, `banc_v888_meta`, `banc_v888_edgelist_v3`.
+- **Full CNS data (item 2) - complete for verified tables:** `full`-profile
+  manifest entries with verified SHA-256, size, CC-BY-4.0, and per-entry
+  `retrieved` date for `malecns_v1_0_connectome_weights`,
+  `malecns_v1_0_annotations`, `malecns_v1_0_neurotransmitters`,
+  `banc_v888_meta`, `banc_v888_edgelist_v3`,
+  `flywire_v783_compiled_synapses` (`fafb_783_synapses.parquet`, 2,043,922,885
+  bytes, verified 2026-12-22), and `flywire_v783_skeletons`
+  (`sk_lod1_783_healed_ds2.parquet`, 5,355,543,468 bytes, verified 2026-12-22).
   `retrieved` is required for every file/repo entry. The `full` profile was
-  pulled end to end (all 10 files cached + SHA-256 verified); `data/compile.py`
-  supports `--input-format arrow-malecns|arrow-banc`; real 20k-neuron shards
-  compiled deterministically: BANC 125,750 nnz / 334.07x / artifact `6f0c8d8e...`,
-  MaleCNS 2,549,551 nnz / 51.64x / artifact `15e0d4da...`, both load and run in
-  `full-cns`. FlyWire v783 synapse
-  (`flywire_synapses_783.feather` 9.49 GB; harmonized `fafb_783_synapses.parquet`
-  2.04 GB) and skeleton (`sk_lod1_783_healed_ds2.parquet` 5.36 GB) tables are
-  NOT yet in the manifest: network throttling stalled their streams, partial
-  bytes were discarded, no unverified hash recorded.
+  pulled end to end for the 11 files then listed (all cached + SHA-256 verified);
+  `data/compile.py` supports `--input-format arrow-malecns|arrow-banc`; real
+  20k-neuron shards compiled deterministically: BANC 125,750 nnz / 334.07x /
+  artifact `6f0c8d8e...`, MaleCNS 2,549,551 nnz / 51.64x / artifact
+  `15e0d4da...`, both load and run in `full-cns`. The FlyWire synapse/skeleton
+  tables are hash-verified in the manifest (not yet compiled). Canonical raw
+  Zenodo `flywire_synapses_783.feather` (9.49 GB), MaleCNS `syn-points`
+  (13.06 GB), and BANC `synapses_v3_enriched.parquet` (19.73 GB) remain
+  unlisted.
 - **`brain.full_cns_artifact` - done:** optional schema-v3 string (default "");
   only valid with `backend: "full-cns"`; `Engine` loads compiled CSR shard 0 via
   `load_compiled_artifact`; missing path raises `FileNotFoundError`.
@@ -319,13 +327,13 @@ CC-BY-4.0, per-entry `retrieved: "2026-12-21"`, `tier: stream`,
   `95c92892...879621`).
 - `banc_v888_meta` (57,550,730 bytes, `60a7c225...d6265f`),
   `banc_v888_edgelist_v3` (359,161,658 bytes, `8c296e94...4be64b`).
-- Pending (not in manifest; network throttled the streams, partial bytes
-  discarded, no unverified hash): FlyWire v783 `flywire_synapses_783.feather`
-  (9.49 GB, Zenodo 10676866), harmonized `fafb_783_synapses.parquet`
-  (2.04 GB, Lee Lab `compiled_data/fafb_783/`), and
-  `sk_lod1_783_healed_ds2.parquet` (5.36 GB, Zenodo 10877326); also MaleCNS
-  `syn-points` (13.06 GB) and BANC v888 `synapses_v3_enriched.parquet`
-  (19.73 GB).
+- FlyWire v783 verified 2026-12-22: `flywire_v783_compiled_synapses`
+  (`fafb_783_synapses.parquet`, 2,043,922,885 bytes, `9cb571e0...12f2230`) and
+  `flywire_v783_skeletons` (`sk_lod1_783_healed_ds2.parquet`, 5,355,543,468
+  bytes; see manifest/PROVENANCE for full SHA-256).
+- Pending/optional (not in manifest; no complete verified stream): canonical
+  raw Zenodo `flywire_synapses_783.feather` (9.49 GB), MaleCNS `syn-points`
+  (13.06 GB), and BANC v888 `synapses_v3_enriched.parquet` (19.73 GB).
 
 Licenses: FlyWire v783 Zenodo records 10676866/10877326 CC BY 4.0; FlyWire
 portal generally CC BY-NC 4.0 (refused by `--commercial`); MaleCNS v1.0 and
@@ -361,11 +369,13 @@ FlyGym/FlyBody/FlyControl Apache-2.0; Flyvis MIT.
       (novelty signal, no waypoints) (E3-E11).
 - [x] Core boots and runs with plugins absent (E1); no dinosaur/item/gene
       identifiers in core (E2).
-- [ ] Full data manifest: MaleCNS v1.0 and BANC v888 entries are verified and
-      in the manifest with per-entry `retrieved` dates; compile adapters are
-      written (`arrow-malecns`, `arrow-banc`) and real 20k shards compile
-      deterministically; `full` profile pulled end to end. FlyWire v783
-      synapse/skeleton entries still need complete verified SHA-256 streams.
+- [x] Full data manifest: MaleCNS v1.0, BANC v888, FlyWire v783 harmonized
+      synapse Parquet, and FlyWire v783 skeleton table entries are verified and
+      in the manifest with per-entry `retrieved` dates (13 files total); compile
+      adapters are written (`arrow-malecns`, `arrow-banc`) and real 20k shards
+      compile deterministically; `full` profile pulled end to end for the 11
+      files then listed. Canonical raw Zenodo synapse Feather and per-synapse
+      point tables remain optional/unlisted.
 - [x] Performance: 1e6 tracer-steps/sec floor met with the bit-identical native
       kernel (13-17.5M/s repeated runs; initial 5.77M/s under load; pure Python
       fallback ~122k/s), recorded in BENCH.md; CI native-kernel job gates it.

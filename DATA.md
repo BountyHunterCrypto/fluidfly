@@ -56,7 +56,7 @@ Each `repos` entry: `id`, `url`, `ref`, `license`, `retrieved`, `profiles`, `des
 |---|---|---|---:|
 | `minimal` | Eon connectivity Parquet + neuron CSV | none | 104 MB |
 | `core` | `minimal` + Shiu neuron list + FlyWire proofread connections + root IDs + annotations | Eon `fly-brain`, Shiu `Drosophila_brain_model` | 1.77 GB including repos (992.5 MB raw files) |
-| `full` | `core` + MaleCNS v1.0 weights/annotations/neurotransmitters + BANC v888 meta/edgelist | `core` + FlyGym, FlyBody, Flyvis, FlyControl | ~2.52 GB raw files (scratch only); FlyWire synapse/skeleton pending |
+| `full` | `core` + MaleCNS v1.0 weights/annotations/neurotransmitters + BANC v888 meta/edgelist + FlyWire v783 harmonized synapse Parquet + FlyWire v783 skeleton table | `core` + FlyGym, FlyBody, Flyvis, FlyControl | ~9.92 GB raw files (scratch only) |
 | `repos` | none | all six repos | scratch only |
 
 ## Fetch behavior
@@ -121,7 +121,7 @@ nnz          =     2,549,551
 artifact.json SHA-256 = 15e0d4dabb6c9805364acdc217cec35f6367e946a46faddbb99275c92036005d
 ```
 
-The shard loads as a `CSRGraph` (state hash prefix `e394672240b19b81`) and runs in `full-cns`; a repeat compile was byte-identical. `fetch.py --profile full` now reports every manifest file cached and SHA-256-verified locally, so the `full` profile has been pulled end to end (raw data remains gitignored in `bundle/`). FlyWire v783 synapse/skeleton tables remain unlisted pending complete verified streams.
+The shard loads as a `CSRGraph` (state hash prefix `e394672240b19b81`) and runs in `full-cns`; a repeat compile was byte-identical. `fetch.py --profile full` reported all 11 manifest files then listed cached and SHA-256-verified locally, so the `full` profile was pulled end to end on 2026-12-21 (raw data remains gitignored in `bundle/`). FlyWire v783 harmonized synapse Parquet and skeleton table were hash-verified and added on 2026-12-22 (13 manifest files total).
 
 Measured Gate 2 run (`--subset 20000`):
 
@@ -139,8 +139,9 @@ The full CNS sources are now listed in `data/manifest.yaml` under the `full` pro
 
 - MaleCNS v1.0 (CC BY 4.0): `connectome-weights-male-cns-v1.0-minconf-0.5.feather` (1.05 GB), body annotations (14.5 MB), predicted neurotransmitters (43.3 MB).
 - BANC v888 (CC BY 4.0): `banc_888_meta.feather` (57.6 MB) and `banc_888_edgelist_simple_v3.feather` (359 MB).
+- FlyWire v783 (CC BY 4.0): harmonized Lee Lab `fafb_783_synapses.parquet` (2.04 GB) and `sk_lod1_783_healed_ds2.parquet` (5.36 GB, Zenodo 10877326).
 
-They are not needed to establish Gate 1/2 determinism and are deliberately excluded from the `minimal`/`core` profiles. Pull the `full` profile only on scratch or cloud disk, then stream, verify, compile, and prune. The FlyWire v783 synapse tables (canonical Zenodo `flywire_synapses_783.feather` 9.49 GB; harmonized Lee Lab `fafb_783_synapses.parquet` 2.04 GB), the FlyWire skeleton table (`sk_lod1_783_healed_ds2.parquet` 5.36 GB), the 13.06 GB MaleCNS synapse-point table, and the 19.73 GB BANC v888 per-synapse table are **not** in the manifest yet: network throttling prevented a complete verified SHA-256 stream, so no unverified hash was recorded. See `docs/GATE6_SCHEME.md`.
+They are not needed to establish Gate 1/2 determinism and are deliberately excluded from the `minimal`/`core` profiles. Pull the `full` profile only on scratch or cloud disk, then stream, verify, compile, and prune. The canonical raw Zenodo `flywire_synapses_783.feather` (9.49 GB), the 13.06 GB MaleCNS synapse-point table, and the 19.73 GB BANC v888 per-synapse table are **not** in the manifest yet: no complete verified SHA-256 stream was recorded for them. See `docs/GATE6_SCHEME.md`.
 
 `brain.full_cns_artifact` in the config selects a compiled CSR artifact directory for the `full-cns` backend; `data/compile.py` reads FlyWire v783 Parquet, MaleCNS v1.0 Arrow IPC (`arrow-malecns`), BANC v888 Arrow IPC (`arrow-banc`), and CSV fixtures.
 

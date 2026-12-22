@@ -13,6 +13,7 @@ All notable changes to FLUIDFLY are documented here. Format follows Keep a Chang
 - `release.yml` also builds the zipapp + Linux/Windows native executables on `main` pushes and manual dispatches (publishing and macOS build happen on `v*` tags), so routine main runs avoid scarce macOS hosted runners that were being cancelled.
 - Workflow regression test (`tests/test_tools.py`) asserting six workflows, drift-only verify issue logic, and release asset publishing.
 - 199 tests total (coverage core 91.97%, overall 88.47%).
+- Full-profile manifest expansion (2026-12-22): FlyWire v783 harmonized synapse Parquet (`fafb_783_synapses.parquet`, 2,043,922,885 bytes, SHA-256 `9cb571e0...12f2230`) and FlyWire v783 skeleton table (`sk_lod1_783_healed_ds2.parquet`, 5,355,543,468 bytes) were fully streamed, SHA-256 verified, and added under `profiles: [full]` (manifest now 13 files: 6 core + 7 full). The canonical raw Zenodo `flywire_synapses_783.feather` (9.49 GB), MaleCNS `syn-points`, and BANC `synapses_v3_enriched.parquet` remain unlisted. Historical "all 10 manifest files" counts in full-profile docs corrected to 11.
 
 ## [0.6.3] - 2026-12-21 - MaleCNS/BANC compile adapters, Q2 audit, release workflow
 
