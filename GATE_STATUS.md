@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # GATE_STATUS.md — honest status against GATES.md
 
-Last updated: 2026-12-21 (after Gate 5 + Gate 6: plugins/ E1-E11, full CNS manifest entries, `brain.full_cns_artifact`, coverage, zipapp + native executable, bit-identical native tracer kernel Q4 PASS, commercial filter; 199 tests).
+Last updated: 2026-12-21 (Gate 5 + Gate 6 complete except external A7/S11/Z2 and pending FlyWire synapse/skeleton manifest entries: plugins E1-E11, `full` profile pulled end to end with real MaleCNS/BANC 20k compiles, `brain.full_cns_artifact`, coverage 91.97%/88.47%, zipapp + native executables, release `v0.6.3`, Q4 native kernel, L3/L5, S6, P9, Q2, Q5, S10, Z5, Z6; 199 tests).
 Status vocabulary: **PASS** (test or observed CI run exists and is green),
 **PARTIAL** (some evidence, gate not fully met), **TODO** (not built),
 **BLOCKED** (needs external action).
