@@ -190,6 +190,13 @@ Chronological record of work performed in this session. Times are local (America
 - `release.yml` now also runs on `main` pushes (native binaries built + smoke-tested on all 3 OSes; publishing only on `v*` tags).
 - Dispatched 5 `verify.yml` and 5 `nightly.yml` runs on `main` at `edc92ef`; added `tools/workflow_audit.py` to check the last 5 completed main runs per workflow (exit 0 only when all six pass).
 
+## 2026-12-21 - Q5 and S10 PASS
+
+- `verify.yml` x5 and `nightly.yml` x5 dispatched on `main` at `edc92ef` all completed **success** (verify: 50924475152, 50924479462, 50924483816, 50924487318, 50924491461; nightly: 50924495590, 50924499677, 50924503857, 50924508397, 50924512373).
+- `release.yml` split: Ubuntu/Windows build on main pushes + manual dispatch; macOS build + publish on `v*` tags (hosted macOS runners were being cancelled on routine runs). Main release dispatches + push `828b2d7` gave 5 consecutive green runs.
+- `ci`/`pr` macOS runner cancellations on `089b50e`, `ae0b1c8`, `edc92ef`, `b6e6efd`, `828b2d7` were rerun to success (attempt 2-3); all other matrix/job legs were green throughout.
+- `python tools/workflow_audit.py` exits 0: all six workflows (`ci`, `pr`, `nightly`, `verify`, `docs`, `release`) have last-5 completed main runs = success. GATE_STATUS Q5 -> PASS, S10 -> PASS. Remaining external items: A7 sign-off, S11 service account, Z2 fresh-reader sign-off, FlyWire synapse/skeleton manifest entries.
+
 ## Current state
 
 - Public repo: https://github.com/BountyHunterCrypto/fluidfly

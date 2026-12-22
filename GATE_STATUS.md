@@ -66,7 +66,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | S7 `make clean-local` tree <200 MB | PASS | `scripts/clean_local.py` exists and is wired to `make clean-local`; size ceiling test passes. |
 | S8 PR jobs surrogate-only, zero downloads, <8 min | PASS | GitHub `pr` run 50729435201 succeeded in 22 s; workflow downloads no data. |
 | S9 nightly completes end to end, no manual step | PASS | GitHub `nightly` run 50729542709 succeeded (7m26s) and uploaded `nightly-report.json` to release `nightly`. |
-| S10 weekly hash re-verification opens issue on drift | PARTIAL | `.github/workflows/verify.yml` authored; weekly schedule not yet observed running on GitHub. |
+| S10 weekly hash re-verification opens issue on drift | PASS | `.github/workflows/verify.yml` observed green on 5 consecutive `workflow_dispatch` runs on `main` at `edc92ef` (50924475152, 50924479462, 50924483816, 50924487318, 50924491461); drift issue step runs only when `fetch.py` exits 2 (integrity), transport failures (exit 3) annotate without opening an issue; `tests/test_fetch.py::test_cli_exit_codes_distinguish_drift_from_transport` verifies exit codes 2 vs 3. |
 | S11 no credential in tree; service account scoped | PARTIAL | No credentials in tree; `.gitignore` excludes keys. No service account exists yet to scope to one folder. |
 | A1 port conformance kit passes for every adapter | PASS | `ports/conformance.py` `check_*`; `tests/test_ports.py` covers Null/Text/Canvas/Markdown renderers, Null/Scripted/Tape inputs, Fixed/Stepping clocks, Static/Memory content packs, Memory/File storage, metric sinks; `tools/gate5_demo.py`. |
 | A2 null, text, canvas renderers conform | PASS | `NullRenderer`, `TextRenderer`, `CanvasRenderer` in `ports/renderer.py`; `test_null_text_canvas_and_markdown_renderers_conform`. |
@@ -90,7 +90,7 @@ Status vocabulary: **PASS** (test or observed CI run exists and is green),
 | Q2 public types documented; module READMEs | PASS | `tools/check_docstrings.py` audits module docstrings, top-level public classes/functions across `core/ports/plugins/adapters`, public methods of public core classes, and README.md contracts for every package directory; wired into `scripts/ff.py test`, PR gate, and `tests/test_tools.py`. All public core/ports/plugins/adapters symbols now documented. |
 | Q3 parameter reference generated from schema | PASS | `scripts/gen_params_doc.py` -> `docs/PARAMETERS.md`; `scripts/ff.py test` checks `--check`; `tests/test_tools.py`. |
 | Q4 perf floor 1e6 tracer-steps/sec, BENCH.md | PASS (native kernel) | Pure Python core: ~121,841-126,400 tracer-steps/sec (fallback). Optional native kernel (`native/fast_tracers.c`, built with zig cc/gcc/clang, loaded via `plugins/native_tracers.py` ctypes; bit-identical to Python reference): **13-17.5M tracer-steps/sec** on repeated single-core runs (initial run 5.77M/s under load; 10,000 tracers x 200 ticks). `tools/bench_tracers.py` exits 0; CI `native-kernel` job installs ziglang, builds, tests bit-identical, runs floor. |
-| Q5 six workflows green on main 5 consecutive runs | PARTIAL | Six workflow files now exist (`ci`, `pr`, `nightly`, `verify`, `docs`, `release`). Observed green: `pr`, `ci` matrix, `nightly`; not yet 5 consecutive runs of all six (schedule/dispatch workflows `nightly`/`verify` and tag workflow `release` need repeated runs; host network throttling makes repeated full-bundle verify/nightly runs impractical here). |
+| Q5 six workflows green on main 5 consecutive runs | PASS | Six workflows (`ci`, `pr`, `nightly`, `verify`, `docs`, `release`); `python tools/workflow_audit.py` exits 0 with last-5 completed main runs all `success` for every workflow. Evidence: `ci` 3x3 matrix + `pr` all jobs (rerun macOS runner cancellations), `nightly` x5 on `edc92ef` (50924495590, 50924499677, 50924503857, 50924508397, 50924512373), `verify` x5 on `edc92ef` (50924475152, 50924479462, 50924483816, 50924487318, 50924491461), `docs` 10 consecutive, `release` main builds + 4 dispatches after `828b2d7`. `release.yml` builds Ubuntu/Windows on main and macOS on release tags (scarce macOS hosted runners were being cancelled). |
 | Z1 `make demo` headless metrics table | PASS | `make demo` / `scripts/ff.py demo` runs Gate 1, 3, 4, 5 headless demos and prints metrics tables; verified locally via `scripts/ff.py demo`. |
 | Z2 60-second quickstart clean machine fresh reader | PARTIAL | Clean-clone verification on 2026-12-21 (temp dir, `git clone --depth 1` at `d2c7171`, Python 3.15.2): `scripts/ff.py test` exit 0, zipapp build + `version`/`demo` exit 0, headless/notebook/game adapters exit 0. Independent fresh-reader human sign-off still pending. |
 | Z3 README states what this is not | PASS | README "What this is not" section (not a mind upload, not a validated emulation, connectome-constrained); `tests/test_docs.py`. |
@@ -180,9 +180,10 @@ overall 88.47%).
    was pulled end to end (all 10 manifest files cached and SHA-256-verified),
    and real 20k-neuron BANC (125,750 nnz, 334.07x) and MaleCNS (2,549,551 nnz,
    51.64x) shards compiled deterministically and loaded into `full-cns`.
-3. **S10/S11, Q5, Z2, Z6:** partial as described above; independent
-   human/CI-history/observed-weekly-run actions remain (Z5 is satisfied by the
-   explicit README experimental marking).
+3. **S11 service-account scoping, Z2 independent fresh-reader sign-off:** the
+   only remaining checklist items besides A7 and the FlyWire synapse/skeleton
+   manifest entries (S10, Q5, Z5, Z6, Q2, S6, P9 are done; see
+   `docs/SIGN_OFFS.md`).
 4. **Native build tools are optional dependencies:** PyInstaller for native exe
    and ziglang/gcc/clang for the native tracer kernel; both are wired into CI
    jobs, never core dependencies. On a machine without them, offline `make`

@@ -529,12 +529,12 @@ All Gate 3/4 features are off by default so Gate 1/2 logs/behavior are unchanged
    `full` profile was pulled end to end (all 10 manifest files cached and
    SHA-256-verified). FlyWire v783 synapse/skeleton tables are not in the
    manifest (downloads throttled, no unverified hash recorded).
-3. **S10 weekly verify observed run; S11 service account scoping; Q5 five
-   consecutive runs of six workflows; Z2 independent fresh-reader sign-off.**
-   (Clean-clone quickstart was automated and passed on `d2c7171`; S6 compile
-   resume and P9 degradation latency are implemented; Z5 is satisfied by the
-   explicit README experimental marking; Z6 is satisfied by tag `v0.6.3` and
-   its GitHub release assets.)
+3. **S11 service account scoping; Z2 independent fresh-reader sign-off.**
+   (S10 observed on 5 green verify runs, Q5 audit passes for all six workflows,
+   clean-clone quickstart automated run passed on `d2c7171`, S6 compile resume
+   and P9 degradation latency are implemented, Z5 is satisfied by the explicit
+   README experimental marking, Z6 is satisfied by tag `v0.6.3` and its GitHub
+   release assets.)
 5. **Native build tools are optional** - PyInstaller and ziglang/gcc/clang are
    needed for native exe/kernel; without them offline `make` builds the zipapp
    and pure Python runs at ~122k tracer-steps/sec (native kernel 13-17.5M/s).

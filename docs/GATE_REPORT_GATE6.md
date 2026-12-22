@@ -130,10 +130,10 @@ python scripts/smoke_native.py -> native executable runs version 0.6.3 and demo 
   51.64x, artifact SHA-256 `15e0d4da...`) shards compiled deterministically
   and load/run in `full-cns`. FlyWire v783 synapse/skeleton tables remain
   unlisted pending complete verified streams (no unverified hash recorded).
-- S10 weekly verify observed run (workflow now opens a drift issue only on
-  integrity exit 2, not transport exit 3), S11 service account scoping,
-  Q5 5 consecutive runs of all six workflows, Z2 independent fresh-reader
-  sign-off (clean-clone quickstart automated run passed).
+- S11 service account scoping, Z2 independent fresh-reader sign-off
+  (clean-clone quickstart automated run passed). S10 was observed on 5 green
+  verify runs (drift issue only on integrity exit 2) and Q5 audit passes with
+  5 consecutive green main runs for all six workflows (`tools/workflow_audit.py`).
 - Resolved: S6 compile resume; P9 degradation latency (cross-platform stable
   probe, 7/8/9/16 ticks to 0.2 m); Q2 docstring/README audit; Z5 (marked
   experimental); Z6 (tag `v0.6.3`, release assets published).

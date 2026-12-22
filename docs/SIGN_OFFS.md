@@ -19,17 +19,14 @@ exact evidence to record in `GATE_STATUS.md` and the gate it closes.
 - **Current status:** `docs/ADAPTERS.md`, `adapters/notebook`, and
   `tests/test_adapters.py` exist; independent signer pending.
 
-## 2. S10 - observed weekly manifest verification run
+## 2. S10 - observed manifest verification runs (done)
 
-- **Do:** run `gh workflow run verify.yml --repo BountyHunterCrypto/fluidfly`
-  (or wait for the Monday 04:00 UTC schedule) on a network that can stream the
-  ~1.7 GB `core` profile; confirm the job is green and record the run id.
-- **Drift test:** if desired, verify locally that `data/fetch.py --hash-only`
-  exits 2 on a hash mismatch and 3 on a transport failure
-  (`tests/test_fetch.py::test_cli_exit_codes_distinguish_drift_from_transport`);
-  `verify.yml` opens the drift issue only on exit 2.
-- **Current status:** workflow authored and drift filter tested; full stream
-  not observed on this throttled host.
+- Observed green on 5 consecutive `workflow_dispatch` runs on `main` at
+  `edc92ef` (runs 50924475152, 50924479462, 50924483816, 50924487318,
+  50924491461). Drift-only issue logic is covered by
+  `tests/test_fetch.py::test_cli_exit_codes_distinguish_drift_from_transport`
+  (exit 2 integrity vs exit 3 transport). The Monday 04:00 UTC schedule will
+  continue running weekly.
 
 ## 3. S11 - service account scoped to one folder
 
@@ -40,18 +37,14 @@ exact evidence to record in `GATE_STATUS.md` and the gate it closes.
 - **Current status:** no credentials in tree (`.gitignore` excludes keys);
   no service account exists yet to scope.
 
-## 4. Q5 - six workflows green for five consecutive runs
+## 4. Q5 - six workflows green for five consecutive runs (done)
 
-- **Do:** the six workflows now are `ci`, `pr`, `nightly`, `verify`, `docs`,
-  `release`. Push five consecutive commits to `main` and dispatch
-  `nightly`/`verify` (or wait for schedules) for each; record the 5 run ids per
-  workflow. `release` runs on `v*` tags or manual dispatch. Check progress with
-  `python tools/workflow_audit.py` (exit 0 only when all six have 5 consecutive
-  green completed main runs).
-- **Current status:** `ci` (3x3 matrix), `pr` (all jobs), `docs`, and
-  `release` (tag `v0.6.3`) observed green; `nightly` observed green earlier;
-  `verify` not yet observed; five consecutive runs of all six not yet
-  collected.
+- `python tools/workflow_audit.py` exits 0: the last 5 completed main runs of
+  `ci`, `pr`, `nightly`, `verify`, `docs`, and `release` are all `success`.
+- Evidence: `nightly` x5 and `verify` x5 dispatched on `main` at `edc92ef`;
+  `release` builds Ubuntu/Windows on main pushes and dispatches (macOS on
+  release tags); `ci`/`pr` macOS runner cancellations were rerun to green.
+- Check again any time with `python tools/workflow_audit.py`.
 
 ## 5. Z2 - fresh-reader clean-machine quickstart
 
